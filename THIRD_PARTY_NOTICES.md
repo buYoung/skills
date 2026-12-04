@@ -100,3 +100,13 @@ SOFTWARE.
 - **License:** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 - **Used in:**
   - [`skills/code-security-audit/`](./skills/code-security-audit/) — `references/security_domains.md` reproduces the ASVS 5.0.0 requirement descriptions. That text is distributed under CC BY-SA 4.0. The changes are listed in [`skills/code-security-audit/THIRD_PARTY_NOTICES.md`](./skills/code-security-audit/THIRD_PARTY_NOTICES.md).
+
+---
+
+## 5. blender-skills (from `EL4CTEO/blender-skills` and `arjun988/blender-skills`)
+
+- **Upstream projects:**
+  - [`EL4CTEO/blender-skills`](https://github.com/EL4CTEO/blender-skills) — MIT
+  - [`arjun988/blender-skills`](https://github.com/arjun988/blender-skills) — MIT
+- **License texts:** [`skills/blender-gamedev/THIRD_PARTY_LICENSES.md`](./skills/blender-gamedev/THIRD_PARTY_LICENSES.md), preserved from both upstream packages
+- **Used in:** [`skills/blender-gamedev/`](./skills/blender-gamedev/) — combines original Blender 5.3+ modeling guides and scripts with refactored script workflows and QA/budget checklist baselines adapted from the upstream projects.

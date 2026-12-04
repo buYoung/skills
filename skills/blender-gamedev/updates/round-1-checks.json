@@ -1,0 +1,521 @@
+{
+  "revision": "domain guide / round 1",
+  "blender": "5.3.0",
+  "platform": "macOS arm64, background factory startup",
+  "scope": "One representative real call per Blender tool via CLI and direct Python. No claim of exhaustive branches or interactive UI/engine testing.",
+  "fixture": "Single UV-mapped prop with material/Shell group, two small armatures and an 8-frame action. Additional named example fixtures: static meshes, deform test mesh, two-clip GLB, one animated flag, material image and generated head/body.",
+  "compile_count": 41,
+  "cli_and_direct": 39,
+  "cli_save_and_reopen": 33,
+  "strict_single_scene": 38,
+  "python_callsites_bound": 30,
+  "cli_parser_options_and_defaults_unchanged": true,
+  "cli_options_count": 625,
+  "practice_native_examples_executed": 21,
+  "documented_shell_examples_executed": 28,
+  "per_example_fixture_verdicts": [
+    [
+      true
+    ],
+    [
+      true
+    ],
+    [
+      true
+    ],
+    [
+      true
+    ],
+    [
+      true
+    ]
+  ],
+  "boundary_checks": {
+    "exception_and_ok_false_preserve_existing_save": true,
+    "ok_true_negative_verdict_still_saves": true,
+    "unknown_batch_child_keyword_refused_no_copy": true,
+    "original_blend_unchanged": true,
+    "stamped_output_reopened_or_saved": "height_stamp executed; new .blend written",
+    "reopened_generated_form": "form faces 72",
+    "neck_lock_before": [
+      {
+        "inner": 24,
+        "keyed": false,
+        "outer": 0
+      },
+      {
+        "inner": 0,
+        "keyed": true,
+        "outer": 0
+      }
+    ],
+    "neck_lock_after": [
+      {
+        "inner": 24,
+        "keyed": false,
+        "outer": 24
+      },
+      {
+        "inner": 0,
+        "keyed": true,
+        "outer": 0
+      }
+    ]
+  },
+  "editorial_metric": "Whitespace-delimited words in all 32 practice guides. Count entire lines with .py, a --flag, @@JSON@@, budget.pass, or literal ok:/pass: booleans. Proxy, not a semantic classification. Python blocks excluding bundled imports/run calls.",
+  "practice_text": {
+    "before": {
+      "whitespace_words": 40153,
+      "words_on_tool_marker_lines": 19950,
+      "marker_percent": 49.7,
+      "native_python_blocks": 9,
+      "native_block_words": 605
+    },
+    "after": {
+      "whitespace_words": 19936,
+      "words_on_tool_marker_lines": 2689,
+      "marker_percent": 13.5,
+      "native_python_blocks": 21,
+      "native_block_words": 926
+    }
+  },
+  "files_sha256": {
+    "_bpyx": "5f65efcb0e3497fb78c57c7d233c538424f63a93b9848eda58660a1bf8ebfbcb",
+    "apply_stack": "de79db6f30334f313385e68cbb0b81512a447de1f53220ea1cd358d11c44e832",
+    "auto_retopo": "3d00bccd2095c04905861826549f6d4ed269844513327cf5343197a64ee27ef0",
+    "bake_action": "43af520ef101ed522c04c50e5c11c9ae81ad006d600cd7b8500c6410f159377f",
+    "bake_maps": "27cd7a409a38d1894c302f46c7262cb2dd7418edb12a929584f52de16941ce69",
+    "batch_process": "0b4c1d653f40457eb359a515f1a2efaeac3e511c6ca2822931d4f537ce413606",
+    "bind_mesh": "492d32d034c549e4f14775719ee69aa34facc044a5c820da3a94e8387d21d2c6",
+    "body_builder": "efae0394933cb99200261ac9c3d364c97f45bff65b5796be03771694af60a216",
+    "build_pbr_material": "86e790ae8e74b2dae4ac36c0d6caff6c7a0edada5fa669ce8a64698cb1d77a70",
+    "creature_builder": "78e64c528f2196de5eb6a328775c65fcf482cc828e79fc3f9fc088aa5a7b9df5",
+    "env_geo_ops": "eb9a0bb401a62fcab585b402c133f507b2ed7b634c892694e8f5a488defdcb16",
+    "env_report": "5e140edade94e9591bb62bfee5cb5b365fe1a11904858caa51e462b36b046355",
+    "foliage_prep": "f68b0ed8245f7c38e7a763f4d6593b1d48fb276b65e5eb41115cfa2ebae2e62a",
+    "form_builder": "55112bd30fe76c97de40f23359fb65b30aa67524ed8e1e9781b6f3a815f43431",
+    "garment": "830d6a54226ab2f05a6e9b3876437f3228e2c0feee6561f40e0b0100478853f6",
+    "gn_builder": "f90987241f1333f93604d54ef7dc3e153d4904d59eede4b70481ff4dd46e125e",
+    "groom": "2518f3b2898dccd04eab7fb4dc964494716d49bb070b0a418f6f4c3089454150",
+    "head_builder": "571ecf9552841acadad4271aa71d5d63e54e11f741316f3be0ac24f5984ca4aa",
+    "kit_check": "90fe36ab2225fa40b7604089fb0c471448c59b9b1871788cb76d84bee31ff71b",
+    "loop_check": "3f490ee919f8892b72dd219a089aabf1f1c4c5ef6bd6518caca16488328f27e7",
+    "make_colliders": "852ede3a17564569cadd18c4a212810b918d3afe158b8df9dc2458ef2dbe2412",
+    "make_lods": "a7e685548acec7b6314624f1625918e63b88ddfcedc17d7e557f2b15df873cf6",
+    "mesh_stats": "11767e05dc3a444bc534947ff05b20cd6fd828678529eaa64dd921497256c60f",
+    "part_split": "ce2f1bd7a453ec867cd7157784172b538e60d2d45ab52a44343156fd77e2339e",
+    "qa_check": "ba29f51b81961cfcf229dd443e57b9af0dc55f903897a36a535cc7ccd8c7c159",
+    "retarget": "3148077d6cd618e8e42ecc84d6fb09c482a05c9494c73c4f58c60417432189c4",
+    "review_shots": "e65dd116ddf2eee02ee05e251c8707928a143b1fc9298e42442bf025e7dfd19d",
+    "rig_check": "6b152b9d85be932bfd3195b191b786168ce1976f85c7d0f1ec4cc0948f5c024b",
+    "rigify_build": "7b55096503bbcd9d17c15d45e58cdc4e437e762e139d19fa8fe229b9053181d3",
+    "run_in_blender": "f79cd6bca191a3a4c3314db73df9f100520e8bfc3646885a7abe472822ac78e9",
+    "scene_audit": "43c6dadf5090457bc41d768326baeb2e93bad3d490775b601bdff6613f5d16c6",
+    "sculpt_ops": "bf045dfdc7831d58d6dd855a66dbf37c23cf7e5dd5b7abd3dfaa78d1cfa381d7",
+    "shapekeys": "14ab5e8e10a8f098e3346a885c37efc1ba64fb08b4c1dadd0811f254ec637dce",
+    "smart_material": "dfded1c805c40b1e5c196b8b779843ad36c80cd60f7ec86db1b5025a4516023e",
+    "stress_poses": "9d136ad5709ad309fa47c1b40f784b62aca9c3fc94242c04a508e1e3196281b3",
+    "surface_workflows": "82d22eb011880d6fe39b72fa48962a4cc9d8fe8536607b4de6bda414faf894aa",
+    "texel_density": "abab53ae75219d1f437607a3b07d6992f8a578adf44a4648b52a2770e8423d87",
+    "toon_setup": "5b9a1d4a61fad2285bcbfbdc68e09c21e34dec9a186bb5fd29e9f3c1a593e26c",
+    "uv_pack": "c093f1f13ed8e66d6a46aecce7816e2c7a0305bf3ba0072b5d61aaf1cfa5f8e6",
+    "vat_and_impostor": "232ff9ab2dbd17dd40d0c261d1e6cff108ec82eb02876126c92c80c57312ff4e",
+    "verify_export": "d03888981e86befa31f0ab504e719db526a49501afd4423b3c4329b3897f46b9"
+  },
+  "tools": {
+    "apply_stack": {
+      "smoke_tool_args": "--objects SM_Prop --preset fwn",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "preset",
+        "midpoly"
+      ]
+    },
+    "auto_retopo": {
+      "smoke_tool_args": "--objects SM_Prop --method decimate --tris 60",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "method",
+        "quadriflow"
+      ]
+    },
+    "bake_action": {
+      "smoke_tool_args": "--list",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "step",
+        1
+      ]
+    },
+    "bake_maps": {
+      "smoke_tool_args": "--low SM_Prop --maps basecolor --res 32 --samples 1 --device CPU --out ./maps",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "res",
+        2048
+      ]
+    },
+    "batch_process": {
+      "smoke_tool_args": "--in ../input.blend --op script --script mesh_stats.py --save-to batch",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": false,
+      "cli_default_checked": [
+        "op",
+        "report"
+      ]
+    },
+    "bind_mesh": {
+      "smoke_tool_args": "--armature RigA --meshes SM_Prop --method empty",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "method",
+        "auto"
+      ]
+    },
+    "body_builder": {
+      "smoke_tool_args": "--name TestBody --subdiv 0 --no-skin-shader --no-uv",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "subdiv",
+        1
+      ]
+    },
+    "build_pbr_material": {
+      "smoke_tool_args": "--objects SM_Prop --preset ceramic",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "interpolation",
+        "Linear"
+      ]
+    },
+    "creature_builder": {
+      "smoke_tool_args": "--archetype tentacle_orb --name TestOrb --no-animate --no-rig",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "archetype",
+        "dragon"
+      ]
+    },
+    "env_geo_ops": {
+      "smoke_tool_args": "--op greedy_voxel",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "op",
+        "greedy_voxel"
+      ]
+    },
+    "env_report": {
+      "smoke_tool_args": "",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": false,
+      "cli_default_checked": null
+    },
+    "foliage_prep": {
+      "smoke_tool_args": "--objects SM_Prop",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "wind_attr",
+        "VC_Wind"
+      ]
+    },
+    "form_builder": {
+      "smoke_tool_args": "--mode lathe --name TestJar --profile \"[[0.0,0.0],[0.1,0.05],[0.08,0.20],[0.0,0.22]]\" --uv",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "mode",
+        null
+      ]
+    },
+    "garment": {
+      "smoke_tool_args": "--body SM_Prop --group Shell --name TestCoat",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "thickness",
+        0.003
+      ]
+    },
+    "gn_builder": {
+      "smoke_tool_args": "--describe GeometryNodeRealizeInstances",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "spec",
+        null
+      ]
+    },
+    "groom": {
+      "smoke_tool_args": "--surface SM_Prop --name TestHair --density 10 --children 10",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "tier",
+        null
+      ]
+    },
+    "head_builder": {
+      "smoke_tool_args": "--name TestHead --subdiv 0 --no-demo-anim --no-arkit --no-eyes --no-brows-lashes",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "demo_anim",
+        false
+      ]
+    },
+    "kit_check": {
+      "smoke_tool_args": "--objects SM_Prop",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "grid",
+        0.5
+      ]
+    },
+    "loop_check": {
+      "smoke_tool_args": "--object RigA --action Idle",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "constant_speed",
+        false
+      ]
+    },
+    "make_colliders": {
+      "smoke_tool_args": "--objects SM_Prop --mode box",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "max_verts",
+        255
+      ]
+    },
+    "make_lods": {
+      "smoke_tool_args": "--objects SM_Prop --ratios 0.5",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "transfer_normals",
+        false
+      ]
+    },
+    "mesh_stats": {
+      "smoke_tool_args": "--objects SM_Prop --budget pc",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": false,
+      "cli_default_checked": [
+        "budget",
+        null
+      ]
+    },
+    "part_split": {
+      "smoke_tool_args": "--objects SM_Prop --mode by_material --keep-source",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "mode",
+        "prop"
+      ]
+    },
+    "qa_check": {
+      "smoke_tool_args": "--objects SM_Prop",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": false,
+      "cli_default_checked": [
+        "max_tris",
+        300000
+      ]
+    },
+    "retarget": {
+      "smoke_tool_args": "--source RigA --target RigB --show-map",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "twist_split",
+        0.5
+      ]
+    },
+    "review_shots": {
+      "smoke_tool_args": "--objects SM_Prop --mode material --engine cycles --res 48 --samples 1 --views front --out view.png",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": false,
+      "cli_default_checked": [
+        "mode",
+        "solid"
+      ]
+    },
+    "rig_check": {
+      "smoke_tool_args": "--armature RigA",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "limit",
+        4
+      ]
+    },
+    "rigify_build": {
+      "smoke_tool_args": "--add basic_human",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "inherit_scale",
+        "ALIGNED"
+      ]
+    },
+    "scene_audit": {
+      "smoke_tool_args": "",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "fix",
+        []
+      ]
+    },
+    "sculpt_ops": {
+      "smoke_tool_args": "--objects SM_Prop --ops smooth=1,0.1",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "ops",
+        []
+      ]
+    },
+    "shapekeys": {
+      "smoke_tool_args": "--mesh SM_Prop --report",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "style",
+        "arkit"
+      ]
+    },
+    "smart_material": {
+      "smoke_tool_args": "--objects SM_Prop --wear 0.15",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "wear",
+        0.0
+      ]
+    },
+    "stress_poses": {
+      "smoke_tool_args": "--armature RigA --profile humanoid",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "profile",
+        "auto"
+      ]
+    },
+    "surface_workflows": {
+      "smoke_tool_args": "--op gradient_pixel3d --objects SM_Prop --res 64 --out ./atlas",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "res",
+        512
+      ]
+    },
+    "texel_density": {
+      "smoke_tool_args": "--objects SM_Prop --res 512",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "res",
+        2048
+      ]
+    },
+    "toon_setup": {
+      "smoke_tool_args": "--objects SM_Prop --outline 0.001",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "outline",
+        0.004
+      ]
+    },
+    "uv_pack": {
+      "smoke_tool_args": "--objects SM_Prop --method keep --pack none",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "rotate_method",
+        "CARDINAL"
+      ]
+    },
+    "vat_and_impostor": {
+      "smoke_tool_args": "--op mech_rig --no-animate",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": true,
+      "cli_default_checked": [
+        "impostor_mode",
+        "hemi_octahedral"
+      ]
+    },
+    "verify_export": {
+      "smoke_tool_args": "--file ../prop.glb --expect-objects SM_Prop --expect-uvs 1",
+      "execution": "CLI and direct run",
+      "unexpected_keyword": "TypeError",
+      "save_reopened": false,
+      "cli_default_checked": [
+        "dim_tol",
+        0.025
+      ]
+    }
+  },
+  "link_check": {
+    "markdown_files": 42,
+    "relative_links": 343,
+    "local_anchors": 3,
+    "broken": [],
+    "direct_practices": 32
+  }
+}

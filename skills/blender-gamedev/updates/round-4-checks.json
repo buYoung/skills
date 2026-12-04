@@ -1,0 +1,945 @@
+{
+  "revision": "round-4",
+  "environment": "Blender 5.3.0, build 02f0899d78e3, macOS arm64; headless factory startup. Work was compared to the frozen round-3 package, not a separate historical benchmark.",
+  "wheel_roll": {
+    "fixture": {
+      "wheelbase_m": 2.4,
+      "track_m": 1.56,
+      "radius_m": 0.36,
+      "frames": [
+        1,
+        40
+      ],
+      "reference": "Per-step planar travel from baked hull positions and signed hull yaw; tread angle from one evaluated mesh vertex per wheel in a de-steered plane. Separately record accumulated input before quaternion conversion."
+    },
+    "round3_frame25_unwrapped_deg": [
+      -173774.9161643169,
+      173819.4795483826,
+      -173774.9161643169,
+      173819.4795483826
+    ],
+    "round3_frame25_reference_deg": [
+      24.71416260409036,
+      19.84923874115293,
+      24.71416260409036,
+      19.84923874115293
+    ],
+    "round3_reported_pass": true,
+    "round4_stock": {
+      "public": {
+        "pass": true,
+        "deform_bones": 14,
+        "frames": [
+          1,
+          40
+        ],
+        "max_pos_err_m": 0.000001,
+        "max_strut_aim_err_deg": 0.0001475,
+        "max_wheel_roll_step_err_deg": 0.0000606,
+        "wheel_roll_forward": true,
+        "wheel_roll_unambiguous": true
+      },
+      "reopened_stock_tread_error_deg": 0.0001508077339806846,
+      "muted_tracks": 15,
+      "wheel_frames": 160,
+      "strut_axes": 320,
+      "independent_strut_err_deg": 0.00014751482071226425
+    },
+    "independent_unwrapped_max_error_deg": 0.000033855042072872266,
+    "round3_vs_4_heading_max_deg": [
+      35.35495070206317,
+      0.000018896631112895424
+    ],
+    "tread_columns": [
+      "frame",
+      "master_deg",
+      "centerline_m",
+      "FL",
+      "FR",
+      "RL",
+      "RR"
+    ],
+    "tread_samples": [
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        11,
+        27.977292,
+        0.13090229,
+        17.2370085,
+        24.4304972,
+        17.2369799,
+        24.4304473
+      ],
+      [
+        25,
+        -18.567434,
+        0.14000005,
+        24.7141623,
+        19.8492135,
+        24.7140961,
+        19.8491884
+      ],
+      [
+        30,
+        -27.977292,
+        0.13999998,
+        26.1282644,
+        18.4349769,
+        26.1284152,
+        18.4350425
+      ],
+      [
+        40,
+        0,
+        0.1399998,
+        22.2817128,
+        22.281666,
+        22.2817072,
+        22.2817587
+      ]
+    ],
+    "matched_speed_controls": {
+      "max_straight_spread_deg": 0.00019583028925040935,
+      "max_mirrored_wheel_difference_deg": 0.00011146105365966719,
+      "steer_deg": [
+        0,
+        28,
+        -28
+      ]
+    },
+    "fault_columns": [
+      "pass",
+      "public_step_error_deg",
+      "tread_step_error_deg",
+      "forward",
+      "unambiguous",
+      "strut_error_deg"
+    ],
+    "injected_faults": {
+      "alias": [
+        false,
+        360,
+        0.0001433480849470925,
+        true,
+        false,
+        0.0001475
+      ],
+      "reverse": [
+        false,
+        41.7547289,
+        41.75469546015064,
+        false,
+        true,
+        0.0001475
+      ],
+      "baked": [
+        false,
+        28.0000302,
+        28.000045717227092,
+        false,
+        true,
+        0.0001475
+      ],
+      "strut": [
+        false,
+        0.0000606,
+        0.0001508077339806846,
+        true,
+        true,
+        82.7180762
+      ]
+    },
+    "cycle_messages": 0
+  },
+  "guide_and_empty_targets": {
+    "fixture": "32-sided capped unit cylinder, depth 2 m, extra wall rings; 24-sided transverse cutter radius 0.30 m, center (0,0.12,0.03); 0.02 m bevel. OuterBelt weights 1 for 0.52 <= abs(z) <= 0.79 and x < -0.15. Compare endpoint-matched evaluated corner normals after CLI save/reopen, then repeat with transfer unrestricted and disabled.",
+    "default_mask": null,
+    "presets": {
+      "fwn": {
+        "group": "OuterBelt",
+        "nonempty_wall_corners": 240,
+        "rim_corners": 704,
+        "sharp": 0,
+        "seam_deg_masked": 0,
+        "seam_deg_unmasked": 100.40393940512278,
+        "seam_deg_off": 0,
+        "rim_delta_deg_masked": 0.009324893576404336,
+        "rim_delta_deg_unmasked": 0.008819902963747232,
+        "wall_delta_deg_masked": 0
+      },
+      "midpoly": {
+        "group": "OuterBelt",
+        "nonempty_wall_corners": 240,
+        "rim_corners": 960,
+        "sharp": 0,
+        "seam_deg_masked": 0,
+        "seam_deg_unmasked": 100.40069167120069,
+        "seam_deg_off": 0,
+        "rim_delta_deg_masked": 0.005360403280528038,
+        "rim_delta_deg_unmasked": 44.88124622605442,
+        "wall_delta_deg_masked": 0
+      },
+      "highpoly": {
+        "group": "OuterBelt",
+        "nonempty_wall_corners": 240,
+        "rim_corners": 1472,
+        "sharp": 0,
+        "seam_deg_masked": 0,
+        "seam_deg_unmasked": 100.40441625510653,
+        "seam_deg_off": 0,
+        "rim_delta_deg_masked": 0.003617146738663069,
+        "rim_delta_deg_unmasked": 44.86868679308341,
+        "wall_delta_deg_masked": 0
+      },
+      "subd": {
+        "group": "OuterBelt",
+        "nonempty_wall_corners": 2736,
+        "rim_corners": 11264,
+        "sharp": 0,
+        "seam_deg_masked": 0,
+        "seam_deg_unmasked": 106.34055433198243,
+        "seam_deg_off": 0,
+        "rim_delta_deg_masked": 0.0000096476928546735,
+        "rim_delta_deg_unmasked": 71.43592490032222,
+        "wall_delta_deg_masked": 0.027682596252534743
+      }
+    },
+    "perturbed_donor_wall_and_rim_change_deg": {
+      "fwn": [
+        14.032014057569402,
+        0.009324893576404336
+      ],
+      "midpoly": [
+        14.032014057569402,
+        0.005360403280528038
+      ],
+      "highpoly": [
+        14.032014057569402,
+        0.003617146738663069
+      ],
+      "subd": [
+        14.09784932937374,
+        0.0000096476928546735
+      ]
+    },
+    "round3_empty_helpers_changed": [
+      "Cut/Guide became WIRE, hide_render=true, visible_shadow=false",
+      "Guide gained HS_GuideSmooth and 322 smooth faces"
+    ],
+    "round4_empty_cli_helper_columns": [
+      "display_type",
+      "hide_render",
+      "visible_shadow",
+      "modifiers",
+      "smooth_faces"
+    ],
+    "round4_empty_cli": {
+      "Cut": [
+        "TEXTURED",
+        false,
+        true,
+        [],
+        0
+      ],
+      "Guide": [
+        "TEXTURED",
+        false,
+        true,
+        [],
+        0
+      ]
+    },
+    "unchanged_state_cases": [
+      "filtered",
+      "explicit_empty",
+      "edit_mode",
+      "missing_mask",
+      "no_guide",
+      "second_target_missing"
+    ],
+    "mask_refusals": [
+      "guide vertex group 'Unknown' missing on targets: ['SM_Panel']",
+      "--guide-vgroup requires --guide",
+      "guide vertex group 'OuterBelt' missing on targets: ['Other']"
+    ],
+    "failed_save_kept_identical_bytes": true,
+    "linked_controls": {
+      "noop_all_unchanged": true,
+      "real_witnesses_unchanged": true,
+      "real_detached": [
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  "delivered_branch_checks": {
+    "fixtures": {
+      "surface": "1.07 m offset cube with UVs; second fixture adds a pre-existing Lightmap. 128px cobblestone, 16 cells/m pixel snap, two 0.22m decals with 0.0008m offset, detail transform 5x / 30 degrees and 256px fallback.",
+      "vat": "Two 0.45m cubes translating and turning in opposite directions on 1..9, 24/1.001 fps. 0.4m cube changes Array count 1,3,2,4,1 on 1..5; max width 19. Reopen proxy, load the actual images and sidecar, address by corner UV and reconstruct each active position on every integer frame.",
+      "parts": "1.5m cube with a used exterior and unused witness slot. Rigged X-plane split through center, 0.002m kerf; independent closed-volume, cap-UV, normalized weights and posed mesh-displacement checks. Fracture: seed 42, 5 sites, gap 0.0012m."
+    },
+    "cli_invocations": [
+      "pixel",
+      "tile",
+      "decal",
+      "dual",
+      "dual_extra",
+      "rigid",
+      "dynamic",
+      "split",
+      "fracture",
+      "rigid_verify",
+      "dynamic_verify"
+    ],
+    "before": {
+      "rigid": {
+        "verify_pass": true,
+        "sampled_by_tool": [
+          1,
+          3,
+          5,
+          7,
+          9
+        ],
+        "encoded_size": [
+          2,
+          9
+        ],
+        "rows_per_frame": 1,
+        "all_frame_lookup_error_m": 9.647687081178101e-8,
+        "wrong_loop_addresses": 0,
+        "active_flag_error": 0,
+        "dynamic_active_normal_max_component_error": null,
+        "rigid_min_adjacent_quat_dot": 0.8683534860610962,
+        "sidecar_fps": 24,
+        "scene_fps": 23.976022856742713,
+        "materials": [
+          "Mat_PlateA"
+        ],
+        "damaged_lookup_pass": true
+      },
+      "dynamic": {
+        "verify_pass": true,
+        "sampled_by_tool": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "encoded_size": [
+          19,
+          40
+        ],
+        "rows_per_frame": 8,
+        "all_frame_lookup_error_m": 2.0004000663757324,
+        "wrong_loop_addresses": 125,
+        "active_flag_error": 1,
+        "dynamic_active_normal_max_component_error": 1.1547005772590637,
+        "rigid_min_adjacent_quat_dot": null,
+        "sidecar_fps": 24,
+        "scene_fps": 24,
+        "materials": [
+          "Mat_Changing"
+        ],
+        "damaged_lookup_pass": true
+      },
+      "fracture_source_slots": [
+        "Mat_SM_Core"
+      ],
+      "alpha_only_pass": true,
+      "posed_subdiv": "unequal raw and evaluated corner counts; subtraction failed",
+      "axis_angle_restore": false,
+      "bare_split_min_uv_area": 0
+    },
+    "after": {
+      "pixel": {
+        "grid_error_cells": 0,
+        "uv_min_area": 0.01763916015625,
+        "sample_filter_GL": 9728,
+        "palette_unique_RGB": 447
+      },
+      "tile": {
+        "decoded_wrap95_over_interior95_H_N": [
+          [
+            0.9669535756111145,
+            0.8288628458976746
+          ],
+          [
+            1.1968799829483032,
+            0.8128117918968201
+          ]
+        ],
+        "map_count": 5,
+        "uv_bounds": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "decoded_normal_max_component_error": 0.000047419220209121704,
+        "roughness_orm_G_error": 0,
+        "height_range": 0.9378347396850586,
+        "domain_flags": [
+          true
+        ]
+      },
+      "decal": [
+        [
+          49,
+          0.0007122159186594454,
+          0.000798940659394965,
+          "MASK"
+        ],
+        [
+          49,
+          0.0007172822854757923,
+          0.0007995963097681707,
+          "MASK"
+        ]
+      ],
+      "dual": {
+        "exported_normalTexture": true,
+        "base_texcoord": 0,
+        "normal_texcoord": 1,
+        "detail_index": 1,
+        "saved_layers": [
+          "UVMap",
+          "UVMap_Detail"
+        ],
+        "fallback": {
+          "basecolor": [
+            256,
+            256,
+            0.8705882430076599
+          ],
+          "normal": [
+            256,
+            256,
+            0.6296482682228088
+          ],
+          "ao": [
+            256,
+            256,
+            1
+          ],
+          "roughness": [
+            256,
+            256,
+            0.8196078538894653
+          ],
+          "metallic": [
+            256,
+            256,
+            1
+          ],
+          "orm": [
+            256,
+            256,
+            1
+          ]
+        },
+        "max_uv_transform_error": 1.1015255063639984e-7,
+        "old_layers_exact": true
+      },
+      "dual_extra": {
+        "exported_normalTexture": true,
+        "base_texcoord": 0,
+        "normal_texcoord": 2,
+        "detail_index": 2,
+        "saved_layers": [
+          "UVMap",
+          "Lightmap",
+          "UVMap_Detail"
+        ],
+        "fallback": {},
+        "max_uv_transform_error": 8.812204033148419e-8,
+        "old_layers_exact": true
+      },
+      "split": {
+        "parts": [
+          [
+            "SK_Panel_Stump",
+            2,
+            0,
+            1.6852498725950742,
+            0.0020115897059440613
+          ],
+          [
+            "SK_Panel_Flap",
+            2,
+            0,
+            1.6852498278915924,
+            0.0020115897059440613
+          ]
+        ],
+        "sum_volume_ratio": 0.9986666176054213,
+        "source_slots_after": [
+          "Mat_SM_Core",
+          "UnusedWitness"
+        ],
+        "source_kept": true,
+        "physical_gap_m": 0.0020000338554382324
+      },
+      "fracture": {
+        "parts": [
+          [
+            "SM_Crate_Shard_00",
+            17,
+            0,
+            0.8543124897533788,
+            0.000003635883331298828
+          ],
+          [
+            "SM_Crate_Shard_01",
+            16,
+            0,
+            0.7020343210131421,
+            0.0000028908252716064453
+          ],
+          [
+            "SM_Crate_Shard_02",
+            14,
+            0,
+            0.6300031546544893,
+            0.000002950429916381836
+          ],
+          [
+            "SM_Crate_Shard_03",
+            10,
+            0,
+            0.62244460408784,
+            0.000007420778274536133
+          ],
+          [
+            "SM_Crate_Shard_04",
+            6,
+            0,
+            0.5598945821626365,
+            0.00012584775686264038
+          ]
+        ],
+        "sum_volume_ratio": 0.9981301586759029,
+        "source_slots_after": [
+          "Mat_SM_Core",
+          "UnusedWitness"
+        ],
+        "source_kept": true,
+        "collections": [
+          "Intact",
+          "Fractured"
+        ]
+      },
+      "rigid": {
+        "verify_pass": true,
+        "sampled_by_tool": [
+          1,
+          3,
+          5,
+          7,
+          9
+        ],
+        "encoded_size": [
+          2,
+          9
+        ],
+        "rows_per_frame": 1,
+        "all_frame_lookup_error_m": 9.647687081178101e-8,
+        "wrong_loop_addresses": 0,
+        "active_flag_error": 0,
+        "dynamic_active_normal_max_component_error": null,
+        "rigid_min_adjacent_quat_dot": 0.8683534860610962,
+        "sidecar_fps": 23.976022856742713,
+        "scene_fps": 23.976022856742713,
+        "materials": [
+          "Mat_PlateA",
+          "Mat_PlateB"
+        ],
+        "damaged_lookup_pass": false
+      },
+      "dynamic": {
+        "verify_pass": true,
+        "sampled_by_tool": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "encoded_size": [
+          19,
+          40
+        ],
+        "rows_per_frame": 8,
+        "all_frame_lookup_error_m": 0,
+        "wrong_loop_addresses": 0,
+        "active_flag_error": 0,
+        "dynamic_active_normal_max_component_error": 5.9604644775390625e-8,
+        "rigid_min_adjacent_quat_dot": null,
+        "sidecar_fps": 24,
+        "scene_fps": 24,
+        "materials": [
+          "Mat_Changing"
+        ],
+        "damaged_lookup_pass": false
+      }
+    },
+    "supplementary": {
+      "fracture_bare": {
+        "source_uvs": [],
+        "source_slots": [],
+        "linked_untouched": true,
+        "min_uv_area": 2.854690315245989e-7,
+        "material_counts": [
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "split_bare": {
+        "source_uvs": [],
+        "source_slots": [],
+        "linked_untouched": true,
+        "min_uv_area": 0.11805921058841595,
+        "material_counts": [
+          2,
+          2
+        ]
+      },
+      "q_subd": {
+        "rotation_restore": true,
+        "uv_drift": 0,
+        "detail_drift": 0,
+        "pinned": true,
+        "distance_m": 1.0968648,
+        "authored_modifiers": [
+          "Skin",
+          "KeepSubd"
+        ]
+      },
+      "axis": {
+        "rotation_restore": true,
+        "uv_drift": 0,
+        "detail_drift": 0,
+        "pinned": true,
+        "distance_m": 1.3529906,
+        "authored_modifiers": [
+          "Skin"
+        ]
+      },
+      "euler": {
+        "rotation_restore": true,
+        "uv_drift": 0,
+        "detail_drift": 0,
+        "pinned": true,
+        "distance_m": 1.3529902,
+        "authored_modifiers": [
+          "Skin"
+        ]
+      },
+      "wrapped_half_rigid": {
+        "size": [
+          1,
+          6
+        ],
+        "max_uv_error_texels": 1.4901161221603232e-8,
+        "pass": true,
+        "max_error": 0.0000375,
+        "mats_before_save": [
+          "Override",
+          "Mat_PlateB"
+        ],
+        "damaged_pivot_pass": false
+      },
+      "wrapped_half_soft": {
+        "size": [
+          3,
+          9
+        ],
+        "max_uv_error_texels": 1.1920928943975895e-7,
+        "pass": true,
+        "max_error": 0.0000538,
+        "mats_before_save": [
+          "Mat_SM_Prop"
+        ]
+      }
+    },
+    "exr_alpha_only_control": [
+      false,
+      0,
+      true
+    ],
+    "material_faces_per_rigid_shard": [
+      [
+        "Mat_PlateA",
+        6
+      ],
+      [
+        "Mat_PlateB",
+        6
+      ]
+    ],
+    "authored_cap_controls": {
+      "split_cap": {
+        "before": [
+          0.20999999344348907,
+          0.7300000190734863
+        ],
+        "after": [
+          0.20999999344348907,
+          0.7300000190734863
+        ],
+        "faces": 4
+      },
+      "fracture_interior": {
+        "before": [
+          0.20999999344348907,
+          0.7300000190734863
+        ],
+        "after": [
+          0.20999999344348907,
+          0.7300000190734863
+        ],
+        "faces": 33
+      }
+    },
+    "name_and_uv_refusals": [
+      "unowned tile grid, second decal, VAT proxy, second split half, fracture shard",
+      "primary/detail UV alias",
+      "same-named artist shader graph: all four surface modes refused before changing scene or files; tagged reruns reused their material"
+    ]
+  },
+  "interface": {
+    "sources_compiled": 41,
+    "tools_cli_and_direct": 39,
+    "direct_rejected_save_and_objeects": 39,
+    "cli_saved_and_reopened": 33,
+    "distinct_optional_run_destinations": 555,
+    "optional_actions_including_aliases_excluding_save": 576,
+    "required_cli_actions": 12,
+    "required_direct_fields": [
+      "surface_workflows.op",
+      "verify_export.file"
+    ],
+    "nonwrapper_actions_checked": 588,
+    "wrapper_only_save_actions": 33,
+    "mismatches": 0,
+    "guide_get_default_parse_omitted_and_signature": [
+      null,
+      null,
+      null
+    ]
+  },
+  "examples": {
+    "native_practices": [
+      "animation-and-retargeting:1",
+      "bpy-runtime:1",
+      "bpy-runtime:2",
+      "clothing-and-drape:1",
+      "export-hints:1",
+      "facial-shapekeys:1",
+      "form-and-blockout:1",
+      "form-and-blockout:2",
+      "form-and-blockout:3",
+      "geometry-nodes-static:1",
+      "hardsurface-modeling:1",
+      "hardsurface-modeling:2",
+      "lod-and-optimization:1",
+      "pbr-materials:1",
+      "retopology:1",
+      "rigging-and-skinning:1",
+      "rigging-and-skinning:2",
+      "scene-hygiene:1",
+      "sculpting-and-anatomy:1",
+      "style-profiles:1",
+      "texture-baking:1",
+      "uv-layout:1"
+    ],
+    "non_practice_python": {
+      "references/cli.md:1": [
+        "lowpoly",
+        "prop"
+      ],
+      "references/versions/5.0.md:1": [
+        "OBCube",
+        2,
+        1
+      ],
+      "references/versions/5.2.md:1": [
+        "ATTRIBUTE",
+        "my_scale_attr",
+        "out_mask",
+        2.5
+      ],
+      "references/versions/5.3.md:1": [
+        [
+          "data",
+          "Non-Color"
+        ],
+        [
+          "srgb_rec709_display",
+          "sRGB"
+        ],
+        [
+          "lin_rec709_scene",
+          "Linear Rec.709"
+        ]
+      ],
+      "updates/round-2.md:1": [
+        24,
+        70
+      ]
+    },
+    "native_witnesses": {
+      "geometry-nodes-static:1": [
+        16,
+        12
+      ],
+      "rigging-and-skinning:2": [
+        0,
+        0.5,
+        1
+      ],
+      "export-hints:1": "9.399999618530273 (0.0, 0.0, 0.0)",
+      "animation-and-retargeting:1": "strip Cube NlaTrack CubeAction OBCube 1.0 2.0 True False False False\nactive Key CubeAction KEKey"
+    }
+  },
+  "regression": {
+    "bound_calls": 30,
+    "fwn_panel_err_toggle": [
+      0.000016913047707043247,
+      0.49884294200876733
+    ],
+    "marked_fold_deg": 90.00000250447816,
+    "stamp_report_independent_m": [
+      0.02064,
+      0.020640190690755844
+    ],
+    "paired_flags": {
+      "cap_ends": [
+        null,
+        null,
+        true,
+        false
+      ],
+      "conformal": [
+        null,
+        null,
+        true,
+        false
+      ],
+      "apply": [
+        null,
+        null,
+        true,
+        false
+      ]
+    },
+    "reopened_packed_export_decoded_rgba": [
+      0.250980406999588,
+      0.6509804129600525,
+      0.14901961386203766,
+      1
+    ]
+  },
+  "changed_scripts_since_round3": [
+    "apply_stack.py",
+    "part_split.py",
+    "surface_workflows.py",
+    "vat_and_impostor.py"
+  ],
+  "source_sha256": {
+    "_bpyx.py": "cc4e1cefd8d88cf91f641f569eacc0d5322a6b99dba9c99df60826c8e4614dd8",
+    "apply_stack.py": "a6f08c408295e980e66c413794e250a4e1b6e72cfd7892ca3cc7db3663e3e514",
+    "auto_retopo.py": "8c696eecf7e767918e6d9887daa41fbb01357b5f7ab01c47d8c46c328e479848",
+    "bake_action.py": "67703db80dcdd00beacc2091abbfb96690e500ddde6150a6af821a5c1998c597",
+    "bake_maps.py": "d87d1678a4ab1fc37c946f0fcf79215de33ca9674fa412aea6cf9abd28a3ac7f",
+    "batch_process.py": "378d1469a4607c4ca9d402e5248f37d5ca79ec5906ac69172005711b6e4576d3",
+    "bind_mesh.py": "485e426109133aae57fdac54217b396fa5825069c5e43bef23bccef03d22aed1",
+    "body_builder.py": "b0a3d56e81ec6810e7a4ce165557a82faf2748afa6af86315046f89b186b800f",
+    "build_pbr_material.py": "6330338d0766f52af23fcb2f2ca7be8bd160e9b48871bd43ade288dbc90e88a8",
+    "creature_builder.py": "0a05154f3005b3426185f5ef4a6cd21caa09090c9e1c7d35d9e40aba20caa93e",
+    "env_geo_ops.py": "3c5eb1d2038b048f6784dc3f27ae3f811536328c178d18d20c38113696225450",
+    "env_report.py": "f85b89f9ccf39f0b2f1f9e9eb2ac0d1406b998e0c2cc15309f8cbd2a5c335bcc",
+    "foliage_prep.py": "22c7b66268ac7702feb82f0ebded95141e655e84f24af4ce6768086492a21e81",
+    "form_builder.py": "43c2fb633ccb173c0cadc1df7eaa4af19108c3a366b37cb50fda9e997745b702",
+    "garment.py": "78f1097954bced1b7f992a06e0dbe1a890ea589b15d84975842568da69e46ea2",
+    "gn_builder.py": "2eaa188d788212443695bca716d4e0606c67d3a3ffad5d7f91c2868529dd13a7",
+    "groom.py": "45d0a5691a5a55e07944a8162480b39da14830b8331c95ff2004c88dd9b8e711",
+    "head_builder.py": "71eaab0d66fe4938acdc28e524bc5dbb05331a65cbae1807ab5048e01a9378f2",
+    "kit_check.py": "da7777a4a1ba36ad6e2febe9b0dd2e6c3a826e6ef21b9912f7c091611d114c57",
+    "loop_check.py": "3937521b4baca4668257fd55bbb6c3141ae58b81069598da5478d02a1c2c92ba",
+    "make_colliders.py": "48d87816213f9dd89af8e35483b57e106f2f38bf1f97570faca376e1878fa784",
+    "make_lods.py": "34c78ede9b477590875790747592c9721313fe34976d6b908262715d936c1d1e",
+    "mesh_stats.py": "3b0cddb980f6e3975482eb7ff2219f0d17e7f507160936e1e3ed16e8a701a3c1",
+    "part_split.py": "0b1f0c991f5319953e4511918297628bed6ef85be56bedc633d42bb33639f74f",
+    "qa_check.py": "b4f9763c68fe062652cf8542f8c78b11caed9d59e0635a6d9b5ac93bb54a2419",
+    "retarget.py": "f8c6ab7bc1d1755d4ac0da0e12fa9ca28ab8ff83422af89678de0ac5737aa92a",
+    "review_shots.py": "37683580f802ae3d96de8b5f7435e5c02893181143893897199f96ddb4bab55f",
+    "rig_check.py": "e9ae14870e6994588d5f960948c9d7797ca0fa17891f1e51f2ba0264d4056777",
+    "rigify_build.py": "48bb7aceb4af7b8ac69546664cbe0e52408734ebd972b690b9a9e38a7acab58b",
+    "run_in_blender.py": "6f912e5c73e84339029ecd7ad5a44ee635b613a1e5de2b90a8fe629f097c3aeb",
+    "scene_audit.py": "3585b7bf9ddb7d2526daad28ec2b6db612f56b363e9f89007f25a3f1a353c748",
+    "sculpt_ops.py": "3746f2bcc68a04529cfa013d89cc229e8e077f8981bd5f119c8bfea7ab1b0ad2",
+    "shapekeys.py": "fe321800696142d31ed5fa6a923c198e78ad4a48bea61db3dd633cc39f2a27eb",
+    "smart_material.py": "59637876d1300c881f2c0818eed22906c26c88633095aeaa6cad5b1f5e4a873a",
+    "stress_poses.py": "6809c050a8c7096b83584709ddfa2ed6602097c01b3bb75b6c2e8b28ee534a7a",
+    "surface_workflows.py": "23b5351e6df04213d128d8634de011dde3d0cccc9194f6bc8ec369673a77d262",
+    "texel_density.py": "f1d9a0aeec0bd2e837ab7eaa4094b2a5002a0f92219f475332e524dd2a2feb6e",
+    "toon_setup.py": "6c80d7b49d1c8dfb3fbcc14f13f2d06701221042ce85b9b8246a81d5d7ff6416",
+    "uv_pack.py": "f2f1c26fe3c0a3012ba53e853023e9942008cee2cb87dcc6e1eb5767ba1c1b72",
+    "vat_and_impostor.py": "48302e2668f208b034e6b9c99609afeafec26fd1742d4175437f41d030146ace",
+    "verify_export.py": "ba6f0ffeba7987410b056d720bbc5966b2d91c67d87ae7ce6483612c76032901"
+  },
+  "structure": {
+    "markdown_files": 45,
+    "relative_links": 431,
+    "anchor_references": 3,
+    "broken": 0,
+    "previous_links_retained": 421,
+    "practices_direct_routes_native_first": 32,
+    "practice_words": 31815,
+    "words_on_tool_marker_lines": 3110,
+    "marker_percent": 9.7753,
+    "old_receipts_and_attribution_unchanged": true,
+    "licensed_python_files": 41,
+    "distribution_files": 90,
+    "unexpected_hidden_bytecode_or_media_files": [],
+    "changed": [
+      "references/practices/advanced-texturing-and-trim.md",
+      "references/practices/hardsurface-modeling.md",
+      "references/practices/pbr-materials.md",
+      "references/practices/vat-impostors-and-mech-rigs.md",
+      "references/versions/5.0.md",
+      "references/versions/5.2.md",
+      "references/versions/5.3.md",
+      "scripts/apply_stack.py",
+      "scripts/part_split.py",
+      "scripts/surface_workflows.py",
+      "scripts/vat_and_impostor.py"
+    ],
+    "added": [
+      "updates/round-4-checks.json",
+      "updates/round-4.md"
+    ]
+  },
+  "limits": [
+    "Specific Blender-side fixtures, not art approval or engine validation.",
+    "The public VAT verifier tests positions on at most five frames, not target shader behavior, all normals or arbitrary topology correspondence.",
+    "Longitudinal wheel travel here is not a tire-contact simulation. A useful guide mask depends on the evaluated topology."
+  ]
+}

@@ -1,0 +1,445 @@
+{
+  "revision": "Round 3, final requested improvement pass",
+  "runtime": {
+    "blender": "5.3.0",
+    "build": "02f0899d78e3",
+    "python": "3.13.13",
+    "platform": "macOS arm64; real background Blender; Cycles CPU on the render probes"
+  },
+  "outcome": {
+    "requested_H1_H2_H3_M1_M2_L1_L2_L3_L4": "implemented",
+    "unguided_nonlowpoly_16_mesh_preset_combinations": "pass",
+    "baked_piston_gate": "pass",
+    "native_one_segment_panel_and_toggle_gates": "pass",
+    "literal_default_panel_and_toggle_thresholds_for_every_mesh": "not met; see panel_failures and toggle_failures. No Weighted Normal on lowpoly or subd."
+  },
+  "surface": {
+    "fixtures": {
+      "cube": "2 m cube",
+      "cylinder": "radius 1 m, depth 2 m, 32 sides",
+      "bore": "same cylinder; flat 24-sided cutter radius 0.32, depth 3.4, offset (0.22,-0.08,0), parallel axis",
+      "tee": "same cylinder; transverse 24-sided cutter, offset (0,0.12,0.11). Identical raw geometry/options before and after, width 0.02 m, default segments, no guide unless stated."
+    },
+    "measures": "Seam: max angle in degrees between two corner normals at the same endpoint across an evaluated shared edge. Panel: max unit-vector difference from geometric face normal across all corners on axis-aligned planar faces (area >0.25 m², max(abs(normal)) >0.999999). Toggle: max change on those same corners, not on the entire mesh. null = not applicable or no qualifying panel.",
+    "matrix_columns": ["preset", "sharp_edges_before", "seam_before_deg", "sharp_edges_after", "seam_after_deg", "panel_corners", "max_panel_error_after", "max_panel_toggle_after"],
+    "matrix": {
+      "cube": [
+        ["lowpoly", 12, 90.0, 12, 90.0, 24, 0.0, null],
+        ["fwn", 24, 35.334346805, 0, 0.0, 24, 1.6938e-05, 0.498842891],
+        ["midpoly", 24, 16.361818327, 0, 0.0, 24, 6.1189e-05, 0.255700269],
+        ["highpoly", 24, 8.025220231, 0, 0.0, 24, 3.6062e-05, 0.142297424],
+        ["subd", 144, 69.413810694, 0, 0.0, 0, null, null]
+      ],
+      "cylinder": [
+        ["lowpoly", 64, 90.000001094, 64, 90.000001094, 64, 0.0, null],
+        ["fwn", 128, 45.138374, 0, 0.0, 64, 0.000196566, 0.410247255],
+        ["midpoly", 128, 22.59835758, 0, 0.0, 64, 9.9704e-05, 0.206972694],
+        ["highpoly", 128, 11.303637217, 0, 0.0, 64, 4.086e-05, 0.103701528],
+        ["subd", 256, 61.108747318, 0, 0.0, 0, null, null]
+      ],
+      "bore": [
+        ["lowpoly", 136, 90.000004469, 136, 90.000004469, 120, 3.9e-08, null],
+        ["fwn", 176, 45.959178723, 0, 0.0, 120, 0.000123535, 0.413950452],
+        ["midpoly", 176, 45.714532775, 0, 0.0, 120, 8.883e-05, 0.209721154],
+        ["highpoly", 176, 23.687349333, 0, 0.0, 120, 4.4727e-05, 0.105234574],
+        ["subd", 2885, 179.999634641, 0, 0.0, 0, null, null]
+      ],
+      "tee": [
+        ["lowpoly", 152, 117.863302684, 152, 117.863302684, 64, 0.0, null],
+        ["fwn", 192, 59.717902175, 0, 0.0, 64, 0.000192945, 0.410247525],
+        ["midpoly", 192, 69.722835236, 0, 0.0, 64, 9.4991e-05, 0.206973223],
+        ["highpoly", 192, 38.014816095, 0, 0.0, 64, 5.6275e-05, 0.103750814],
+        ["subd", 3422, 179.644030369, 0, 0.0, 0, null, null]
+      ]
+    },
+    "panel_failures_for_strict_max_lt_0.0001": [
+      ["cylinder", "fwn"],
+      ["bore", "fwn"],
+      ["tee", "fwn"]
+    ],
+    "toggle_failures_for_gt_0.4": [
+      ["cube", "midpoly"],
+      ["cube", "highpoly"],
+      ["cylinder", "midpoly"],
+      ["cylinder", "highpoly"],
+      ["bore", "midpoly"],
+      ["bore", "highpoly"],
+      ["tee", "midpoly"],
+      ["tee", "highpoly"]
+    ],
+    "native_example_width_0.003": {
+      "sharp_e": 0,
+      "max_seam_deg": 0.0,
+      "panel_err": 1.842e-05,
+      "wn_toggle_panel_delta": 0.498842886
+    },
+    "native_FSTR_NEW_error_control": 0.00147601,
+    "matched_segments_1_cube_toggle": {
+      "fwn": 0.498842891,
+      "midpoly": 0.498842891,
+      "highpoly": 0.498842891
+    },
+    "off_state_cube_panel_error": {
+      "fwn": 0.498839754,
+      "midpoly": 0.255760897,
+      "highpoly": 0.142333066
+    },
+    "readback_control_fwn": [
+      ["cube", 1.6938e-05, 1.6895e-05, 1.6938e-05],
+      ["cylinder", 0.000196566, 6.8946e-05, 0.00012564],
+      ["bore", 0.000123535, 5.3036e-05, 0.000195984],
+      ["tee", 0.000192945, 6.6427e-05, 0.000195833]
+    ],
+    "readback_control_columns": ["shape", "max", "mean", "max_after_rewriting_exact_face_normals_on_evaluated_copy"],
+    "manual_sharp_columns": ["preset", "marked_edges", "max_marked_seam_deg", "max_unmarked_seam_deg"],
+    "manual_sharp": {
+      "fold": [
+        ["lowpoly", 2, 90.0, null],
+        ["fwn", 1, 90.0, 0.0],
+        ["midpoly", 1, 90.0, 0.0],
+        ["highpoly", 1, 90.0, 0.0],
+        ["subd", 4, 20.782600909, 0.0]
+      ],
+      "cap_ring": [
+        ["lowpoly", 12, 90.0, null],
+        ["fwn", 4, 90.0, 0.0],
+        ["midpoly", 4, 90.0, 0.0],
+        ["highpoly", 4, 90.0, 0.0],
+        ["subd", 16, 25.562439945, 0.0]
+      ],
+      "all_except_one": [
+        ["lowpoly", 12, 90.0, null],
+        ["fwn", 1, 0.0, 0.0],
+        ["midpoly", 1, 0.0, 0.0],
+        ["highpoly", 1, 0.0, 0.0],
+        ["subd", 4, 24.938918488, 0.0]
+      ]
+    },
+    "guide_cases": "Five host/guide ring heights (-1,-0.8,0,+0.8,+1 m); transverse bore. Each pair is max change of rim normal vs same unguided stack, then max edge seam across entire guided mesh, degrees. full = capped complete guide, short = capped + 0.0001 m limit, mask = target belt excluding rim.",
+    "capped_guide": {
+      "fwn": {
+        "full": [0.00882, 100.401941],
+        "short": [0.00882, 0.0],
+        "mask": [0.009325, 0.0]
+      },
+      "midpoly": {
+        "full": [44.881246, 100.400244],
+        "short": [0.004524, 0.0],
+        "mask": [0.00536, 0.0]
+      },
+      "highpoly": {
+        "full": [44.868687, 100.405515],
+        "short": [0.003412, 0.0],
+        "mask": [0.003625, 0.0]
+      },
+      "subd": {
+        "full": [39.093014, 106.337115],
+        "short": [0.208957, 119.319166],
+        "mask": [7e-06, 65.658642]
+      }
+    },
+    "unmarked_cutters": "26/26 smooth faces in each non-lowpoly test, separate from initially shared cutter mesh. Linked witness remains flat; lowpoly retains original sharing and shading.",
+    "no_targets_unchanged": true
+  },
+  "mech": {
+    "frames": [1, 40],
+    "world_axis_comparisons": 320,
+    "method": "Directed head->tail vs own head->opposite baked head, independently sampled using evaluated pose, world coordinates and double precision atan2. No live-pin comparison required for the public angular gate. Per-frame list resolution is 1e-6 degree; max/gate use full precision.",
+    "old": {
+      "depsgraph_cycle_counts_per_warning": [4, 4, 4, 4, 4, 4],
+      "individual_cycle_diagnostic_lines": 24,
+      "first_frame_max_deg": 85.384831506,
+      "independent_baked_max_deg": 85.384831506,
+      "worst_bone_frame": ["strut_lo_FR", 1],
+      "pose_parity_m": 1.4e-06,
+      "public_ok": true,
+      "public_asset_pass": true,
+      "public_max_strut_aim_err_deg": null,
+      "follow_constraints_muted": true
+    },
+    "fixed": {
+      "depsgraph_cycle_counts_per_warning": [],
+      "individual_cycle_diagnostic_lines": 0,
+      "first_frame_max_deg": 1.8381e-05,
+      "independent_baked_max_deg": 0.000148005,
+      "worst_bone_frame": ["strut_up_FL", 34],
+      "pose_parity_m": 1.4e-06,
+      "public_ok": true,
+      "public_asset_pass": true,
+      "public_max_strut_aim_err_deg": 0.000148,
+      "follow_constraints_muted": true,
+      "live_max_deg": 2.5563e-05,
+      "reopened_max_deg": 0.000148005,
+      "baked_to_live_pin_max_gap_m": 7.18e-07,
+      "game_deform_bones": ["hull", "strut_lo_FL", "strut_lo_FR", "strut_lo_RL", "strut_lo_RR", "strut_up_FL", "strut_up_FR", "strut_up_RL", "strut_up_RR", "turret", "wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR"],
+      "non_deform_control_pins": 8,
+      "frame_1_to_40_angles_rounded_to_microdegrees": {
+        "strut_lo_FL": [18, 27, 25, 2, 16, 4, 6, 19, 9, 6, 7, 29, 2, 2, 25, 44, 16, 30, 16, 5, 24, 25, 34, 53, 16, 33, 18, 27, 31, 62, 80, 81, 55, 148, 58, 7, 0, 4, 58, 7],
+        "strut_lo_FR": [17, 3, 9, 3, 15, 4, 23, 11, 7, 10, 13, 19, 24, 36, 39, 18, 31, 13, 48, 41, 58, 11, 11, 40, 24, 15, 47, 15, 67, 66, 91, 81, 40, 50, 8, 47, 31, 10, 0, 3],
+        "strut_lo_RL": [14, 3, 13, 11, 1, 8, 8, 5, 17, 2, 6, 4, 3, 3, 0, 10, 5, 4, 2, 7, 2, 1, 15, 33, 13, 23, 11, 9, 21, 14, 13, 12, 35, 24, 0, 2, 16, 3, 11, 3],
+        "strut_lo_RR": [14, 13, 14, 16, 16, 8, 6, 4, 10, 7, 1, 15, 24, 18, 16, 24, 47, 13, 29, 31, 21, 0, 38, 9, 15, 26, 27, 43, 20, 40, 5, 6, 37, 19, 35, 19, 33, 28, 2, 17],
+        "strut_up_FL": [15, 27, 24, 8, 16, 3, 6, 19, 9, 6, 13, 29, 2, 1, 25, 43, 16, 29, 16, 5, 25, 25, 34, 53, 16, 33, 19, 25, 33, 62, 80, 81, 55, 148, 58, 7, 1, 1, 58, 5],
+        "strut_up_FR": [15, 6, 6, 6, 16, 3, 23, 16, 6, 11, 12, 18, 25, 37, 38, 19, 29, 11, 52, 45, 57, 10, 13, 38, 25, 13, 50, 25, 64, 69, 93, 81, 41, 47, 4, 43, 28, 12, 3, 0],
+        "strut_up_RL": [14, 4, 13, 6, 7, 11, 7, 3, 24, 5, 9, 5, 3, 4, 2, 8, 2, 4, 2, 7, 1, 1, 14, 33, 12, 10, 11, 9, 17, 15, 14, 12, 35, 24, 2, 0, 18, 4, 8, 0],
+        "strut_up_RR": [14, 15, 15, 18, 12, 7, 10, 1, 9, 8, 5, 16, 25, 21, 14, 27, 38, 10, 32, 34, 22, 2, 41, 3, 18, 24, 21, 45, 23, 39, 4, 7, 39, 16, 36, 17, 32, 26, 2, 13]
+      }
+    },
+    "wrong_wheel_control": {
+      "depsgraph_cycle_counts_per_warning": [],
+      "individual_cycle_diagnostic_lines": 0,
+      "first_frame_max_deg": 83.949759803,
+      "independent_baked_max_deg": 85.191829734,
+      "worst_bone_frame": ["strut_up_FL", 23],
+      "pose_parity_m": 1.4e-06,
+      "public_ok": true,
+      "public_asset_pass": false,
+      "public_max_strut_aim_err_deg": 85.1918297,
+      "follow_constraints_muted": true
+    },
+    "weak_wrong_aim_columns": ["constraint_influence", "public_max_aim_deg", "pose_parity_m", "asset_pass"],
+    "threshold_controls": [
+      [0.00085, 0.0724307, 1.4e-06, true],
+      [0.0018, 0.1533688, 1.4e-06, false]
+    ]
+  },
+  "cycles": {
+    "units": "RGB read from encoded 8-bit PNG as data, not scene-linear luminance",
+    "controls_standard_view": {
+      "no_shell": {
+        "center": [1.0, 1.0, 1.0],
+        "center_5x5_mean": [1.0, 1.0, 1.0],
+        "black_rim_row_pixels": 0
+      },
+      "raw_culling_flag_only": {
+        "center": [0.0, 0.0, 0.0],
+        "center_5x5_mean": [0.00062745101749897, 0.00062745101749897, 0.00062745101749897],
+        "black_rim_row_pixels": 80
+      },
+      "backfacing_only": {
+        "center": [0.0, 0.0, 0.0],
+        "center_5x5_mean": [0.00062745101749897, 0.00062745101749897, 0.00062745101749897],
+        "black_rim_row_pixels": 80
+      },
+      "backfacing_or_shadow": {
+        "center": [0.9490196704864502, 0.9490196704864502, 0.9490196704864502],
+        "center_5x5_mean": [0.9502745723724365, 0.9502745723724365, 0.9502745723724365],
+        "black_rim_row_pixels": 2
+      }
+    },
+    "public_review": {
+      "engine": "CYCLES_CPU",
+      "view_transform": "Khronos PBR Neutral",
+      "center": [0.6705882549285889, 0.6705882549285889, 0.6705882549285889],
+      "center_5x5_mean": [0.6712157058715821, 0.6712157058715821, 0.6712157058715821],
+      "black_rim_row_pixels": 9
+    },
+    "source_unchanged": true
+  },
+  "thin_wall_socket": ["Thin Wall", "NodeSocketBool", "False"],
+  "form_flags": {
+    "columns": ["get_default", "parse_omitted", "positive", "negative"],
+    "old": {
+      "cap_ends": [true, null, true, false],
+      "conformal": [true, null, true, false],
+      "apply": [true, null, true, false]
+    },
+    "new": {
+      "cap_ends": [null, null, true, false],
+      "conformal": [null, null, true, false],
+      "apply": [null, null, true, false]
+    },
+    "python_3_13_suppress_only_probe": {
+      "get": "==SUPPRESS==",
+      "parse": {
+        "x": null
+      }
+    },
+    "open_lathe_spec_boundary_edges": 16
+  },
+  "stamp": {
+    "columns": ["fixture", "old_reported_span_m", "new_reported_span_m", "independent_span_m", "outside_delta_m"],
+    "results": [
+      ["XY", 0.00403, 0.00403, 0.004029565, 0.0],
+      ["XZ", 0.00403, 0.00403, 0.004029568, 0.0],
+      ["tilted_scaled", 0.00403, 0.00403, 0.004029576, 0.0],
+      ["group_only", 0.00403, 0.00403, 0.004029584, 0.0],
+      ["older_colliding_group", 0.0, 0.00403, 0.004029584, 0.0],
+      ["mask_is_colliding_group", 0.0, 0.00403, 0.004029584, 0.0],
+      ["no_decimate_with_collision", 0.0, 0.00403, 0.004029584, 0.0]
+    ],
+    "artist_group_corner_weights_and_indices_preserved_on_all_cases": true,
+    "failure_controls": [
+      ["exception", "injected apply refusal"],
+      ["cancel", "Grid: could not apply the height-stamp decimation"]
+    ]
+  },
+  "round2_regression": {
+    "runtime": {
+      "keyed_neck": [
+        {
+          "subdiv": 0,
+          "pairs": 24,
+          "keys": 70,
+          "max_gap_after_reopen_m": 0.0,
+          "max_key_component_err_m": 1.1920928955078125e-07,
+          "max_blink_component_err_m": 1.043081283569336e-07,
+          "original_blink_peak_m": 0.009424916468560696,
+          "linked_source_unchanged": true
+        },
+        {
+          "subdiv": 1,
+          "pairs": 48,
+          "keys": 70,
+          "max_gap_after_reopen_m": 0.0,
+          "max_key_component_err_m": 1.1920928955078125e-07,
+          "max_blink_component_err_m": 1.1920928955078125e-07,
+          "original_blink_peak_m": 0.009424916468560696,
+          "linked_source_unchanged": true
+        }
+      ],
+      "partial_seam": [2, 0.0, 0.10000000149011612],
+      "greedy_dimensions_m": [
+        [2.0, 2.0, 1.5],
+        [0.23999999463558197, 0.23999999463558197, 0.18000000715255737]
+      ],
+      "sdf_api_hashes": [
+        [26424, "ecfd04adb8eddc289f94bce62fd47ba9c757f8c6681f7743aa4d616dc9086905"],
+        [26424, "ecfd04adb8eddc289f94bce62fd47ba9c757f8c6681f7743aa4d616dc9086905"]
+      ],
+      "sdf_grid_x_metres": {
+        "at_default_0.1": 1.1000001430511475,
+        "at_0.0": 1.0000001192092896
+      }
+    },
+    "native_examples_ran": [
+      "animation-and-retargeting:1",
+      "bpy-runtime:1",
+      "bpy-runtime:2",
+      "clothing-and-drape:1",
+      "export-hints:1",
+      "facial-shapekeys:1",
+      "form-and-blockout:1",
+      "form-and-blockout:2",
+      "form-and-blockout:3",
+      "geometry-nodes-static:1",
+      "hardsurface-modeling:1",
+      "hardsurface-modeling:2",
+      "lod-and-optimization:1",
+      "pbr-materials:1",
+      "retopology:1",
+      "rigging-and-skinning:1",
+      "rigging-and-skinning:2",
+      "scene-hygiene:1",
+      "sculpting-and-anatomy:1",
+      "style-profiles:1",
+      "texture-baking:1",
+      "uv-layout:1"
+    ],
+    "native_example_observations": {
+      "active_nla": [
+        ["active Cube ActiveMove OBCube", "strip Key Face OnlyStrip KEKey 1.0 8.0 True False False False"],
+        1.0
+      ],
+      "skin_jcm": [
+        "unweighted: 114 above four: 0",
+        [0.0, 0.5, 1.0, 1.0, 0.0]
+      ],
+      "geometry_nodes": [16, 12],
+      "orm": [
+        0,
+        0,
+        [0.250980406999588, 0.6509804129600525, 0.14901961386203766, 1.0]
+      ],
+      "time": [
+        [24, 9.399999618530273],
+        [30, 11.5]
+      ],
+      "runtime": ["Cube 6 12", "[(0, 3), (1, 3), (2, 3), (3, 3), (4, 3), (5, 3), (6, 3), (7, 3)]"],
+      "pins": "Pins",
+      "key_delta": "Flex 0.125",
+      "forms": ["rim edges: 4", 8, 140],
+      "native_bevel": "FSTR_AFFECTED",
+      "guide_dist_m": 0.0020000000949949026,
+      "lod": "Cube 12 [0.0, 0.0, 0.0]",
+      "sphere_16_poles": ["0 extraordinary 16 (0.0, 0.0, 1.0)", "5 extraordinary 16 (0.0, 0.0, -1.0)"],
+      "transform": "origin: (0.0, 0.0, 0.0) lowest box corner: -1.0 reflected: False",
+      "automasking": "True False",
+      "ortho_scale": 4.0,
+      "bake_target": "data",
+      "density": 128.0
+    },
+    "compiled": 41,
+    "cli_and_direct_smoke": 39,
+    "same_representative_args_as": "round-2-checks.json: execution.tools",
+    "all_reject_objeects_and_save": 39,
+    "cli_saves_reopened": 33,
+    "original_input_preserved": true
+  },
+  "structure": {
+    "markdown": 44,
+    "relative_links": 421,
+    "local_anchors": 3,
+    "broken": 0,
+    "all_411_previous_links_retained": true,
+    "practices": 32,
+    "direct_routes_optional_last": 32,
+    "words_before": 30599,
+    "words": 31512,
+    "tool_marker_words": 2980,
+    "marker_percent": 9.4567,
+    "licensed_python_files": 41,
+    "original_and_adapted": [
+      11,
+      30
+    ],
+    "old_receipts_version_guides_license_and_facial_fold_guides_unchanged": true,
+    "internal_run_calls_bound": 30,
+    "distribution_files": 88,
+    "hidden_cache_bytecode_media": 0,
+    "du_sh": "2.5M"
+  },
+  "changed_scripts_since_round2": ["apply_stack.py", "env_geo_ops.py", "form_builder.py", "vat_and_impostor.py"],
+  "source_sha256": {
+    "_bpyx.py": "cc4e1cefd8d88cf91f641f569eacc0d5322a6b99dba9c99df60826c8e4614dd8",
+    "apply_stack.py": "ea9dce8740498e3d0f598def9b8faedd79650dfc20e49705c42971bd7e321e0e",
+    "auto_retopo.py": "8c696eecf7e767918e6d9887daa41fbb01357b5f7ab01c47d8c46c328e479848",
+    "bake_action.py": "67703db80dcdd00beacc2091abbfb96690e500ddde6150a6af821a5c1998c597",
+    "bake_maps.py": "d87d1678a4ab1fc37c946f0fcf79215de33ca9674fa412aea6cf9abd28a3ac7f",
+    "batch_process.py": "378d1469a4607c4ca9d402e5248f37d5ca79ec5906ac69172005711b6e4576d3",
+    "bind_mesh.py": "485e426109133aae57fdac54217b396fa5825069c5e43bef23bccef03d22aed1",
+    "body_builder.py": "b0a3d56e81ec6810e7a4ce165557a82faf2748afa6af86315046f89b186b800f",
+    "build_pbr_material.py": "6330338d0766f52af23fcb2f2ca7be8bd160e9b48871bd43ade288dbc90e88a8",
+    "creature_builder.py": "0a05154f3005b3426185f5ef4a6cd21caa09090c9e1c7d35d9e40aba20caa93e",
+    "env_geo_ops.py": "3c5eb1d2038b048f6784dc3f27ae3f811536328c178d18d20c38113696225450",
+    "env_report.py": "f85b89f9ccf39f0b2f1f9e9eb2ac0d1406b998e0c2cc15309f8cbd2a5c335bcc",
+    "foliage_prep.py": "22c7b66268ac7702feb82f0ebded95141e655e84f24af4ce6768086492a21e81",
+    "form_builder.py": "43c2fb633ccb173c0cadc1df7eaa4af19108c3a366b37cb50fda9e997745b702",
+    "garment.py": "78f1097954bced1b7f992a06e0dbe1a890ea589b15d84975842568da69e46ea2",
+    "gn_builder.py": "2eaa188d788212443695bca716d4e0606c67d3a3ffad5d7f91c2868529dd13a7",
+    "groom.py": "45d0a5691a5a55e07944a8162480b39da14830b8331c95ff2004c88dd9b8e711",
+    "head_builder.py": "71eaab0d66fe4938acdc28e524bc5dbb05331a65cbae1807ab5048e01a9378f2",
+    "kit_check.py": "da7777a4a1ba36ad6e2febe9b0dd2e6c3a826e6ef21b9912f7c091611d114c57",
+    "loop_check.py": "3937521b4baca4668257fd55bbb6c3141ae58b81069598da5478d02a1c2c92ba",
+    "make_colliders.py": "48d87816213f9dd89af8e35483b57e106f2f38bf1f97570faca376e1878fa784",
+    "make_lods.py": "34c78ede9b477590875790747592c9721313fe34976d6b908262715d936c1d1e",
+    "mesh_stats.py": "3b0cddb980f6e3975482eb7ff2219f0d17e7f507160936e1e3ed16e8a701a3c1",
+    "part_split.py": "36d0cb0e71aa88261fcebe16e507d345c8018764406c7b6b696105d930827707",
+    "qa_check.py": "b4f9763c68fe062652cf8542f8c78b11caed9d59e0635a6d9b5ac93bb54a2419",
+    "retarget.py": "f8c6ab7bc1d1755d4ac0da0e12fa9ca28ab8ff83422af89678de0ac5737aa92a",
+    "review_shots.py": "37683580f802ae3d96de8b5f7435e5c02893181143893897199f96ddb4bab55f",
+    "rig_check.py": "e9ae14870e6994588d5f960948c9d7797ca0fa17891f1e51f2ba0264d4056777",
+    "rigify_build.py": "48bb7aceb4af7b8ac69546664cbe0e52408734ebd972b690b9a9e38a7acab58b",
+    "run_in_blender.py": "6f912e5c73e84339029ecd7ad5a44ee635b613a1e5de2b90a8fe629f097c3aeb",
+    "scene_audit.py": "3585b7bf9ddb7d2526daad28ec2b6db612f56b363e9f89007f25a3f1a353c748",
+    "sculpt_ops.py": "3746f2bcc68a04529cfa013d89cc229e8e077f8981bd5f119c8bfea7ab1b0ad2",
+    "shapekeys.py": "fe321800696142d31ed5fa6a923c198e78ad4a48bea61db3dd633cc39f2a27eb",
+    "smart_material.py": "59637876d1300c881f2c0818eed22906c26c88633095aeaa6cad5b1f5e4a873a",
+    "stress_poses.py": "6809c050a8c7096b83584709ddfa2ed6602097c01b3bb75b6c2e8b28ee534a7a",
+    "surface_workflows.py": "524df3c885afc9aa912707988e2d434c24cff3626fd3538aba00be1fdfff2594",
+    "texel_density.py": "f1d9a0aeec0bd2e837ab7eaa4094b2a5002a0f92219f475332e524dd2a2feb6e",
+    "toon_setup.py": "6c80d7b49d1c8dfb3fbcc14f13f2d06701221042ce85b9b8246a81d5d7ff6416",
+    "uv_pack.py": "f2f1c26fe3c0a3012ba53e853023e9942008cee2cb87dcc6e1eb5767ba1c1b72",
+    "vat_and_impostor.py": "bb98e8932e5296b20dcd74e702d21bc840a63840afa918cd9ef160a88fe8d7a1",
+    "verify_export.py": "ba6f0ffeba7987410b056d720bbc5966b2d91c67d87ae7ce6483612c76032901"
+  }
+}
