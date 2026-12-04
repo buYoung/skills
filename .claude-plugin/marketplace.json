@@ -67,6 +67,13 @@
 			"source": "./",
 			"strict": false,
 			"skills": ["./skills/jetbrains-plugin-development"]
+		},
+		{
+			"name": "gamedev-skills",
+			"description": "Game development asset modeling, animation, and QA skills for Blender 5.3+",
+			"source": "./",
+			"strict": false,
+			"skills": ["./skills/blender-gamedev"]
 		}
 	]
 }

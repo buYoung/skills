@@ -19,6 +19,7 @@ Some skills require external tools to be installed:
 | react-guide | Node.js for eval validators |
 | vite-guide | Node.js for eval validators |
 | pi-package-creator | Pi v1.7.0 and Node.js 22.19+ for package checks; npm and `tar` for artifact checks |
+| blender-gamedev | Blender 5.3+ and Python 3.9+ (optional; required only for running the bundled headless scripts) |
 
 ## 🚀 Available Skills
 
@@ -42,6 +43,7 @@ Only skills that have been personally tested and approved by the user are listed
 | [task-brief-creator-caveman](skills/task-brief-creator-caveman/) | Caveman-output variant of `task-brief-creator`. Saved plans keep the same sections, stages, and checklists, but their prose is compressed. Chat, decision tables, reports, and `Open Questions` stay in normal prose, and Auto-Clarity restores normal prose wherever compression would obscure execution. |
 | [clear-writing](skills/clear-writing/) | Writes, rewrites, and reviews practical reader-facing text such as notices, letters, emails, and text messages using ISO 24495-1 principles. Selects relevant content, improves structure and wording, and delivers finished text without drafting notes while preserving necessary meaning and exact references. |
 | [skill-creator](skills/skill-creator/) | Creates, improves, and evaluates reusable skills. Refines a complete draft once through five independent candidates, integrates changes against shared requirements and consistency criteria, then continues the existing evaluation and feedback workflow. |
+| [blender-gamedev](skills/blender-gamedev/) | Blender 5.3+ and 3D/2.5D game modeling guidance and asset production. Explains modeling mechanisms, topology, subdivision, shading, deformation, UVs, texture baking, and export diagnostics, and includes optional headless/MCP automation and QA scripts. |
 
 ## 🧪 Skills Waiting for Review
 
@@ -77,7 +79,7 @@ Personal-use skills not included in the public marketplace.
 2. Install the skills plugin:
    - Select `Browse and install plugins`
    - Select `buyoung-agent-skills`
-   - Select `document-skills`, `analysis-skills`, `backend-skills`, `devops-skills`, `frontend-skills`, or `jetbrains-skills`
+   - Select `document-skills`, `analysis-skills`, `backend-skills`, `devops-skills`, `frontend-skills`, `jetbrains-skills`, or `gamedev-skills`
    - Select `Install now`
 
    Or directly install via:
@@ -88,6 +90,7 @@ Personal-use skills not included in the public marketplace.
    /plugin install devops-skills@buyoung-agent-skills
    /plugin install frontend-skills@buyoung-agent-skills
    /plugin install jetbrains-skills@buyoung-agent-skills
+   /plugin install gamedev-skills@buyoung-agent-skills
    ```
 
 3. Use skills by mentioning them in your prompts (e.g., "Use agents-md-generator to create an AGENTS.md file")
@@ -168,6 +171,7 @@ After a complete draft, five independent candidates revise the same input once, 
 - [task-brief-creator](skills/task-brief-creator/): The Stage 4 user decision workflow is adapted from the [grill-me](https://github.com/mattpocock/skills/tree/main/skills/grill-me) skill from [mattpocock/skills](https://github.com/mattpocock/skills).
 - [task-brief-creator-caveman](skills/task-brief-creator-caveman/): The caveman full-mode prose-compression rules (article/filler removal, fragment-friendly patterns, Auto-Clarity carve-outs) were adapted from the [caveman](https://github.com/juliusbrussee/caveman) skill by [juliusbrussee](https://github.com/juliusbrussee).
 - [skill-creator](skills/skill-creator/): Adapted from Anthropic's [skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator), with an independent post-draft refinement and integration workflow. The upstream Apache-2.0 license is retained in the package.
+- [blender-gamedev](skills/blender-gamedev/): Combines original Blender 5.3+ guides and scripts with refactored workflows and checklist baselines adapted from [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) and [arjun988/blender-skills](https://github.com/arjun988/blender-skills). Both upstream MIT notices are retained in the package.
 
 ## 🤝 Contributing
 

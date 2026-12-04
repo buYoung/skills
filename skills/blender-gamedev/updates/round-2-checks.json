@@ -1,0 +1,1529 @@
+{
+  "revision": "round 2",
+  "environment": {
+    "blender": "5.3.0",
+    "build": "02f0899d78e3",
+    "platform": "macOS arm64",
+    "startup": "background; factory settings or named disposable fixtures. Driver probe also used --disable-autoexec."
+  },
+  "baseline": "Frozen round-1 working files; verified against the 41 hashes in round-1-checks.json.",
+  "claim_types": {
+    "effect": "Assertion on changed data, evaluated geometry, decoded file, or measured value.",
+    "negative": "A refusal or an intentionally different comparison, with persistence checked when applicable.",
+    "smoke": "Representative public invocation, not evidence of every branch or visual acceptance.",
+    "structure": "Signature, file, link or text check; not an asset verdict."
+  },
+  "effects": {
+    "keyed_neck": {
+      "class": "effect",
+      "fixture": "Generated Head, arkit=True, eyes/brows/lashes, non-Basis active key, nonzero keyed eyeBlinkLeft. Matching Body, stitch_mode=lock; subdivision 0 and 1. Read surviving original vertex IDs after topology edits, then reopen each .blend.",
+      "assertions": [
+        "matched_pairs == head_boundary_count == body_boundary_count (24 or 48)",
+        "all 70 key names and relative keys retained; same live Key ID, Action and active index",
+        "all-key relative delta max component difference < 2e-7 m across full stitch",
+        "blink peak initially > 1e-3 m, changes < 2e-8 m inside cap/open/snap step",
+        "unique reopened rim pairs; max gap < 2e-6 m"
+      ],
+      "before": [
+        {
+          "subdiv": 0,
+          "key_count_before": 70,
+          "blink_peak_before": 0.009424916468560696,
+          "active_key_before": 3,
+          "cap_removed_faces": 0,
+          "retained_vertices": 1320,
+          "removed_vertices": 0,
+          "all_key_deltas_after_alignment": 1.862645149230957e-9,
+          "blink_error_after_alignment": 0,
+          "key_id_preserved": true,
+          "uv_preserved": true,
+          "key_count_after": 70,
+          "same_names": true,
+          "same_relatives": true,
+          "whole_stitch_delta_error": 1.1920928955078125e-7,
+          "whole_stitch_blink_delta_error": 1.043081283569336e-7,
+          "active_key_after": 3,
+          "action_same": true,
+          "stitch": {
+            "mode": "lock",
+            "head": "Head",
+            "body_ring_verts": 24,
+            "head_ring_verts": 24,
+            "locked_pairs": 0
+          }
+        },
+        {
+          "subdiv": 1,
+          "key_count_before": 70,
+          "blink_peak_before": 0.009424916468560696,
+          "active_key_before": 3,
+          "cap_removed_faces": 0,
+          "retained_vertices": 4776,
+          "removed_vertices": 0,
+          "all_key_deltas_after_alignment": 1.862645149230957e-9,
+          "blink_error_after_alignment": 0,
+          "key_id_preserved": true,
+          "uv_preserved": true,
+          "key_count_after": 70,
+          "same_names": true,
+          "same_relatives": true,
+          "whole_stitch_delta_error": 1.1920928955078125e-7,
+          "whole_stitch_blink_delta_error": 1.1920928955078125e-7,
+          "active_key_after": 3,
+          "action_same": true,
+          "stitch": {
+            "mode": "lock",
+            "head": "Head",
+            "body_ring_verts": 48,
+            "head_ring_verts": 48,
+            "locked_pairs": 0
+          }
+        }
+      ],
+      "after": [
+        {
+          "subdiv": 0,
+          "key_count_before": 70,
+          "blink_peak_before": 0.009424916468560696,
+          "active_key_before": 3,
+          "cap_removed_faces": 36,
+          "retained_vertices": 1295,
+          "removed_vertices": 25,
+          "all_key_deltas_after_alignment": 0,
+          "blink_error_after_alignment": 0,
+          "key_id_preserved": true,
+          "uv_preserved": true,
+          "key_count_after": 70,
+          "same_names": true,
+          "same_relatives": true,
+          "whole_stitch_delta_error": 1.1920928955078125e-7,
+          "whole_stitch_blink_delta_error": 1.043081283569336e-7,
+          "active_key_after": 3,
+          "action_same": true,
+          "stitch": {
+            "mode": "lock",
+            "head": "Head",
+            "body_ring_verts": 24,
+            "head_ring_verts": 24,
+            "locked_pairs": 24
+          },
+          "max_rim_gap_m": 0,
+          "reopened_blink_delta_error": 1.043081283569336e-7,
+          "reopened_rim_gap_m": 0
+        },
+        {
+          "subdiv": 1,
+          "key_count_before": 70,
+          "blink_peak_before": 0.009424916468560696,
+          "active_key_before": 3,
+          "cap_removed_faces": 130,
+          "retained_vertices": 4669,
+          "removed_vertices": 107,
+          "all_key_deltas_after_alignment": 0,
+          "blink_error_after_alignment": 0,
+          "key_id_preserved": true,
+          "uv_preserved": true,
+          "key_count_after": 70,
+          "same_names": true,
+          "same_relatives": true,
+          "whole_stitch_delta_error": 1.1920928955078125e-7,
+          "whole_stitch_blink_delta_error": 1.1920928955078125e-7,
+          "active_key_after": 3,
+          "action_same": true,
+          "stitch": {
+            "mode": "lock",
+            "head": "Head",
+            "body_ring_verts": 48,
+            "head_ring_verts": 48,
+            "locked_pairs": 48
+          },
+          "max_rim_gap_m": 0,
+          "reopened_blink_delta_error": 1.1920928955078125e-7,
+          "reopened_rim_gap_m": 0
+        }
+      ],
+      "controls": {
+        "linked_keyed": [
+          1135,
+          1160,
+          1152,
+          70,
+          24
+        ],
+        "unkeyed": {
+          "mode": "lock",
+          "head": "Head",
+          "body_ring_verts": 24,
+          "head_ring_verts": 24,
+          "locked_pairs": 24
+        },
+        "weld": [
+          "weld",
+          70
+        ],
+        "unmatched_control": 0
+      }
+    },
+    "partial_keyed_seam": {
+      "class": "effect",
+      "fixture": "Two adjacent open quads, rest gap 4 mm, one with half-weight morph. Distinguish base mesh from actual evaluated mesh.",
+      "assertion": "Both matched vertices have < 2e-7 m remaining evaluated gap. A 0.1 m delta on another vertex stays intact.",
+      "before": {
+        "pairs": 2,
+        "base_verts_gap": 0,
+        "basis_gap": 0.001999974250793457,
+        "evaluated_half_morph_gap": 0.001999974250793457,
+        "flex_delta": 0.10000000149011612
+      },
+      "after": {
+        "pairs": 2,
+        "base_verts_gap": 0,
+        "basis_gap": 0,
+        "evaluated_half_morph_gap": 0,
+        "flex_delta": 0.10000000149011612
+      }
+    },
+    "voxel_size": {
+      "class": "effect",
+      "fixture": "Same default 8 x 8 x 6 occupied extent with greedy cell omitted, 0.03 and 0.05; signed-distance CSG with omitted, explicit 0.03 and 0.05.",
+      "assertion": "Reopened greedy bounds == (8,8,6)*size within 2e-7 m; omitted and explicit 0.03 SDF positions hash identically; a coarser SDF has fewer polygons.",
+      "greedy": {
+        "before": [
+          [
+            {},
+            0.25,
+            [
+              2,
+              2,
+              1.5
+            ]
+          ],
+          [
+            {
+              "voxel_size": 0.03
+            },
+            0.25,
+            [
+              2,
+              2,
+              1.5
+            ]
+          ],
+          [
+            {
+              "voxel_size": 0.05
+            },
+            0.05,
+            [
+              0.4000000059604645,
+              0.4000000059604645,
+              0.30000001192092896
+            ]
+          ]
+        ],
+        "after": [
+          [
+            {},
+            0.25,
+            [
+              2,
+              2,
+              1.5
+            ]
+          ],
+          [
+            {
+              "voxel_size": 0.03
+            },
+            0.03,
+            [
+              0.23999999463558197,
+              0.23999999463558197,
+              0.18000000715255737
+            ]
+          ],
+          [
+            {
+              "voxel_size": 0.05
+            },
+            0.05,
+            [
+              0.4000000059604645,
+              0.4000000059604645,
+              0.30000001192092896
+            ]
+          ]
+        ]
+      },
+      "greedy_cli_reopened": [
+        [
+          0.25,
+          [
+            2,
+            2,
+            1.5
+          ]
+        ],
+        [
+          0.03,
+          [
+            0.23999999463558197,
+            0.23999999463558197,
+            0.18000000715255737
+          ]
+        ],
+        [
+          0.05,
+          [
+            0.4000000059604645,
+            0.4000000059604645,
+            0.30000001192092896
+          ]
+        ]
+      ],
+      "sdf_size_faces_positions_sha256": [
+        [
+          0.03,
+          26424,
+          "95eca4a3a2c938238fab892791d3d85786df85c64f1cf4e8614e213f7072b988"
+        ],
+        [
+          0.03,
+          26424,
+          "95eca4a3a2c938238fab892791d3d85786df85c64f1cf4e8614e213f7072b988"
+        ],
+        [
+          0.05,
+          9428,
+          "c8067e586ad07d49ef9199e05a7c36bb5c1b99d2d31da15ec4f166ff9ea22188"
+        ]
+      ],
+      "sdf_cli_003_triangles": 26424
+    },
+    "height_stamp": {
+      "class": "effect",
+      "fixture": "12-by-12 UV grid, depth_m=0.004, stamp_subdiv=3. Compare reported post-decimation span to independent projected world-vertex heights normal to the original plane.",
+      "assertion": "Observed peak-to-trough > .002 and < .006 m; absolute difference from reported span < 1.3e-5 m on all four orientations/scales/groups.",
+      "before": [
+        {
+          "plane": "XY",
+          "observed_m": 0.004029565490782261,
+          "reported_m": 0.51923,
+          "requested_span_m": 0.00403,
+          "outside_m": 0
+        },
+        {
+          "plane": "XZ",
+          "observed_m": 0.004029568284749985,
+          "reported_m": 0.00403,
+          "requested_span_m": 0.00403,
+          "outside_m": 0
+        },
+        {
+          "plane": "tilted_scaled",
+          "observed_m": 0.003475543111562729,
+          "reported_m": 0.39421,
+          "requested_span_m": 0.00403,
+          "outside_m": 0
+        },
+        {
+          "plane": "group_limited",
+          "observed_m": 0.00402959855273366,
+          "reported_m": 0.51747,
+          "requested_span_m": 0.00403,
+          "outside_m": 0
+        }
+      ],
+      "after": [
+        {
+          "plane": "XY",
+          "observed_m": 0.004029565490782261,
+          "reported_m": 0.00403,
+          "requested_span_m": 0.00403,
+          "outside_m": 0
+        },
+        {
+          "plane": "XZ",
+          "observed_m": 0.004029568284749985,
+          "reported_m": 0.00403,
+          "requested_span_m": 0.00403,
+          "outside_m": 0
+        },
+        {
+          "plane": "tilted_scaled",
+          "observed_m": 0.004029575735330582,
+          "reported_m": 0.00403,
+          "requested_span_m": 0.00403,
+          "outside_m": 0
+        },
+        {
+          "plane": "group_limited",
+          "observed_m": 0.004029583651572466,
+          "reported_m": 0.00403,
+          "requested_span_m": 0.00403,
+          "outside_m": 0
+        }
+      ],
+      "walkthrough_reopened_span_m": 0.00407060026191175
+    },
+    "weighted_normals": {
+      "class": "effect",
+      "fixture": "Run the first native hard-surface block on the same factory Cube in separate fresh scenes. Toggle Weighted Normal and read evaluated mesh.corner_normals.",
+      "assertion": "Old example: unchanged (<1e-6). Revised: positive >0.01 change, 6 smooth source faces; mean appearance not inferred.",
+      "old_max_vector_difference": 0,
+      "after": {
+        "base_polygons": 6,
+        "evaluated_polygons": 26,
+        "smooth": true,
+        "wn_toggle_max_delta_hardened": 0.6059896936661384,
+        "wn_toggle_max_delta_unhardened": 0.4974103739607038,
+        "panel_normal_error_unweighted": 0.4988397535185908,
+        "panel_normal_error_weighted_hardened": 0
+      },
+      "weighted_cylinder": {
+        "angle_faces": 50,
+        "rim_weight_faces": 26,
+        "weighted_edges": 16,
+        "core_loop_operators": [
+          "space_edge_loops_evenly",
+          "circularize",
+          "flatten",
+          "relax_edge_loops",
+          "curve_edge_loops_between_selected",
+          "fit_edge_loops_to_annotation"
+        ]
+      }
+    },
+    "packed_orm": {
+      "class": "effect",
+      "fixture": "Fresh factory file with no glTF Material Output. Assign swatch to UV-mapped Cube, export GLB, parse material and image bufferViews, decode the embedded pixels as data. Old graph tested with same swatch assigned.",
+      "assertion": "Real instantiated group receives Red; Green and Blue feed the Principled scalar inputs. Both exported texture roles use one image; RGB differs from (0.25,0.65,0.15) by <0.006 per component.",
+      "before": {
+        "smooth_base_faces": 0,
+        "delta_wn_on_off": 0,
+        "material_HAS_occlusionTexture": false,
+        "material_HAS_metallicRoughnessTexture": true
+      },
+      "after": {
+        "links": {
+          "Occlusion": [
+            "Red"
+          ],
+          "Roughness": [
+            "Green"
+          ],
+          "Metallic": [
+            "Blue"
+          ]
+        },
+        "colorspace": "data",
+        "exported_occlusion_index": 0,
+        "metallic_roughness_index": 0,
+        "shared_image": 0,
+        "embedded": true
+      },
+      "decoded_rgba": [
+        0.250980406999588,
+        0.6509804129600525,
+        0.14901961386203766,
+        1
+      ],
+      "cutout_mode_and_cutoff": [
+        "MASK",
+        0.4699999988079071
+      ]
+    },
+    "jcm_nla_subframe": {
+      "class": "effect",
+      "assertion": "Driver samples are 0,.5,1,1,0 under disabled autoexec; report both active object and NLA-only Key bindings, including their slot; match 0.35 s and restore scene time.",
+      "jcm": {
+        "autoexec": false,
+        "driver": "SUM",
+        "samples_degrees_and_weights": [
+          [
+            0,
+            0
+          ],
+          [
+            45,
+            0.5
+          ],
+          [
+            90,
+            1
+          ],
+          [
+            120,
+            1
+          ],
+          [
+            -15,
+            0
+          ]
+        ]
+      },
+      "nla": {
+        "reports": [
+          "active Cube ActiveMove OBCube",
+          "strip Key FaceTrack NlaOnly KEKey 1.0 8.0 True False False False"
+        ],
+        "key_weight_at_8": 1
+      },
+      "time_fps_and_frame": [
+        [
+          24,
+          9.399999618530273
+        ],
+        [
+          30,
+          11.5
+        ]
+      ]
+    },
+    "native_geometry_and_bake": {
+      "class": "effect",
+      "assertion": "two instances -> 16 vertices/12 faces; evaluated cube face at x=1 to x=1.1 under default positive SDF threshold; active data image; all interior valences other than four included.",
+      "realize": {
+        "modifier": true,
+        "from_instances": 2,
+        "evaluated_vertices": 16,
+        "faces": 12
+      },
+      "grid_threshold": {
+        "factory_threshold": 0.10000000149011612,
+        "x_default": [
+          -1.1000001430511475,
+          1.1000001430511475
+        ],
+        "x_zero": [
+          -1.0000001192092896,
+          1.0000001192092896
+        ],
+        "outward_metres": 0.10000002384185791
+      },
+      "extraordinary_valence": "0 extraordinary 6 (0.0, 0.0, 0.0)",
+      "bake_image": [
+        "Non-Color",
+        "data",
+        "UVMap Tangent study"
+      ],
+      "other_native_controls": {
+        "evaluated_cube": "Cube 6 12",
+        "edit_valences": "[(0, 3), (1, 3), (2, 3), (3, 3), (4, 3), (5, 3), (6, 3), (7, 3)]",
+        "cloth_pin_group": "Pins",
+        "facial_delta": "Test 0.125",
+        "bisect": "rim edges: 4",
+        "loft_quads": 8,
+        "sweep_faces": 140,
+        "guide_distance": 0.0020000000949949026,
+        "lod_count": "Cube 12 [0.0, 0.0, 0.0]",
+        "weight_counts": "unweighted: 114 above four: 0",
+        "scene_bounds": "origin: (0.0, 0.0, 0.0) lowest box corner: -1.0 reflected: False",
+        "sculpt_mask": "True False",
+        "ortho_scale": 4,
+        "uv_density": 128
+      }
+    },
+    "export_data": {
+      "class": "effect",
+      "assertion": "Compare exported custom/packed attribute keys and decode COLOR_0/1 accessors. Read independent wind channels and the wrapped VAT pixel from half/float EXR, including padding and frame-by-frame verification.",
+      "outline": {
+        "False": [
+          "FLOAT_VECTOR",
+          [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0",
+            "_NPR_OUTLINE_NORMAL"
+          ]
+        ],
+        "True": [
+          "BYTE_COLOR",
+          [
+            "COLOR_0",
+            "COLOR_1",
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ]
+        ]
+      },
+      "color0_white": true,
+      "encoded_direction_rows": 24,
+      "decoded_max_unit_length_error": 0.009100967174598296,
+      "wind": {
+        "encoding": "BYTE_COLOR",
+        "root_and_outer_R": [
+          0,
+          1
+        ],
+        "island_G": [
+          0.13563336431980133,
+          0.7529424428939819
+        ],
+        "base_tip_B": [
+          0,
+          1
+        ],
+        "custom_normals": true
+      },
+      "soft_vat": {
+        "16": {
+          "frames": [
+            1,
+            2,
+            3
+          ],
+          "max_pos_err_m": 0.0000371,
+          "decoded_f1_i4_z": 0.136962890625,
+          "padding_zero": true,
+          "atlas": [
+            4,
+            6
+          ]
+        },
+        "32": {
+          "frames": [
+            1,
+            2,
+            3
+          ],
+          "max_pos_err_m": 0,
+          "decoded_f1_i4_z": 0.1369999647140503,
+          "padding_zero": true,
+          "atlas": [
+            4,
+            6
+          ]
+        }
+      }
+    },
+    "walkthrough_artifacts": {
+      "class": "effect",
+      "changed_meshes_and_delivered_payloads": {
+        "orm_decoded_RGBA": [
+          0.250980406999588,
+          0.6509804129600525,
+          0.14901961386203766,
+          1
+        ],
+        "color0_all_white": true,
+        "color1_rows": 24,
+        "color1_decode_max_length_error": 0.009100967174598296,
+        "stamped_Z_span_m": 0.00407060026191175,
+        "uv0_equal_with_new_uv1": true,
+        "garment_faces": 256,
+        "vessel_faces": 72,
+        "bakes/T_Housing_N.png": [
+          1024,
+          1024
+        ],
+        "bakes/T_Housing_AO.png": [
+          1024,
+          1024
+        ],
+        "review.png": [
+          1024,
+          1024
+        ],
+        "review/asset-delivered.png": [
+          1024,
+          1024
+        ],
+        "clips": [
+          "Idle",
+          "Reach"
+        ],
+        "clip_midpoints_differ": true
+      },
+      "note": "Reading the dimensions of two saved review sheets confirms delivery only; it is not an aesthetic grade."
+    }
+  },
+  "interface": {
+    "class": "negative",
+    "batch_save": {
+      "before": {
+        "returned": false,
+        "error": "no matching input files found for None"
+      },
+      "after": {
+        "exception": "TypeError",
+        "error": "run() got an unexpected keyword argument 'save'"
+      }
+    },
+    "all_run_tools_reject": [
+      "objeects",
+      "save"
+    ],
+    "rejected_per_keyword": 39,
+    "options_and_flags_identical_on_parsers": 39,
+    "default_changes": {
+      "env_geo_ops.voxel_size": [
+        [
+          "float",
+          0.03
+        ],
+        [
+          "NoneType",
+          null
+        ]
+      ],
+      "env_geo_ops.uv_rect": [
+        [
+          "list",
+          [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ]
+        ],
+        [
+          "tuple",
+          [
+            0.2,
+            0.2,
+            0.8,
+            0.8
+          ]
+        ]
+      ],
+      "scene_audit.fix": [
+        [
+          "list",
+          []
+        ],
+        [
+          "NoneType",
+          null
+        ]
+      ],
+      "sculpt_ops.ops": [
+        [
+          "list",
+          []
+        ],
+        [
+          "NoneType",
+          null
+        ]
+      ]
+    },
+    "run_changes": {
+      "batch_process.save": [
+        [
+          "NoneType",
+          "None"
+        ],
+        null
+      ],
+      "env_geo_ops.voxel_size": [
+        [
+          "float",
+          "0.03"
+        ],
+        [
+          "NoneType",
+          "None"
+        ]
+      ],
+      "verify_export.file": [
+        [
+          "str",
+          ""
+        ],
+        [
+          "type",
+          "<class 'inspect._empty'>"
+        ]
+      ]
+    },
+    "omitted_or_empty": {
+      "verify_export": [
+        "TypeError",
+        "ValueError"
+      ],
+      "env_geo_ops": {
+        "voxel_size": null,
+        "uv_rect": [
+          0.2,
+          0.2,
+          0.8,
+          0.8
+        ]
+      },
+      "sculpt_ops": {
+        "ops": null
+      },
+      "scene_audit": {
+        "fix": null
+      },
+      "surface_workflows": [
+        "TypeError",
+        "ValueError"
+      ],
+      "no_fixes_no_ops": true
+    },
+    "invalid_child_and_save_controls": {
+      "exception_preserves_existing": true,
+      "batch_child_save_refused_no_copies": true,
+      "ok_false_preserves_existing": true,
+      "negative_verdict_saved_and_read_back": true
+    },
+    "input_blend_preserved": true,
+    "cache_free_routes": [
+      "launcher CLI",
+      "host run API",
+      "raw Blender -P"
+    ],
+    "internal_run_calls_bound": [
+      [
+        "body_builder",
+        1908,
+        "part_split"
+      ],
+      [
+        "env_geo_ops",
+        2691,
+        "kit_check"
+      ],
+      [
+        "sculpt_ops",
+        208,
+        "env_geo_ops"
+      ],
+      [
+        "smart_material",
+        715,
+        "bake_maps"
+      ],
+      [
+        "smart_material",
+        726,
+        "build_pbr_material"
+      ],
+      [
+        "surface_workflows",
+        607,
+        "build_pbr_material"
+      ],
+      [
+        "surface_workflows",
+        1110,
+        "build_pbr_material"
+      ],
+      [
+        "surface_workflows",
+        1728,
+        "bake_maps"
+      ],
+      [
+        "surface_workflows",
+        1905,
+        "build_pbr_material"
+      ],
+      [
+        "surface_workflows",
+        2176,
+        "build_pbr_material"
+      ],
+      [
+        "surface_workflows",
+        2422,
+        "build_pbr_material"
+      ],
+      [
+        "surface_workflows",
+        2700,
+        "build_pbr_material"
+      ],
+      [
+        "surface_workflows",
+        2861,
+        "build_pbr_material"
+      ],
+      [
+        "surface_workflows",
+        570,
+        "bake_maps"
+      ],
+      [
+        "surface_workflows",
+        871,
+        "build_pbr_material"
+      ],
+      [
+        "surface_workflows",
+        1298,
+        "uv_pack"
+      ],
+      [
+        "surface_workflows",
+        1387,
+        "build_pbr_material"
+      ],
+      [
+        "surface_workflows",
+        1722,
+        "uv_pack"
+      ],
+      [
+        "surface_workflows",
+        1924,
+        "bake_maps"
+      ],
+      [
+        "surface_workflows",
+        2603,
+        "uv_pack"
+      ],
+      [
+        "surface_workflows",
+        2837,
+        "uv_pack"
+      ],
+      [
+        "surface_workflows",
+        2876,
+        "bake_maps"
+      ],
+      [
+        "surface_workflows",
+        1617,
+        "build_pbr_material"
+      ],
+      [
+        "surface_workflows",
+        1870,
+        "uv_pack"
+      ],
+      [
+        "surface_workflows",
+        1877,
+        "bake_maps"
+      ],
+      [
+        "surface_workflows",
+        1890,
+        "bake_maps"
+      ],
+      [
+        "surface_workflows",
+        2057,
+        "uv_pack"
+      ],
+      [
+        "surface_workflows",
+        1102,
+        "texel_density"
+      ],
+      [
+        "surface_workflows",
+        2152,
+        "bake_maps"
+      ],
+      [
+        "vat_and_impostor",
+        731,
+        "bake_action"
+      ]
+    ]
+  },
+  "execution": {
+    "class": "smoke",
+    "py_compile": 41,
+    "cli_and_direct": 39,
+    "saved_and_reopened": 33,
+    "fixtures": "Single UV-mapped prop with material/Shell group, two small armatures and an 8-frame action. Additional named example fixtures: static meshes, deform test mesh, two-clip GLB, one animated flag, material image and generated head/body.",
+    "tools": {
+      "apply_stack": {
+        "args": "--objects SM_Prop --preset fwn",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "auto_retopo": {
+        "args": "--objects SM_Prop --method decimate --tris 60",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "bake_action": {
+        "args": "--list",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "bake_maps": {
+        "args": "--low SM_Prop --maps basecolor --res 32 --samples 1 --device CPU --out ./maps",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "batch_process": {
+        "args": "--in ../input.blend --op script --script mesh_stats.py --save-to batch",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": false
+      },
+      "bind_mesh": {
+        "args": "--armature RigA --meshes SM_Prop --method empty",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "body_builder": {
+        "args": "--name TestBody --subdiv 0 --no-skin-shader --no-uv",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "build_pbr_material": {
+        "args": "--objects SM_Prop --preset ceramic",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "creature_builder": {
+        "args": "--archetype tentacle_orb --name TestOrb --no-animate --no-rig",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "env_geo_ops": {
+        "args": "--op greedy_voxel",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "env_report": {
+        "args": "",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": false
+      },
+      "foliage_prep": {
+        "args": "--objects SM_Prop",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "form_builder": {
+        "args": "--mode lathe --name TestJar --profile \"[[0.0,0.0],[0.1,0.05],[0.08,0.20],[0.0,0.22]]\" --uv",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "garment": {
+        "args": "--body SM_Prop --group Shell --name TestCoat",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "gn_builder": {
+        "args": "--describe GeometryNodeRealizeInstances",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "groom": {
+        "args": "--surface SM_Prop --name TestHair --density 10 --children 10",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "head_builder": {
+        "args": "--name TestHead --subdiv 0 --no-demo-anim --no-arkit --no-eyes --no-brows-lashes",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "kit_check": {
+        "args": "--objects SM_Prop",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "loop_check": {
+        "args": "--object RigA --action Idle",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "make_colliders": {
+        "args": "--objects SM_Prop --mode box",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "make_lods": {
+        "args": "--objects SM_Prop --ratios 0.5",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "mesh_stats": {
+        "args": "--objects SM_Prop --budget pc",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": false
+      },
+      "part_split": {
+        "args": "--objects SM_Prop --mode by_material --keep-source",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "qa_check": {
+        "args": "--objects SM_Prop",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": false
+      },
+      "retarget": {
+        "args": "--source RigA --target RigB --show-map",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "review_shots": {
+        "args": "--objects SM_Prop --mode material --engine cycles --res 48 --samples 1 --views front --out view.png",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": false
+      },
+      "rig_check": {
+        "args": "--armature RigA",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "rigify_build": {
+        "args": "--add basic_human",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "scene_audit": {
+        "args": "",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "sculpt_ops": {
+        "args": "--objects SM_Prop --ops smooth=1,0.1",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "shapekeys": {
+        "args": "--mesh SM_Prop --report",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "smart_material": {
+        "args": "--objects SM_Prop --wear 0.15",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "stress_poses": {
+        "args": "--armature RigA --profile humanoid",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "surface_workflows": {
+        "args": "--op gradient_pixel3d --objects SM_Prop --res 64 --out ./atlas",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "texel_density": {
+        "args": "--objects SM_Prop --res 512",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "toon_setup": {
+        "args": "--objects SM_Prop --outline 0.001",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "uv_pack": {
+        "args": "--objects SM_Prop --method keep --pack none",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "vat_and_impostor": {
+        "args": "--op mech_rig --no-animate",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": true
+      },
+      "verify_export": {
+        "args": "--file ../prop.glb --expect-objects SM_Prop --expect-uvs 1",
+        "real_cli_rc": 0,
+        "direct_completed": true,
+        "reopened": false
+      }
+    },
+    "documented_shell_commands": [
+      {
+        "file": "cli.md",
+        "tool": null,
+        "code": 0
+      },
+      {
+        "file": "cli.md",
+        "tool": "env_report",
+        "code": 0
+      },
+      {
+        "file": "cli.md",
+        "tool": null,
+        "code": 0
+      },
+      {
+        "file": "cli.md",
+        "tool": null,
+        "code": 0
+      },
+      {
+        "file": "cli.md",
+        "tool": "make_colliders",
+        "code": 0
+      },
+      {
+        "file": "cli.md",
+        "tool": "make_colliders",
+        "code": 0,
+        "saved": true
+      },
+      {
+        "file": "cli.md",
+        "tool": "qa_check",
+        "code": 0,
+        "asset_pass": true
+      },
+      {
+        "file": "cli.md",
+        "tool": "mesh_stats",
+        "code": 0,
+        "budget_pass": true
+      },
+      {
+        "file": "cli.md",
+        "tool": "review_shots",
+        "code": 0,
+        "sheet": "review.png"
+      },
+      {
+        "file": "cli.md",
+        "tool": "batch_process",
+        "code": 0,
+        "batch_files": 1
+      },
+      {
+        "file": "cli.md",
+        "tool": "verify_export",
+        "code": 0,
+        "asset_pass": true
+      },
+      {
+        "file": "cli.md",
+        "tool": "batch_process",
+        "code": 0,
+        "batch_files": 1
+      },
+      {
+        "file": "advanced-texturing-and-trim.md",
+        "tool": "surface_workflows",
+        "code": 0,
+        "saved": true
+      },
+      {
+        "file": "animation-and-retargeting.md",
+        "tool": "retarget",
+        "code": 0
+      },
+      {
+        "file": "asset-qa.md",
+        "tool": "qa_check",
+        "code": 0,
+        "asset_pass": true
+      },
+      {
+        "file": "batch-processing.md",
+        "tool": "batch_process",
+        "code": 0,
+        "batch_files": 1
+      },
+      {
+        "file": "clothing-and-drape.md",
+        "tool": "garment",
+        "code": 0,
+        "saved": true
+      },
+      {
+        "file": "export-hints.md",
+        "tool": "verify_export",
+        "code": 0,
+        "asset_pass": true
+      },
+      {
+        "file": "form-and-blockout.md",
+        "tool": "form_builder",
+        "code": 0,
+        "saved": true
+      },
+      {
+        "file": "geometry-nodes-static.md",
+        "tool": "gn_builder",
+        "code": 0
+      },
+      {
+        "file": "hardsurface-modeling.md",
+        "tool": "apply_stack",
+        "code": 0,
+        "saved": true
+      },
+      {
+        "file": "pbr-materials.md",
+        "tool": "build_pbr_material",
+        "code": 0,
+        "saved": true
+      },
+      {
+        "file": "retopology.md",
+        "tool": "auto_retopo",
+        "code": 0,
+        "saved": true
+      },
+      {
+        "file": "rigging-and-skinning.md",
+        "tool": "rig_check",
+        "code": 0,
+        "asset_pass": true
+      },
+      {
+        "file": "sculpting-and-anatomy.md",
+        "tool": "sculpt_ops",
+        "code": 0,
+        "saved": true
+      },
+      {
+        "file": "texture-baking.md",
+        "tool": "bake_maps",
+        "code": 0,
+        "saved": true
+      },
+      {
+        "file": "uv-layout.md",
+        "tool": "uv_pack",
+        "code": 0,
+        "saved": true
+      },
+      {
+        "file": "vat-impostors-and-mech-rigs.md",
+        "tool": "vat_and_impostor",
+        "code": 0
+      }
+    ],
+    "native_practice_blocks": 22,
+    "bound_tool_examples_with_explicit_arguments": 23,
+    "bound_tool_examples_including_argumentless_env_report": 24
+  },
+  "editorial": {
+    "class": "structure",
+    "counting_rule": "Whitespace-separated words in all 32 practice files. Tool coupling counts all words on lines with this case-insensitive regex, not semantic relevance: \\.py\\b|--[a-z]|@@JSON@@|budget\\.pass|\\b(?:ok|pass):\\s*(?:true|false)",
+    "before": {
+      "practice_guides": 32,
+      "direct_native_first": 32,
+      "bad_routes": [],
+      "words": 19936,
+      "tool_marker_words": 2689,
+      "marker_percent": 13.5,
+      "native_blocks": 21,
+      "native_block_words": 926,
+      "per_guide_words": {
+        "advanced-texturing-and-trim": 735,
+        "animation-and-retargeting": 638,
+        "asset-budgets": 444,
+        "asset-qa": 538,
+        "batch-processing": 404,
+        "bpy-runtime": 544,
+        "clothing-and-drape": 962,
+        "collision-proxies": 321,
+        "export-hints": 545,
+        "facial-shapekeys": 415,
+        "fantasy-creatures": 553,
+        "foliage-cards": 349,
+        "form-and-blockout": 1435,
+        "geometry-nodes-static": 556,
+        "hair-cards": 348,
+        "hardsurface-modeling": 1290,
+        "lod-and-optimization": 353,
+        "modular-kits": 383,
+        "npr-outlines": 379,
+        "part-separation": 530,
+        "pbr-materials": 628,
+        "reference-matching": 361,
+        "retopology": 1158,
+        "rigging-and-skinning": 872,
+        "scene-hygiene": 361,
+        "sculpting-and-anatomy": 1410,
+        "smart-wear-layers": 334,
+        "spline-voxel-and-terrain-kits": 505,
+        "style-profiles": 456,
+        "texture-baking": 821,
+        "uv-layout": 672,
+        "vat-impostors-and-mech-rigs": 636
+      }
+    },
+    "after": {
+      "practice_guides": 32,
+      "direct_native_first": 32,
+      "bad_routes": [],
+      "words": 30599,
+      "tool_marker_words": 2933,
+      "marker_percent": 9.6,
+      "native_blocks": 22,
+      "native_block_words": 1113,
+      "per_guide_words": {
+        "advanced-texturing-and-trim": 735,
+        "animation-and-retargeting": 672,
+        "asset-budgets": 841,
+        "asset-qa": 990,
+        "batch-processing": 583,
+        "bpy-runtime": 645,
+        "clothing-and-drape": 962,
+        "collision-proxies": 749,
+        "export-hints": 916,
+        "facial-shapekeys": 415,
+        "fantasy-creatures": 553,
+        "foliage-cards": 815,
+        "form-and-blockout": 2054,
+        "geometry-nodes-static": 569,
+        "hair-cards": 774,
+        "hardsurface-modeling": 2054,
+        "lod-and-optimization": 353,
+        "modular-kits": 771,
+        "npr-outlines": 899,
+        "part-separation": 1028,
+        "pbr-materials": 1246,
+        "reference-matching": 554,
+        "retopology": 1745,
+        "rigging-and-skinning": 1497,
+        "scene-hygiene": 361,
+        "sculpting-and-anatomy": 1900,
+        "smart-wear-layers": 718,
+        "spline-voxel-and-terrain-kits": 1167,
+        "style-profiles": 456,
+        "texture-baking": 1189,
+        "uv-layout": 1032,
+        "vat-impostors-and-mech-rigs": 1356
+      }
+    },
+    "invariants": {
+      "round1_receipts_unchanged": true,
+      "baseline_41_hashes_match_round1": true,
+      "seven_folds": [
+        "Pipe",
+        "Zigzag",
+        "Diaper",
+        "Spiral",
+        "Half-lock",
+        "Drop",
+        "Inert"
+      ],
+      "canonical_facial_table_byte_identical": true,
+      "three_to_one_patch_byte_identical": true,
+      "versions": {
+        "files": 5,
+        "words": 4421,
+        "all_byte_identical": true
+      },
+      "license_map": {
+        "rows": 41,
+        "original": 11,
+        "adaptation": 30,
+        "two_notices_unchanged": true
+      }
+    }
+  },
+  "provenance": {
+    "EL4CTEO": "71f20f214239fa50b39b5a5fce7bc374899c9848",
+    "arjun988": "904f095d8f36a6e72adaebb08d07f884a074743d",
+    "scope": "Compared corresponding upstream files, their helpers and execution conventions; upstream source and reference lineage mapped in THIRD_PARTY_LICENSES.md."
+  },
+  "source_sha256": {
+    "review_shots.py": "37683580f802ae3d96de8b5f7435e5c02893181143893897199f96ddb4bab55f",
+    "batch_process.py": "378d1469a4607c4ca9d402e5248f37d5ca79ec5906ac69172005711b6e4576d3",
+    "toon_setup.py": "6c80d7b49d1c8dfb3fbcc14f13f2d06701221042ce85b9b8246a81d5d7ff6416",
+    "surface_workflows.py": "524df3c885afc9aa912707988e2d434c24cff3626fd3538aba00be1fdfff2594",
+    "stress_poses.py": "6809c050a8c7096b83584709ddfa2ed6602097c01b3bb75b6c2e8b28ee534a7a",
+    "form_builder.py": "670da0c778672e91aa7e01f26eb90c3f74ea73261a06308ca451f69ee4fb5f86",
+    "auto_retopo.py": "8c696eecf7e767918e6d9887daa41fbb01357b5f7ab01c47d8c46c328e479848",
+    "bake_maps.py": "d87d1678a4ab1fc37c946f0fcf79215de33ca9674fa412aea6cf9abd28a3ac7f",
+    "texel_density.py": "f1d9a0aeec0bd2e837ab7eaa4094b2a5002a0f92219f475332e524dd2a2feb6e",
+    "retarget.py": "f8c6ab7bc1d1755d4ac0da0e12fa9ca28ab8ff83422af89678de0ac5737aa92a",
+    "body_builder.py": "b0a3d56e81ec6810e7a4ce165557a82faf2748afa6af86315046f89b186b800f",
+    "part_split.py": "36d0cb0e71aa88261fcebe16e507d345c8018764406c7b6b696105d930827707",
+    "bind_mesh.py": "485e426109133aae57fdac54217b396fa5825069c5e43bef23bccef03d22aed1",
+    "loop_check.py": "3937521b4baca4668257fd55bbb6c3141ae58b81069598da5478d02a1c2c92ba",
+    "_bpyx.py": "cc4e1cefd8d88cf91f641f569eacc0d5322a6b99dba9c99df60826c8e4614dd8",
+    "groom.py": "45d0a5691a5a55e07944a8162480b39da14830b8331c95ff2004c88dd9b8e711",
+    "sculpt_ops.py": "3746f2bcc68a04529cfa013d89cc229e8e077f8981bd5f119c8bfea7ab1b0ad2",
+    "env_report.py": "f85b89f9ccf39f0b2f1f9e9eb2ac0d1406b998e0c2cc15309f8cbd2a5c335bcc",
+    "head_builder.py": "71eaab0d66fe4938acdc28e524bc5dbb05331a65cbae1807ab5048e01a9378f2",
+    "scene_audit.py": "3585b7bf9ddb7d2526daad28ec2b6db612f56b363e9f89007f25a3f1a353c748",
+    "verify_export.py": "ba6f0ffeba7987410b056d720bbc5966b2d91c67d87ae7ce6483612c76032901",
+    "apply_stack.py": "d2885666fe5fde7f456afecf1d50f50e696663072a9285c62dafb0d21a10b1c0",
+    "env_geo_ops.py": "c3e322aa71004132b650b26464c0bb332bb221e512d17018d75c53b7580c160d",
+    "rigify_build.py": "48bb7aceb4af7b8ac69546664cbe0e52408734ebd972b690b9a9e38a7acab58b",
+    "gn_builder.py": "2eaa188d788212443695bca716d4e0606c67d3a3ffad5d7f91c2868529dd13a7",
+    "bake_action.py": "67703db80dcdd00beacc2091abbfb96690e500ddde6150a6af821a5c1998c597",
+    "garment.py": "78f1097954bced1b7f992a06e0dbe1a890ea589b15d84975842568da69e46ea2",
+    "uv_pack.py": "f2f1c26fe3c0a3012ba53e853023e9942008cee2cb87dcc6e1eb5767ba1c1b72",
+    "foliage_prep.py": "22c7b66268ac7702feb82f0ebded95141e655e84f24af4ce6768086492a21e81",
+    "make_colliders.py": "48d87816213f9dd89af8e35483b57e106f2f38bf1f97570faca376e1878fa784",
+    "rig_check.py": "e9ae14870e6994588d5f960948c9d7797ca0fa17891f1e51f2ba0264d4056777",
+    "creature_builder.py": "0a05154f3005b3426185f5ef4a6cd21caa09090c9e1c7d35d9e40aba20caa93e",
+    "qa_check.py": "b4f9763c68fe062652cf8542f8c78b11caed9d59e0635a6d9b5ac93bb54a2419",
+    "build_pbr_material.py": "6330338d0766f52af23fcb2f2ca7be8bd160e9b48871bd43ade288dbc90e88a8",
+    "smart_material.py": "59637876d1300c881f2c0818eed22906c26c88633095aeaa6cad5b1f5e4a873a",
+    "run_in_blender.py": "6f912e5c73e84339029ecd7ad5a44ee635b613a1e5de2b90a8fe629f097c3aeb",
+    "kit_check.py": "da7777a4a1ba36ad6e2febe9b0dd2e6c3a826e6ef21b9912f7c091611d114c57",
+    "mesh_stats.py": "3b0cddb980f6e3975482eb7ff2219f0d17e7f507160936e1e3ed16e8a701a3c1",
+    "vat_and_impostor.py": "c661ae261e29f95d6289abde715b5b979aa16a1e04504be44c8332d25d59b3df",
+    "shapekeys.py": "fe321800696142d31ed5fa6a923c198e78ad4a48bea61db3dd633cc39f2a27eb",
+    "make_lods.py": "34c78ede9b477590875790747592c9721313fe34976d6b908262715d936c1d1e"
+  },
+  "package_check": {
+    "markdown_files": 43,
+    "relative_links": 411,
+    "anchors": 3,
+    "broken": [],
+    "direct_practices": 32,
+    "files": 86,
+    "du_sh": "2.5M",
+    "hidden_entries": 0,
+    "pycache_or_bytecode": 0,
+    "distributed_benchmark_media": 0,
+    "receipt_example_executed": {
+      "locked_pairs": 24,
+      "key_blocks": 70
+    }
+  },
+  "not_certified": [
+    "visual preference or interactive brushwork",
+    "every option or non-planar host",
+    "later Blender versions, live GUI or MCP",
+    "engine importer, shader, LOD switching, collider cooking or frame rate",
+    "performance or model ranking in this round"
+  ]
+}

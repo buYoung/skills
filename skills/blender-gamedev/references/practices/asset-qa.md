@@ -1,0 +1,37 @@
+# Inspect the assembled asset, then inspect the delivery
+
+Name the acceptance surface first: visible meshes for **one assembly**, one fitted alternative at a time, LOD in isolation and in a mixed-level seam, collision proxies separately, and clips at the intended scale and view. A staged library of parts is not one connected mesh. Conversely, checking each decorative piece in isolation cannot detect that the assembled fastener floats above its host.
+
+## Separate four questions
+
+1. **Geometry:** in Blender inspect face orientation, Select Non-Manifold, degenerate faces and coincident surfaces on an evaluated copy. Orbit with flat light and wire overlay. Two same-facing coplanar faces can flicker while a silhouette seems solid. An enclosed disconnected island is different from a genuinely floating exterior part. Filter helpers intentionally; don't loosen tolerances just to get a pass.
+2. **Surface:** check UV area and padding with a checker; evaluate lighting UVs separately from intentional color-atlas reuse. Use a material view, not just clay, for baked tangents, normals, alpha and texture sharpness. Test decals with their actual hosts and light at a grazing angle. Confirm intended voids, normals and crisp edges at the target pixel size.
+3. **Movement and fit:** temporarily switch off controls not present in the delivery. Test the same accessory on both variants; inspect intermediate poses, joint clearance and root travel. A matching endpoint, a stress action or a named morph is not a visual verdict.
+4. **Delivery:** save the editable source, export only required assets, reopen the published file including sidecars in an empty background session and repeat relevant checks. A valid binary can still omit an action, collapse a UV channel or contain the wrong LOD. Blender reimport is not target-engine certification.
+
+When a test fails, repeat it with **one variable changed**. If open-edge counts appear only after glTF import, compare indexed edges vs. endpoints at identical positions (attribute splits); if a dark seam appears only in the material pass, test tangent basis and normal-map color space. Report source, scope, frames, measured result, observed visual defect and what was not checked. Never substitute a favorable render for a failed technical requirement, or a count of warnings for observed holes.
+
+**Black silhouette instead of a line in Cycles?** Hide only the inverted hull and render from the same camera. If the lit center returns, check the renderer before changing the mesh: Cycles ignores `material.use_backface_culling` and the shell can both occlude the view and shadow the enclosed surface. On a preview material use max(**Geometry.Backfacing**, **Light Path.Is Shadow Ray**) to mix the original outline shader with a white **Transparent BSDF** (transparent when the factor is 1). Compare center, rim and shadows with the hull-off control. A Workbench culling toggle or a good solid preview does not test Cycles.
+
+## Quantify a finding before classifying it
+
+| Observation | A reproducible measurement | An invalid shortcut |
+|---|---|---|
+| Coplanar flicker | On the evaluated delivery mesh compare triangle normals, separation of their planes and overlapping **projected area**. Start with a 1 mm distance window for a metre-scale asset; vary it on one known pair. | Counting shared boundary edges or bounding-box intersections as overlapping surfaces. A transparent decal must be checked with its intended host. |
+| Floating or open geometry | Take connected islands; compare their nearest surfaces/contact at a stated tolerance (e.g. 2 mm). Inspect whether one is enclosed, intentionally separate or attached on another frame. For a claimed hole, compare index-edge incidence and equal-position edge pairing. | A proxy split at a UV seam is not automatically physically open. Zero detached findings after dropping the detached object proves nothing. |
+| UV defects | Check triangle UV area and intersections, not just tile occupancy. Lighting UVs require nonoverlapping in-tile charts with padding; a trim or mirrored diffuse UV can overlap deliberately. | A raster overlap estimate of zero can miss subpixel slivers. A skipped exact test is not zero intersecting pairs. |
+| Deformation or clearance | Inspect localized maximum separation/penetration and *when* it occurs. Compare at rest, mid-pose, reversals and during a mixed LOD or attachment swap. Use the intended motion and game root frame. | Averaging positive and negative distances hides the worst case; testing the rig with the source mesh instead of the exported mesh hides lost morphs. |
+
+For an intentionally floating label on a human-scale panel, start with a host offset around **0.3–2.5 mm**, measured along the local surface normal at several points. Too little can z-fight with the host, too much detaches the label in silhouette. Real depth precision depends on camera range and renderer; these distances aren't general tolerances for a building or a ring. If a supposed fix improves a still but increases the measured gap, retain the measurement and investigate camera or projection before making the fix permanent.
+
+Keep **execution**, **coverage** and **acceptance** in separate fields. A completed check can report a failure; a guard that skipped intersection tests cannot certify that intersection count is zero. Split a scene for diagnosis only when both interacting members remain in the same comparison, or use a larger explicitly bounded check. For lighting and pose quality, retain views with a repeatable camera, light, scale and frame and actually look at them. Name which engine or renderer was **not** tested: a Blender reimport does not exercise target collider cooking, texture compression, LOD transitions or frame time.
+
+## Optional bundled automation
+
+- [qa_check.py](../../scripts/qa_check.py): game/strict/mobile/lowpoly/cards/collider profiles differ. Use game for intended render assemblies, cards for intentionally disconnected card ribbons, collider for proxies. The default evaluated path uses the deliverable mesh and puts armatures into rest for static checks. If the BVH triangle guard skips required checks, `complete` and `pass` are false. Exact UV clipping is bounded: strict primary/lightmap through 100,000 active faces; non-strict primary requests it for colliding island bounds through 50,000. Clipping can also stop at 400,000 candidate pair checks. An absent count, or a bounded search that found none, is not an exhaustive zero. A standalone candidate decal can be marked verified without measuring its host offset.
+- [mesh_stats.py](../../scripts/mesh_stats.py) supplies a budget verdict only when a tier is chosen. [review_shots.py](../../scripts/review_shots.py) captures solid, wire, random or material views; `frame` evaluates the current animation, not a named clip. In Cycles material mode it applies the backface mix to temporary copies of backface-culled materials; tagged outline hulls also get the shadow-ray bypass. It does not change the source material. Open the sheet. A spread view is useful for comparing levels, not for judging assembled seams.
+- [verify_export.py](../../scripts/verify_export.py) checks configured inventory and sampled motion against a reference; [export hints](export-hints.md) explain the time-base limitation. Check execution, completeness, asset verdict and visual review separately.
+
+```bash
+python3 scripts/run_in_blender.py --blend station.blend scripts/qa_check.py -- --objects SM_Wall SM_Decal_Panel --profile game
+```
