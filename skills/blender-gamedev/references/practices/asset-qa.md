@@ -11,6 +11,8 @@ Name the acceptance surface first: visible meshes for **one assembly**, one fitt
 
 When a test fails, repeat it with **one variable changed**. If open-edge counts appear only after glTF import, compare indexed edges vs. endpoints at identical positions (attribute splits); if a dark seam appears only in the material pass, test tangent basis and normal-map color space. Report source, scope, frames, measured result, observed visual defect and what was not checked. Never substitute a favorable render for a failed technical requirement, or a count of warnings for observed holes.
 
+**Revision regression gate.** The converse also holds: passing technical checks (manifold tests, polygon budgets, normal-angle thresholds or uniform material presets) does not justify accepting a revision whose silhouette richness, organic form or material identity has visibly degraded compared to the supplied before asset. Before approving a replacement, compare before/after renders side by side from the same camera and framing.
+
 **Black silhouette instead of a line in Cycles?** Hide only the inverted hull and render from the same camera. If the lit center returns, check the renderer before changing the mesh: Cycles ignores `material.use_backface_culling` and the shell can both occlude the view and shadow the enclosed surface. On a preview material use max(**Geometry.Backfacing**, **Light Path.Is Shadow Ray**) to mix the original outline shader with a white **Transparent BSDF** (transparent when the factor is 1). Compare center, rim and shadows with the hull-off control. A Workbench culling toggle or a good solid preview does not test Cycles.
 
 ## Quantify a finding before classifying it
