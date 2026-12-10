@@ -1,6 +1,6 @@
 # Translate a style request into technical choices
 
-A style is not a preset. Ask what must remain legible at gameplay distance: silhouette, face, material boundary, repeating module or interaction surface. Separate **appearance** (e.g. painted values), **projection** (e.g. fixed isometric view) and **resource constraint** (e.g. one 512 px atlas). “Stylized” alone fixes none of those numbers. When requirements conflict, name the tradeoff rather than choosing the most restrictive label automatically.
+A style is not a preset. Ask what must remain legible at gameplay distance: silhouette, face, material boundary, repeating module or interaction surface. Separate **appearance** (e.g. painted values), **projection** (e.g. fixed isometric view) and **resource constraint** (e.g. one 512 px atlas). “Stylized” alone fixes none of those numbers. When requirements conflict, name the tradeoff rather than choosing the most restrictive label automatically. Unifying an asset set under one style still preserves distinct material responses rather than flattening every subject to a single matte preset.
 
 | Representation | Spend detail where it survives | Check for a false shortcut |
 |---|---|---|
@@ -25,4 +25,4 @@ cam.rotation_euler = (Vector((0, 0, 0)) - cam.location).to_track_quat('-Z', 'Y')
 
 ## Optional bundled automation
 
-For a chosen style see [palette/trim workflows](advanced-texturing-and-trim.md), [outline construction](npr-outlines.md) and [budget measurement](asset-budgets.md). A mesh budget or generated preview can test one constraint; neither chooses the design.
+For a chosen style see [palette/trim workflows](advanced-texturing-and-trim.md), [outline construction](npr-outlines.md), [PBR and material identity](pbr-materials.md) and [budget measurement](asset-budgets.md). A mesh budget or generated preview can test one constraint; neither chooses the design.
