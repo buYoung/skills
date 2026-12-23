@@ -111,24 +111,29 @@ recommended_algorithms:
   - name: "Argon2id"
     priority: 1
     params: "m=19456 (19 MiB), t=2, p=1"
-  - name: "bcrypt"
-    priority: 2
-    params: "cost factor >= 10 (12 recommended)"
   - name: "scrypt"
-    priority: 3
+    priority: 2
     params: "N=2^17, r=8, p=1"
+    note: "Use when Argon2id is not available"
+  - name: "bcrypt"
+    priority: 3
+    params: "cost factor >= 10 (12 recommended)"
+    note: "Legacy systems only, where Argon2id and scrypt are not available. Input is limited to 72 bytes: reject longer passwords instead of truncating them (ASVS V6.2.8). A 64-character password with multibyte characters can exceed the limit (ASVS V6.2.9)"
   - name: "PBKDF2-HMAC-SHA256"
     priority: 4
     params: "iterations >= 600,000"
+    note: "Preferred when FIPS-140 compliance is required"
+
+migration: "Keep verifying existing hashes with their original algorithm and re-hash on successful login. Apply new length limits at registration and password change, not at login"
 
 fix_by_language:
-  javascript: "const hash = await bcrypt.hash(password, 12)"
+  javascript: "const hash = await argon2.hash(password) // argon2 package, Argon2id by default"
   python: "from passlib.hash import argon2; hash = argon2.using(rounds=4).hash(password)"
-  java: "BCrypt.hashpw(password, BCrypt.gensalt(12))"
-  go: "bcrypt.GenerateFromPassword([]byte(password), 12)"
+  java: "new Argon2PasswordEncoder(16, 32, 1, 19456, 2).encode(password) // Spring Security with Bouncy Castle"
+  go: "argon2.IDKey([]byte(password), salt, 2, 19*1024, 1, 32) // golang.org/x/crypto/argon2; random salt per password, stored with the hash and parameters"
   php: "password_hash($password, PASSWORD_ARGON2ID)"
-  ruby: "BCrypt::Password.create(password, cost: 12)"
-  csharp: "BCrypt.Net.BCrypt.HashPassword(password, workFactor: 12)"
+  ruby: "Argon2::Password.create(password) # argon2 gem 2.x, Argon2id by default"
+  csharp: "new Argon2id(Encoding.UTF8.GetBytes(password)) { Salt = salt, DegreeOfParallelism = 1, MemorySize = 19456, Iterations = 2 }.GetBytes(32) // Konscious.Security.Cryptography.Argon2; random salt per password, stored with the hash and parameters"
 ```
 
 ### Rate Limiting on Auth Endpoints
@@ -146,7 +151,7 @@ fix_by_framework:
   express: "app.use('/auth', rateLimit({ windowMs: 60000, max: 5 }))"
   django: "django-ratelimit: @ratelimit(key='ip', rate='5/m', method='POST')"
   spring: "Bucket4j or Resilience4j rate limiter"
-  aspnet: "AspNetCoreRateLimit middleware"
+  aspnet: "Microsoft.AspNetCore.RateLimiting (built-in since ASP.NET Core 7.0): AddRateLimiter with a policy partitioned by IP or account, UseRateLimiter, and [EnableRateLimiting] on auth endpoints; AspNetCoreRateLimit on older versions"
   fastapi: "slowapi: @limiter.limit('5/minute')"
 ```
 
@@ -238,7 +243,7 @@ session_regeneration:
   fix_by_framework:
     express: "req.session.regenerate((err) => { /* restore user data to new session */ })"
     django: "request.session.cycle_key() — called automatically on login() by default"
-    spring: "SessionManagementConfigurer.sessionFixation().migrateSession() (default in Spring Security)"
+    spring: "SessionManagementConfigurer.sessionFixation().changeSessionId() (default in Spring Security on Servlet 3.1+; migrateSession() is the default on older containers)"
     rails: "reset_session in SessionsController#create"
     laravel: "Session::regenerate() or $request->session()->regenerate()"
     aspnet: "HttpContext.Session.Clear() + generate new session on login"
@@ -270,9 +275,9 @@ defense_layers:
     fix_by_framework:
       express: "Express has no built-in CSRF middleware, and csurf is archived. Store a synchronizer token in express-session and verify it on every state-changing request, or use a signed double-submit cookie (HMAC bound to the session)"
       django: "CsrfViewMiddleware (enabled by default), {% csrf_token %} in forms"
-      spring: "CsrfConfigurer enabled by default in Spring Security; use CsrfTokenRequestAttributeHandler"
+      spring: "Enabled by default in Spring Security; keep the default XorCsrfTokenRequestAttributeHandler, which adds BREACH protection. For single-page apps that read the token from a cookie, use csrf.spa() (Spring Security 7.0+), or before 7.0 a custom CsrfTokenRequestHandler that renders tokens with the Xor handler and resolves header tokens with CsrfTokenRequestAttributeHandler"
       rails: "protect_from_forgery with: :exception (enabled by default)"
-      laravel: "@csrf directive in Blade forms, VerifyCsrfToken middleware"
+      laravel: "@csrf directive in Blade forms, plus the CSRF middleware in the web group: VerifyCsrfToken (10.x structure, also in apps upgraded to 11.x and later), ValidateCsrfToken (11.x-12.x), PreventRequestForgery (13.x; the older names are deprecated aliases)"
       aspnet: "@Html.AntiForgeryToken() + [ValidateAntiForgeryToken] on POST actions"
 
   layer_3_custom_header:
@@ -284,6 +289,11 @@ defense_layers:
     description: "Verify Origin or Referer header matches expected domain"
     pattern: "Check req.headers.origin against allowlist of trusted origins"
     note: "Fallback defense; Origin header may be absent in some browser contexts"
+
+  layer_5_fetch_metadata:
+    description: "For apps that target only modern browsers — check Sec-Fetch-Site, always with layer 4 as fallback. Not a general replacement for CSRF tokens"
+    pattern: "On POST/PUT/PATCH/DELETE, reject cross-site, and same-site unless sibling subdomains are trusted. If Sec-Fetch-Site is absent, verify Origin or Referer, and reject the request when neither shows a trusted origin and no valid CSRF token is present"
+    note: "Requires HTTPS across the whole app, because browsers send the header only to trustworthy URLs, and no state changes on GET/HEAD/OPTIONS. Built in: PreventRequestForgery (Laravel 13.x, falls back to the CSRF token), CrossOriginProtection (Go 1.25.1+; allows requests that have neither Sec-Fetch-Site nor Origin)"
 
 anti_patterns:
   - "csrf_exempt on state-changing views without documented justification (Django)"
@@ -304,7 +314,7 @@ algorithm_selection:
   asymmetric_encryption: "RSA-3072+ (OAEP padding) or ECDH P-256+"
   signing: "ECDSA P-256, Ed25519, or RSA-3072+ PSS"
   hashing: "SHA-256, SHA-384, SHA-512, SHA-3, BLAKE2"
-  password_hashing: "Argon2id, bcrypt, scrypt, PBKDF2 (see Section 2)"
+  password_hashing: "Argon2id, then scrypt; PBKDF2 for FIPS-140; bcrypt only in legacy systems (see Section 2)"
   mac: "HMAC-SHA256 or KMAC"
 
 deprecated_do_not_use:
@@ -367,7 +377,7 @@ csp_recommended:
 
 rich_text_sanitization:
   javascript: "DOMPurify.sanitize(html, { ALLOWED_TAGS: ['b', 'i', 'a', 'p'] })"
-  python: "bleach.clean(html, tags=['b', 'i', 'a', 'p'])"
+  python: "nh3.clean(html, tags={'b', 'i', 'a', 'p'}) (bleach is unmaintained since 2026-06-05 and gets no security fixes)"
   java: "Jsoup.clean(html, Safelist.basic())"
   php: "HTMLPurifier with explicit allowed tags"
 ```
@@ -388,13 +398,15 @@ defense_layers:
     - "Reject IP addresses in URL (or validate against blocklist)"
 
   layer_2_dns_resolution:
-    - "Resolve hostname and check resulting IP"
-    - "Block private ranges: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, ::1"
-    - "Block cloud metadata: 169.254.169.254"
-    - "Re-check after DNS resolution (DNS rebinding defense)"
+    - "Resolve hostname (A and AAAA records) and check every resulting IP"
+    - "Normalize before comparing: convert IPv4-mapped IPv6 (::ffff:0:0/96) and well-known NAT64 (64:ff9b::/96) addresses to IPv4, or block those ranges. Always block local-use NAT64 (64:ff9b:1::/48) without converting it, because the position of an embedded IPv4 address is not fixed there (RFC 8215)"
+    - "Allow only public addresses. Block at least 0.0.0.0/8, 10.0.0.0/8, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4, ::1/128, fc00::/7, fe80::/10, ff00::/8, and the other special-purpose ranges in the IANA IPv4 and IPv6 registries"
+    - "Block cloud metadata: 169.254.169.254, fd00:ec2::254, metadata.google.internal"
+    - "DNS rebinding defense: connect only to the validated IP, keeping the original hostname for the Host header, SNI, and certificate verification. A separate DNS check does not prevent rebinding, because the HTTP client can resolve the name again"
+    - "Apply the same check to retries and fallback connections"
 
   layer_3_request:
-    - "Disable HTTP redirects or re-validate after redirect"
+    - "Disable HTTP redirects, or validate every hop before following it"
     - "Set timeout on requests"
     - "Do not return raw response body to user"
 
@@ -504,9 +516,9 @@ remove_headers:
 
 framework_setup:
   express: "app.use(helmet())"
-  django: "SecurityMiddleware (built-in), django-csp"
+  django: "SecurityMiddleware (built-in), ContentSecurityPolicyMiddleware with SECURE_CSP (built-in since Django 6.0), django-csp on older versions"
   spring: "Spring Security HttpSecurity.headers() configuration"
-  aspnet: "NWebsec or manual middleware"
+  aspnet: "UseHsts (built-in) plus manual middleware for the other headers; the last stable NWebsec.AspNetCore.* release is 3.0.0 (January 2020)"
   rails: "config.action_dispatch.default_headers"
   laravel: "spatie/laravel-csp, manual middleware"
 ```
@@ -541,6 +553,7 @@ anti_csrf:
   - "CSRF token for cookie-based session APIs"
   - "Custom header requirement (X-Requested-With) for AJAX APIs"
   - "Origin/Referer header validation"
+  - "Fetch Metadata (Sec-Fetch-Site) check with Origin/Referer fallback for apps that target only modern browsers (see 4b)"
 ```
 
 ---

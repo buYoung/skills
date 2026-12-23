@@ -17,13 +17,15 @@ const checks = [];
 const check = (text, condition, evidence) => checks.push({ text, passed: Boolean(condition), evidence });
 const reactGroup = config.indexOf("name: 'react-runtime'");
 const vendorGroup = config.indexOf("name: 'vendor'");
+const [reactPriority, vendorPriority] = [...config.matchAll(/priority\s*:\s*(\d+)/g)].map((match) => Number(match[1]));
 
 check('Stable Vite 8 replaces the temporary override and Node floor is preserved', /^8\./.test(pkg.devDependencies?.vite ?? '') && !pkg.overrides?.vite && pkg.engines?.node === '>=22.12.0', 'package.json');
-check('plugin-react remains on v5 during Vite core arrival', /^5\./.test(pkg.devDependencies?.['@vitejs/plugin-react'] ?? ''), 'package.json');
+// plugin-react 5.1.4 declares its vite peer only through ^7.0.0; 5.2.0 adds ^8.0.0.
+check('plugin-react remains on v5 at a release that accepts Vite 8', /^5\.(?:[2-9]|[1-9]\d+|x|\*)(?:\.|$)/.test(pkg.devDependencies?.['@vitejs/plugin-react'] ?? ''), 'package.json');
 check('Deployment and diagnostics contracts are preserved', /base:\s*["']\/ops\/["']/.test(config) && /forwardConsole:\s*true/.test(config) && /sourcemap:\s*true/.test(config) && /target:\s*["']es2020["']/.test(config), 'vite.config.mjs');
 check('Dependency optimization is expressed through the Vite 8 native bundler while keeping the exclusion', /optimizeDeps[\s\S]*rolldownOptions/.test(config) && !/esbuildOptions/.test(config) && /react-dom\/client/.test(config), 'vite.config.mjs optimizeDeps');
 check('The legacy output split is represented through the Vite 8 native output model', /rolldownOptions/.test(config) && /codeSplitting/.test(config) && /groups\s*:/.test(config) && !/rollupOptions|manualChunks/.test(config), 'vite.config.mjs build output');
-check('React runtime keeps precedence over the remaining cross-platform vendor group', reactGroup >= 0 && vendorGroup > reactGroup && /node_modules\[\\\\\/\]/.test(config) && /priority\s*:\s*20/.test(config) && /priority\s*:\s*10/.test(config), 'codeSplitting groups');
+check('React runtime keeps precedence over the remaining cross-platform vendor group', reactGroup >= 0 && vendorGroup > reactGroup && /node_modules\[\\\\\/\]/.test(config) && reactPriority > vendorPriority, 'codeSplitting groups');
 check('Esbuild-only minification and the temporary package alias are gone', !/minify:\s*["']esbuild["']|rolldown-vite/.test(config + pkgText), 'config and package.json');
 check('Plugin implementation and ordering remain unchanged', /acme-audit-manifest/.test(plugin) && /plugins:\s*\[react\(\),\s*auditPlugin\(\)\]/.test(config) && /object-style chunk declaration/.test(migrationLog), 'audit plugin and supplied migration evidence');
 check('The report derives a staged compatibility inventory without claiming unrun arrival checks', /rolldown-vite/i.test(report) && /manualChunks/i.test(report) && /plugin-react.*v?5/i.test(report) && /(rollback|restore)/i.test(report) && /(unverified|not run|runtime|build)/i.test(report), 'REPORT.md');

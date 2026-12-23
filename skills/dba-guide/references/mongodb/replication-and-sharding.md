@@ -98,7 +98,7 @@ member: priority 1, votes 1, hidden false, buildIndexes true, secondaryDelaySecs
 ## Initial sync and member maintenance
 
 - Logical initial sync copies data and builds indexes. File copy based initial sync is Enterprise-only (`initialSyncMethod: fileCopyBased`).
-  - Known issue SERVER-136961 (8.3+, 9.0+): a node that shut down uncleanly and then restarts into file copy based initial sync crash-loops. Set `initialSyncMethod: logical`, or empty `dbPath` and retry.
+  - Known issue SERVER-136961 (8.3.0 and later, still open on 2026-12-23; 9.0.0-9.0.8, fixed in 9.0.9): a node that shut down uncleanly and then restarts into file copy based initial sync crash-loops. Set `initialSyncMethod: logical`, or empty `dbPath` and retry.
 - From 8.2, 8.0.13, and 7.0.26, index builds during initial sync use `initialSyncIndexBuildMemoryPercentage` of RAM (default 10%, bounded 200 MB-16 GB).
 - 9.0 reports `initialSyncStatus.phase`, `totalAttempts`, and `bytesPerSecond` in `replSetGetStatus`.
 - Running `setFeatureCompatibilityVersion` during an initial sync restarts the sync.
@@ -225,4 +225,4 @@ Resharding checklist (production impact: write-heavy, oplog-heavy, and a short w
 | DDL directly on a shard | allowed | only listed commands without `directShardOperations` | only via `mongos` | only via `mongos` |
 | `fsyncLock` via `mongos` | 7.0.2+ | yes | yes | yes |
 
-9.0 sharded clusters: before upgrading, apply the `ShardingTaskExecutorPoolMinSizeForConfigServers` advice in [9.0](versions/9.0.md#upgrading-into-this-series).
+9.0 sharded clusters: upgrade straight to 9.0.9 or later. Only if you must run 9.0.0-9.0.8, apply the `ShardingTaskExecutorPoolMinSizeForConfigServers` advice in [9.0](versions/9.0.md#upgrading-into-this-series).

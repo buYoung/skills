@@ -1,6 +1,6 @@
 # Amazon DocumentDB Architecture and Operations
 
-Checked: 2026-11-27. Read this for questions about sizing, HA, failover, replicas, global clusters, backup and restore, maintenance, parameters, security, or monitoring on Amazon DocumentDB. Everything here is managed-service behavior from AWS documentation, because there is no self-hosted DocumentDB to compare against. For MongoDB-side equivalents see [../mongodb/managed-services.md](../mongodb/managed-services.md).
+Checked: 2026-11-27; patch timing and `explain` privileges on 2026-12-23. Read this for questions about sizing, HA, failover, replicas, global clusters, backup and restore, maintenance, parameters, security, or monitoring on Amazon DocumentDB. Everything here is managed-service behavior from AWS documentation, because there is no self-hosted DocumentDB to compare against. For MongoDB-side equivalents see [../mongodb/managed-services.md](../mongodb/managed-services.md).
 
 ## Contents
 
@@ -220,7 +220,7 @@ Restore verification on every drill:
 
 - Each cluster and each instance has a weekly 30-minute maintenance window. Engine work uses the cluster window. If you do not set one, AWS assigns a random window inside a Regional 8-hour block.
 - Every engine patch takes the cluster offline briefly. On 5.0 and 8.0, with replicas and a fallback read preference, reads continue. On 3.6 and 4.0, both reads and writes stop, for longer.
-- Patch categories: optional, required, forced. Required patches auto-apply in the window after `AutoAppliedAfterDate` (about 30 days after release); defer them by moving the window before that date. Forced patches apply after `ForcedApplyDate`, even outside the window. Minor versions never auto-apply. Required and forced patches are announced in AWS Health Dashboard and by email; optional patches and minor versions appear only in the release notes.
+- Patch categories: optional, required, forced. Required patches auto-apply in the window after `AutoAppliedAfterDate`. That is usually about 30 days after release, but it differs by patch: the 4.0 patch 2.0.14318 (15 Dec 2026) auto-applies 2 days after release. Read the date from `describe-pending-maintenance-actions`, and defer them by moving the window before that date. Forced patches apply after `ForcedApplyDate`, even outside the window. Minor versions never auto-apply. Required and forced patches are announced in AWS Health Dashboard and by email; optional patches and minor versions appear only in the release notes.
 - OS updates run through the cluster-level `os-upgrade` action: rolling, a few instances at a time, primary last (with a failover). An instance-level `system-update` and an `os-upgrade` cannot be scheduled at the same time. Subscribe to `RDS-EVENT-0230` for new optional OS updates.
 - A single-instance cluster is fully offline during an OS update. Add a temporary replica for the update and remove it afterward.
 - To find and apply pending actions:
@@ -302,6 +302,7 @@ Authorization (RBAC):
 
 - Built-in roles: `read`, `readWrite`, `dbAdmin`, `dbOwner`, `readAnyDatabase`, `readWriteAnyDatabase`, `dbAdminAnyDatabase`, `userAdminAnyDatabase`, `clusterMonitor`, `clusterManager`, `hostManager`, `clusterAdmin`, `backup`, `restore`, `root`.
 - User-defined roles can grant specific actions on specific collections. They are not available on elastic clusters.
+- With the 15 Dec 2026 engine patches (every 4.0, 5.0, and 8.0 version except 8.0.3), `explain` requires the same privileges as the command it explains. Give monitoring and tuning roles those privileges before the patch is applied ([patch versions](versions/index.md#engine-patches-of-15-dec-2026)).
 - Limits: 1,000 users, 100 user-defined roles, 1,000 roles per user, 100 resources per privilege.
 - Users created before 26 Mar 2020 were given `dbAdminAnyDatabase`, `readWriteAnyDatabase`, and `clusterAdmin`. Review old users.
 - Change-stream permissions: `listChangeStreams` is cluster-wide, and `modifyChangeStreams` applies at database or cluster level.
@@ -383,7 +384,8 @@ Performance Insights:
 
 - Amazon DocumentDB: how it works, https://docs.aws.amazon.com/documentdb/latest/devguide/how-it-works.html, checked 2026-11-27
 - Amazon DocumentDB failover, https://docs.aws.amazon.com/documentdb/latest/devguide/failover.html, checked 2026-11-27
-- Maintaining Amazon DocumentDB, https://docs.aws.amazon.com/documentdb/latest/devguide/db-instance-maintain.html, checked 2026-11-27
+- Maintaining Amazon DocumentDB, https://docs.aws.amazon.com/documentdb/latest/devguide/db-instance-maintain.html, checked 2026-12-23
+- Release notes (15 Dec 2026 engine patches), https://docs.aws.amazon.com/documentdb/latest/devguide/release-notes.html, checked 2026-12-23
 - Overview of Amazon DocumentDB global clusters, https://docs.aws.amazon.com/documentdb/latest/devguide/global-clusters.html, checked 2026-11-27
 - Global clusters disaster recovery, https://docs.aws.amazon.com/documentdb/latest/devguide/global-clusters-disaster-recovery.html, checked 2026-11-27
 - Backing up and restoring in Amazon DocumentDB, https://docs.aws.amazon.com/documentdb/latest/devguide/backup_restore.html, checked 2026-11-27

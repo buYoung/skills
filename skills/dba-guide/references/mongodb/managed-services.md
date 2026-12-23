@@ -47,7 +47,7 @@ Consequences for common self-managed procedures:
 
 - Two cadences:
   - Manual Upgrades: pick a major (7.0, 8.0, 9.0). Patches still roll out automatically.
-  - Latest Version With Auto Upgrades: Atlas delivers majors, minors (8.3, 9.x), and patches, and advances FCV after its own rollout checks.
+  - Latest Version With Auto Upgrades: Atlas delivers majors, minors (9.x; 8.3 ended on this track on 2026-10-31), and patches, and advances FCV after its own rollout checks.
 - Switching:
   - Manual → Auto is allowed at any time.
   - Auto → Manual is allowed only between a new major's release and its first minor.

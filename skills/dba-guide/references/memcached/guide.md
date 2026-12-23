@@ -1,6 +1,6 @@
 # Memcached Guide
 
-Checked: 2026-11-27 against memcached 1.6.45 (official `memcached:1.6` image), `doc/protocol.txt` at tag 1.6.45 and https://docs.memcached.org/. Version-specific changes are in [versions/1.6.md](versions/1.6.md).
+Checked: 2026-11-27 against memcached 1.6.45 (official `memcached:1.6` image), `doc/protocol.txt` at tag 1.6.45 and https://docs.memcached.org/; recommended patch rechecked 2026-12-23 (1.6.47). Version-specific changes are in [versions/1.6.md](versions/1.6.md).
 
 Contents:
 
@@ -163,7 +163,7 @@ memcached -m 8192 -o ext_path=/mnt/nvme/extstore:200G
 
 The extstore documentation page gives different defaults for `ext_wbuf_size` (8 MB) and `ext_compact_under` (1/4 of pages) than the 1.6.45 binary; trust `memcached -h` and `stats settings` on the running version.
 
-Rules: the flash contents are indexed only in RAM, so a restart empties flash. `incr`/`decr`/`append`/`prepend` do not work on flushed items and UDP cannot read them. If writes outpace flushing, memcached evicts from the RAM tail instead of waiting. Watch `evictions`, per-class `age`, the `extstore_*` counters in `stats`, `stats extstore`, and device write volume (flash endurance). Runtime tuning: `extstore item_size 4096` and the other `extstore` subcommands. 1.6.41 fixed a compaction bug, present since extstore was written, that could lose frequently accessed items; run 1.6.41 or later with extstore.
+Rules: the flash contents are indexed only in RAM, so a restart empties flash. `incr`/`decr`/`append`/`prepend` do not work on flushed items and UDP cannot read them. If writes outpace flushing, memcached evicts from the RAM tail instead of waiting. Watch `evictions`, per-class `age`, the `extstore_*` counters in `stats`, `stats extstore`, and device write volume (flash endurance). Runtime tuning: `extstore item_size 4096` and the other `extstore` subcommands. 1.6.41 fixed a compaction bug, present since extstore was written, that could lose frequently accessed items; never run extstore on an older patch.
 
 ## Built-in proxy
 
@@ -171,7 +171,7 @@ Since 1.6.23 a proxy-enabled build can route requests to pools of backend memcac
 
 - The proxy is not enabled in default source builds; compile with proxy support. The official `memcached:1.6` image (1.6.45) has it compiled in. Start with `-o proxy_config=routelib,proxy_arg=/etc/memcached/routes.lua` (`routelib` selects the bundled route library; `proxy_arg` passes the route config file).
 - Use it to remove hashing logic from heterogeneous clients, to migrate pools, and for zone-local reads.
-- 1.6.39 through 1.6.45 contain many proxy fixes (memory corruption, overflows); run 1.6.45.
+- 1.6.39 through 1.6.47 contain many proxy fixes (memory corruption, overflows; in 1.6.47 also backend connections that hang while reconnecting, and Nagle left on for backend connections); run 1.6.47.
 - In the official image, `-o proxy_config=routelib` loads the bundled route library and, without `proxy_arg`, exits with a Lua error from `load_userconfig`; started without `proxy_config`, `stats settings` shows `proxy_enabled no`.
 
 ## Warm restart
@@ -196,7 +196,7 @@ Memcached is built for trusted networks. Defaults that matter (1.6.45):
 - Never expose memcached to the internet or untrusted users; the project says SASL helps but should not be fully trusted.
 - TLS: needs OpenSSL 1.1.1 or later. `ssl_verify_mode` 0 none (default), 1 request, 2 require, 3 once; `ssl_ca_cert` for accepted client CAs; `ssl_min_version` default TLS 1.2. Per-listener control with prefixes `notls:`, `btls:`, `mtls:` in `-l`. Rotate certificates with `refresh_certs` (same file paths) or `SIGHUP` (1.6.40+); `stats` shows `time_since_server_cert_refresh`. `ssl_wbuf_size` (16 KB) per worker thread is extra memory.
 - SASL: build with `--enable-sasl`, start with `-S`; the server then accepts only the binary protocol and requires authentication before any command. Text and meta clients cannot use SASL.
-- ASCII auth (`-Y <file>` with `user:pass` lines): clients authenticate with a `set` whose payload is `username password`. 1.6.43 enforced ASCII auth more strictly and 1.6.44 fixed a crash with auth enabled and empty lines; use 1.6.45.
+- ASCII auth (`-Y <file>` with `user:pass` lines): clients authenticate with a `set` whose payload is `username password`. 1.6.43 enforced ASCII auth more strictly and 1.6.44 fixed a crash with auth enabled and empty lines. 1.6.46 restricts protocols more when auth is in use, and 1.6.47 closes the connection on a failed login and refuses an empty user or password; use 1.6.47.
 
 ## Stats and diagnosis
 

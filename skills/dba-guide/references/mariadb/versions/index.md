@@ -1,6 +1,6 @@
 # MariaDB Versions
 
-Checked: 2026-11-27 against the MariaDB Foundation maintenance policy (https://mariadb.org/about/#maintenance-policy) and the MariaDB Community Server release notes (https://mariadb.com/docs/release-notes/community-server).
+Checked: support status on 2026-12-23 against the MariaDB Foundation maintenance policy (https://mariadb.org/about/#maintenance-policy) and the MariaDB Community Server release notes (https://mariadb.com/docs/release-notes/community-server); the other sections on 2026-11-27.
 
 ## Support Status
 
@@ -11,10 +11,10 @@ MariaDB Community Server has two release types (release model from 11.3 on):
 
 Version numbers: `a.b.c` = major (grows yearly from 12), minor (grows quarterly; the largest `b` of a major is the LTS), patch (bug and security fixes only). Major series may make backward-incompatible changes; minor and patch releases are meant to stay compatible.
 
-| Series | Type | First GA | Community end | Enterprise end | Extended end | Latest on 2026-11-27 | File |
+| Series | Type | First GA | Community end | Enterprise end | Extended end | Latest on 2026-12-23 | File |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 13.1 | Rolling | 2026-11-23 (13.1.2) | Q1 2027 | n/a | n/a | 13.1.2 | [13.1](13.1.md) |
-| 13.0 | Rolling | 2026-09-15 (13.0.2) | Q4 2026 | n/a | n/a | 13.0.2 | [13.0](13.0.md) |
+| 13.0 | Rolling | 2026-09-15 (13.0.2) | 2026-11-23 (ended) | n/a | n/a | 13.0.2 | [13.0](13.0.md) |
 | 12.3 | LTS | 2026-05-28 (12.3.2) | 2029-06-12 | 2031-11-03 | 2034-11-03 | 12.3.4 | [12.3](12.3.md) |
 | 11.8 | LTS | 2025-06-04 | 2028-06-04 | 2030-10-22 | 2033-10-22 | 11.8.10 | [11.8](11.8.md) |
 | 11.4 | LTS | 2024-05-29 | 2029-05-29 | 2030-01-16 | 2033-01-16 | 11.4.14 | [11.4](11.4.md) |
@@ -24,9 +24,9 @@ Version numbers: `a.b.c` = major (grows yearly from 12), minor (grows quarterly;
 Notes:
 
 - 10.6 is covered only as the upgrade source. Community support ended on 2026-07-06; The release-notes page lists 10.6.28 (2026-08-13) as the most recent 10.6 release; since community support has ended, treat it as the last community release (inference). Amazon RDS keeps 10.6 in standard support until 2026-12-31 (see [managed services](../managed-services.md)).
-- The Foundation table lists rolling-release "release dates" (13.0: May 2026, 13.1: Sep 2026) that are earlier than the GA dates in the release notes (13.0.2 GA 2026-09-15, 13.1.2 GA 2026-11-23). The table above uses the release-notes GA dates. Treat rolling end dates as quarter-level only.
+- The Foundation's rolling-release table lists only 13.1 (release date Sep 2026, end Q1 2027) and 13.2 (Nov 2026, end Q2 2027). Its release dates are earlier than GA: 13.1.2 became GA on 2026-11-23, and 13.2 has only a release candidate (13.2.1). The table above uses the release-notes GA dates, and the 13.0 end date comes from the all-releases page. Treat end dates given as a quarter as quarter-level only.
 - Rolling series between LTS releases (11.5-11.7, 12.0-12.2) are out of support; their changes are folded into the next LTS file (11.8 for 11.5-11.7, 12.3 for 12.0-12.2).
-- Official container images checked on 2026-11-27 lag the latest patch: 10.6.28, 10.11.19, 11.4.13, 11.8.9, 12.3.3, 13.0.2; no GA `13.1` image existed on the check date, so 13.1 was not run.
+- Official container images run: 10.6.28, 10.11.19, 11.4.13, 11.8.9, 12.3.3 and 13.0.2 on 2026-11-27, 13.1.2 on 2026-12-23. The LTS images run are one patch behind the table above, except 10.6.
 
 ## Identify the Running Version
 
@@ -97,18 +97,22 @@ Generic procedure:
 
 Older than 10.6 (10.5 and earlier, all community EOL): treat every default in this reference as unverified for that server. Read the release notes of each series from the running one up to the target, starting with "Upgrading from MariaDB 10.5 to MariaDB 10.6" (utf8 becomes an alias of utf8mb3, atomic DDL). Expect missing features cited here (SKIP LOCKED, JSON_TABLE, ignored indexes, sys schema arrive in 10.6; GTID-by-default `CHANGE MASTER` in 10.10). Recommend an upgrade path to a supported LTS rather than tuning advice, and state the version gap in the answer.
 
-Newer than 13.1 (13.2 development, 13.3 LTS when released): read the "Changes & Improvements" page of each newer series at https://mariadb.com/docs/release-notes/community-server and the upgrade page for the new LTS. Claims most likely to drift: default values (binlog format, snapshot isolation, character set), the optimizer hint set, InnoDB-based binary log limitations (semi-sync support arrives in 13.2), PARSEC becoming the default auth plugin, and deprecated variable removals. Say which version this reference was checked against (13.1.2 on 2026-11-27).
+Newer than 13.1 (13.2 development, 13.3 LTS when released): read the "Changes & Improvements" page of each newer series at https://mariadb.com/docs/release-notes/community-server and the upgrade page for the new LTS. Claims most likely to drift: default values (binlog format, snapshot isolation, character set), the optimizer hint set, InnoDB-based binary log limitations (semi-sync support arrives in 13.2), PARSEC becoming the default auth plugin, and deprecated variable removals. Say which version this reference was checked against (13.1.2 on 2026-12-23).
 
 Enterprise Server: version numbers look like `11.8.9-6` and include backports not in Community (for example `create_tmp_table_binlog_formats` in 11.8.9-6 with a different default). Check the Enterprise release notes for the exact build instead of assuming Community behavior.
 
 ## Sources
 
-- MariaDB Foundation, About / Maintenance policy (LTS and rolling end dates, numbering, compatibility promise): https://mariadb.org/about/#maintenance-policy, checked 2026-11-27
+- MariaDB Foundation, About / Maintenance policy (LTS and rolling end dates, numbering, compatibility promise): https://mariadb.org/about/#maintenance-policy, checked 2026-12-23
 - MariaDB docs, Release Model: https://mariadb.com/docs/release-notes/community-server/about/release-model, checked 2026-11-27
-- MariaDB docs, Community Server Release Notes index: https://mariadb.com/docs/release-notes/community-server, checked 2026-11-27
-- MariaDB 13.1 Changes & Improvements: https://mariadb.com/docs/release-notes/community-server/13.1/mariadb-13.1-changes-and-improvements, checked 2026-11-27
+- MariaDB docs, Community Server Release Notes index: https://mariadb.com/docs/release-notes/community-server, checked 2026-12-23
+- MariaDB docs, All Releases (newest patch and status per series, end of 13.0): https://mariadb.com/docs/release-notes/community-server/all-releases, checked 2026-12-23
+- MariaDB 13.1 Changes & Improvements: https://mariadb.com/docs/release-notes/community-server/13.1/mariadb-13.1-changes-and-improvements, checked 2026-12-23
+- MariaDB 13.1.1 Changelog (MDEV-36511, MDEV-38701): https://mariadb.com/docs/release-notes/community-server/changelogs/13.1/13.1.1, checked 2026-12-23
 - MariaDB 13.1.2 Release Notes: https://mariadb.com/docs/release-notes/community-server/13.1/13.1.2, checked 2026-11-27
-- MariaDB 13.0 Changes & Improvements: https://mariadb.com/docs/release-notes/community-server/13.0/mariadb-13.0-changes-and-improvements, checked 2026-11-27
+- MariaDB 13.0 Changes & Improvements: https://mariadb.com/docs/release-notes/community-server/13.0/mariadb-13.0-changes-and-improvements, checked 2026-12-23
+- MariaDB Foundation, MariaDB Server 13.0 is now Stable (features that did not reach 13.0): https://mariadb.org/mariadb-13-0-is-now-stable/, checked 2026-12-23
+- MariaDB docs, CREATE TABLE (`CREATE OR REPLACE` before and from 13.2): https://mariadb.com/docs/server/reference/sql-statements/data-definition/create/create-table, checked 2026-12-23
 - MariaDB 12.3 Changes & Improvements: https://mariadb.com/docs/release-notes/community-server/12.3/mariadb-12.3-changes-and-improvements, checked 2026-11-27
 - MariaDB 12.3.1 Release Notes: https://mariadb.com/docs/release-notes/community-server/12.3/12.3.1, checked 2026-11-27
 - MariaDB 12.0 Changes & Improvements: https://mariadb.com/docs/release-notes/community-server/old-releases/12.0/what-is-mariadb-120, checked 2026-11-27
@@ -126,7 +130,7 @@ Enterprise Server: version numbers look like `11.8.9-6` and include backports no
 - InnoDB System Variables: https://mariadb.com/docs/server/server-usage/storage-engines/innodb/innodb-system-variables, checked 2026-11-27
 - Replication and Binary Log System Variables: https://mariadb.com/docs/server/ha-and-performance/standard-replication/replication-and-binary-log-system-variables, checked 2026-11-27
 - InnoDB-Based Binary Log: https://mariadb.com/docs/server/server-management/server-monitoring-logs/binary-log/innodb-based-binary-log, checked 2026-11-27
-- Amazon RDS, MariaDB on Amazon RDS versions: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MariaDB.Concepts.VersionMgmt.html, checked 2026-11-27
+- Amazon RDS, MariaDB on Amazon RDS versions: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MariaDB.Concepts.VersionMgmt.html, checked 2026-12-23
 - Global Transaction ID (GTID): https://mariadb.com/docs/server/ha-and-performance/standard-replication/gtid, checked 2026-11-27
 - Semisynchronous Replication: https://mariadb.com/docs/server/ha-and-performance/standard-replication/semisynchronous-replication, checked 2026-11-27
 - Galera Cluster Known Limitations: https://mariadb.com/docs/galera-cluster/reference/mariadb-galera-cluster-known-limitations, checked 2026-11-27
@@ -137,4 +141,4 @@ Enterprise Server: version numbers look like `11.8.9-6` and include backports no
 - Authentication plugins (parsec, unix_socket, ed25519): https://mariadb.com/docs/server/reference/plugins/authentication-plugins, checked 2026-11-27
 - MySQL to MariaDB Compatibility Matrix: https://mariadb.com/docs/server/server-management/install-and-upgrade-mariadb/migrating-to-mariadb/moving-from-mysql/mysql-to-mariadb-compatibility-matrix, checked 2026-11-27
 - Galera Cluster Status Variables: https://mariadb.com/docs/galera-cluster/reference/galera-cluster-status-variables, checked 2026-11-27. The RDS for MariaDB pages are listed in `managed-services.md`. The GTID system variables, incremental mariadb-backup, and MariaDB versus MySQL compatibility pages were also read on 2026-11-27 under the same documentation trees; their full addresses were not recorded
-- Official container images `mariadb:10.6`, `10.11`, `11.4`, `11.8`, `12.3`, `13.0` (image digests in the coverage record, `updates/2026-11-27-initial-coverage.md`), variable dumps and batteries run 2026-11-27
+- Official container images `mariadb:10.6`, `10.11`, `11.4`, `11.8`, `12.3`, `13.0` (image digests in the coverage record, `updates/2026-11-27-initial-coverage.md`), variable dumps and batteries run 2026-11-27; `mariadb:13.1.2` and selected statements on `mariadb:13.0.2` run 2026-12-23 (`updates/2026-12-23-refresh.md`)

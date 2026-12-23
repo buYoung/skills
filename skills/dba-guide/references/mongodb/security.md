@@ -1,6 +1,6 @@
 # MongoDB Security
 
-Checked: 2026-11-27 (sources in [versions/index.md](versions/index.md#sources)). Atlas user management is in [managed-services](managed-services.md#security-differences).
+Checked: 2026-11-27 (sources in [versions/index.md](versions/index.md#sources)); patch levels on 2026-12-23. Atlas user management is in [managed-services](managed-services.md#security-differences).
 
 ## Edition matrix
 
@@ -88,7 +88,7 @@ Keyfile rotation without downtime:
 
 This follows from the YAML key-list format. Rehearse it.
 
-9.0.7 and 8.3.16 fixed an X.509 cluster-membership check that could fail open on user lookup errors (SERVER-130169). Run at least those patches, or the matching patch of your series.
+9.0.7, 8.3.16, 8.0.37, and 7.0.48 fixed an X.509 cluster-membership check that could fail open on user lookup errors (SERVER-130169). Later patches fix more CVEs, so do not stop at those; use the security minimum in the [hardening checklist](#hardening-checklist).
 
 ## TLS
 
@@ -148,4 +148,7 @@ setParameter:
 - Run `mongod` as a dedicated OS user without extra privileges, with SELinux or AppArmor enforcing (configure the policy for non-default paths and ports).
 - Disable server-side JavaScript (`--noscripting`, or `security.javascriptEnabled: false`) if nothing uses `$where`, `$function`, `$accumulator`, or `mapReduce`. The default is enabled.
 - Exclude `storage.dbPath` and the log path from antivirus and EDR scanning.
-- Track CVEs in the release notes: 9.0.7 and 8.3.16 (2026-11-10) fixed more than twenty CVEs. Patch to the latest release of the series.
+- Track CVEs in the release notes and keep two patch levels apart (2026-12-23):
+  - Security minimum: 9.0.9, 8.3.18, 8.0.40, or 7.0.50 (all 2026-12-08). They list 36, 30, 25, and 22 CVE fixes. Every series has fixes for attacks that need no authentication, so patch network-reachable servers first: 9.0.9 and 8.3.18 fix a remote crash through a crafted `MONGODB-X509` user name (SERVER-138580); 8.0.40 fixes a remote crash of standalone and replica-set members (CVE-2026-147583); 8.0.40 and 7.0.50 fix unauthenticated denial of service through a diagnostic command (CVE-2026-147581) and through logical time updates on sharded clusters (CVE-2026-147582).
+  - Recommended: the latest published patch of the series. On 2026-12-23 that was still the security minimum; 9.0.10, 8.3.19, 8.0.41, and 7.0.51 (all 2026-12-16) were in the release notes but had no binaries yet.
+  - These patches accept only allowlisted WiredTiger `configString` keys. 9.0.9, 8.3.18, 8.0.40, and 7.0.50 do not start when `checkpoint_cleanup` is set (containers); the later patches were not published yet, so they were not run. The workaround turns off that security check. Read [the `configString` note](configuration.md#compression-checkpoints-journal) before patching a server that sets `configString`.

@@ -30,7 +30,7 @@ Separate code-supported conclusions from execution results and open questions. S
 
 ## Archived literal examples
 
-These preserved blocks are historical examples, not steps to execute. Use the current workflow above. Single-commit `show` examples require the root/merge handling above; inclusive range commands require a valid parent. Merge-base commands apply only to an explicitly requested common-ancestor comparison, never as fallback. Worktree `rg` examples must not supply historical or index context.
+These preserved blocks are historical examples, not steps to execute. Use the current workflow above. Worktree `rg` examples must not supply historical or index context.
 
 ```bash
 rg -F "<symbol_name>(" .

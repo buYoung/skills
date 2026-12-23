@@ -37,6 +37,12 @@ python3 scripts/run_in_blender.py scripts/verify_export.py -- \
   --file export/asset_col.glb --reference-blend asset_col.blend --expect-objects SM_Prop
 ```
 
+**Shape keys and modifiers.** Conversion applies modifiers by default: `export_apply=True` for GLB/glTF and `use_mesh_modifiers=True` for FBX. A mesh with only an Armature modifier keeps its morphs. A modifier that rebuilds the mesh, such as Bevel or Triangulate, drops them all in either format; FBX also drops them for any other enabled modifier, including Weighted Normal. The conversion still reports `ok: true`, and the per-file record names the affected mesh under `warnings`. This check covers only objects in the active view layer, not other scenes or meshes inside collection instances. To keep the morphs, turn off modifier application with `--set export_apply=false` (GLB/glTF) or `--set use_mesh_modifiers=false` (FBX). The exported mesh then **lacks the effect of those modifiers**, so build any geometry you need into the mesh before adding its shape keys. The shape-key values saved in the file become the default morph weights of a GLB/glTF; set them to 0 first if the asset should start neutral.
+
+```bash
+python3 scripts/run_in_blender.py scripts/batch_process.py -- --in face.blend --op convert --to glb --out export/ --set export_apply=false
+```
+
 To review the delivered appearance, capture the imported GLB rather than rendering the source a second time. The nested `result.sheet` is the path to open. For multiple inputs, use distinct output paths.
 
 ```bash

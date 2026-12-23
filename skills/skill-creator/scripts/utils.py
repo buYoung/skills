@@ -1,7 +1,42 @@
 """Shared utilities for skill-creator scripts."""
 
+# Local modification: add the helpers that keep trigger eval runs without a
+# verdict apart from missed triggers.
+
 from pathlib import Path
 
+
+def has_verdict(result: dict) -> bool:
+    """Return whether any run of a query showed if the skill triggers.
+
+    `runs` counts only the runs that did; failed runs are in `errors`.
+    """
+    return result["runs"] > 0
+
+
+def outcome_label(result: dict) -> str:
+    """Name a query result for progress output and prompts."""
+    if not has_verdict(result):
+        return "NO VERDICT"
+    return "PASS" if result["pass"] else "FAIL"
+
+
+def format_score(passed: int, failed: int) -> str:
+    """Format a score over the queries that have a verdict."""
+    return f"{passed}/{passed + failed}"
+
+
+def summarize_results(results: list[dict]) -> dict:
+    """Count query outcomes; a query without a verdict is neither passed nor failed."""
+    passed = sum(1 for r in results if r["pass"])
+    inconclusive = sum(1 for r in results if not has_verdict(r))
+    return {
+        "total": len(results),
+        "passed": passed,
+        "failed": len(results) - passed - inconclusive,
+        "inconclusive": inconclusive,
+        "errors": sum(r["errors"] for r in results),
+    }
 
 
 def parse_skill_md(skill_path: Path) -> tuple[str, str, str]:

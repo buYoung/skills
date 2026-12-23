@@ -28,7 +28,7 @@ const releaseRoot = path.join(dependencies, 'release-it');
 const { default: release } = await import(pathToFileURL(path.join(releaseRoot, 'lib/index.js')));
 const { default: Prompt } = await import(pathToFileURL(path.join(releaseRoot, 'lib/prompt.js')));
 const version = JSON.parse(readFileSync(path.join(releaseRoot, 'package.json'), 'utf8')).version;
-assert.equal(version, '21.1.3', 'These internal prompt/lifecycle checks target release-it 21.1.3');
+assert.equal(version, '21.3.0', 'These internal prompt/lifecycle checks target release-it 21.3.0');
 const initialCwd = process.cwd();
 const initialFetch = globalThis.fetch;
 const results = [];

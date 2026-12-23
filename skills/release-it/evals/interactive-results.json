@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-11-27",
+  "checked_at": "2026-12-23",
   "environment": {
     "dependencies": {
-      "release-it": "21.1.3",
-      "@inquirer/prompts": "8.8.0",
+      "release-it": "21.3.0",
+      "@inquirer/prompts": "8.8.2",
       "semver": "7.8.6",
       "@release-it/conventional-changelog": "12.0.2",
-      "conventional-changelog-conventionalcommits": "10.4.1"
+      "conventional-changelog-conventionalcommits": "10.4.3"
     },
     "tools": {
       "node": "v26.13.0",
@@ -15,8 +15,8 @@
       "git": "git version 2.50.1 (Apple Git-155)"
     },
     "example_sha256": {
-      "release.mjs": "940bc7e7d72c349807c02f4ae7fd49baedfc41ac7b090f56ab33d989690e088a",
-      "release-prompts.mjs": "3a2ac11a933c83bd09787760206a4f40a805a64ac38b92cc3a825a5883997aa9"
+      "release.mjs": "7e1356382fb9d75891b32891eb7f130bf31bb66936312b5c4108e511ea828d6b",
+      "release-prompts.mjs": "a8e8c083c21b155aac0a2f2c043209162670c19af9b1249b93d261e09622d3ef"
     }
   },
   "summary": {
@@ -34,6 +34,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/single-success/project"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -42,7 +55,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/single-success/project"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/single-success/project"
         }
       ],
       "version": "1.2.4",
@@ -57,6 +70,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/single-workspace-settings/project"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -65,7 +91,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/single-workspace-settings/project"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/single-workspace-settings/project"
         }
       ],
       "version": "1.2.4",
@@ -80,6 +106,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/single-minor/project"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -88,7 +127,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/single-minor/project"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/single-minor/project"
         }
       ],
       "version": "1.3.0",
@@ -103,6 +142,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/single-beta/project"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -111,7 +163,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/single-beta/project"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/single-beta/project"
         }
       ],
       "version": "1.3.0-beta.0",
@@ -127,6 +179,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/single-custom/project"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -135,7 +200,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/single-custom/project"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/single-custom/project"
         }
       ],
       "version": "2.3.4",
@@ -151,6 +216,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/single-custom-retry/project"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -159,7 +237,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/single-custom-retry/project"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/single-custom-retry/project"
         }
       ],
       "version": "2.3.4",
@@ -172,6 +250,7 @@
         "version",
         "custom"
       ],
+      "push_checks": [],
       "push_calls": [],
       "version": "1.2.3",
       "exit_code": 1
@@ -186,6 +265,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/monorepo-api/project/apps/api"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -194,7 +286,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/monorepo-api/project/apps/api"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/monorepo-api/project/apps/api"
         }
       ],
       "version": "1.2.4",
@@ -210,6 +302,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/monorepo-web/project/apps/web"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -218,7 +323,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/monorepo-web/project/apps/web"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/monorepo-web/project/apps/web"
         }
       ],
       "version": "4.5.7",
@@ -234,6 +339,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/monorepo-one-app/project/apps/api"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -242,7 +360,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/monorepo-one-app/project/apps/api"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/monorepo-one-app/project/apps/api"
         }
       ],
       "version": "1.2.4",
@@ -254,6 +372,7 @@
       "questions": [
         "version"
       ],
+      "push_checks": [],
       "push_calls": [],
       "version": "1.2.3",
       "exit_code": 1
@@ -264,6 +383,7 @@
       "questions": [
         "app"
       ],
+      "push_checks": [],
       "push_calls": [],
       "version": "1.2.3",
       "exit_code": 1
@@ -275,6 +395,7 @@
         "app",
         "version"
       ],
+      "push_checks": [],
       "push_calls": [],
       "version": "1.2.3",
       "exit_code": 1
@@ -288,6 +409,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/inherited-modes/project"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -296,7 +430,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/inherited-modes/project"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/inherited-modes/project"
         }
       ],
       "version": "1.2.4",
@@ -311,6 +445,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/ci-env/project"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -319,7 +466,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/ci-env/project"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/ci-env/project"
         }
       ],
       "version": "1.2.4",
@@ -334,6 +481,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/vendor-ci-env/project"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -342,7 +502,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/vendor-ci-env/project"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/vendor-ci-env/project"
         }
       ],
       "version": "1.2.4",
@@ -354,6 +514,19 @@
       "questions": [
         "version"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/plugin-version-mismatch/project"
+        }
+      ],
       "push_calls": [],
       "version": "1.2.3",
       "exit_code": 1
@@ -363,6 +536,19 @@
       "passed": true,
       "questions": [
         "version"
+      ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/preparation-failure-reported-once/project"
+        }
       ],
       "push_calls": [],
       "version": "1.2.4",
@@ -374,6 +560,19 @@
       "questions": [
         "version",
         "commit"
+      ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/ref-inspection-failure/project"
+        }
       ],
       "push_calls": [],
       "version": "1.2.4",
@@ -389,6 +588,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/untracked-inside-update/project/apps/api"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -397,7 +609,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/untracked-inside-update/project/apps/api"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/untracked-inside-update/project/apps/api"
         }
       ],
       "version": "1.2.4",
@@ -413,6 +625,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/untracked-outside-update/project/apps/api"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -421,7 +646,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/untracked-outside-update/project/apps/api"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/untracked-outside-update/project/apps/api"
         }
       ],
       "version": "1.2.4",
@@ -437,6 +662,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/untracked-outside-all/project/apps/api"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -445,7 +683,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/untracked-outside-all/project/apps/api"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/untracked-outside-all/project/apps/api"
         }
       ],
       "version": "1.2.4",
@@ -457,6 +695,7 @@
       "questions": [
         "app"
       ],
+      "push_checks": [],
       "push_calls": [],
       "version": "1.2.3",
       "exit_code": 1
@@ -465,6 +704,7 @@
       "name": "untracked-version-input-blocked",
       "passed": true,
       "questions": [],
+      "push_checks": [],
       "push_calls": [],
       "version": "1.2.3",
       "exit_code": 1
@@ -473,6 +713,7 @@
       "name": "tracked-sibling-blocked",
       "passed": true,
       "questions": [],
+      "push_checks": [],
       "push_calls": [],
       "version": "1.2.3",
       "exit_code": 1
@@ -481,6 +722,7 @@
       "name": "staged-new-outside-blocked",
       "passed": true,
       "questions": [],
+      "push_checks": [],
       "push_calls": [],
       "version": "1.2.3",
       "exit_code": 1
@@ -493,6 +735,19 @@
         "version",
         "commit"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/untracked-preserved-on-cancel/project/apps/api"
+        }
+      ],
       "push_calls": [],
       "version": "1.2.4",
       "exit_code": 1
@@ -503,6 +758,19 @@
       "questions": [
         "version",
         "commit"
+      ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/decline-commit/project"
+        }
       ],
       "push_calls": [],
       "version": "1.2.4",
@@ -515,6 +783,19 @@
         "version",
         "commit",
         "tag"
+      ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/decline-tag/project"
+        }
       ],
       "push_calls": [],
       "version": "1.2.4",
@@ -529,6 +810,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/decline-push/project"
+        }
+      ],
       "push_calls": [],
       "version": "1.2.4",
       "exit_code": 1
@@ -539,6 +833,19 @@
       "questions": [
         "version",
         "commit"
+      ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/cancel-commit/project"
+        }
       ],
       "push_calls": [],
       "version": "1.2.4",
@@ -551,6 +858,19 @@
         "version",
         "commit",
         "tag"
+      ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/cancel-tag/project"
+        }
       ],
       "push_calls": [],
       "version": "1.2.4",
@@ -565,6 +885,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/cancel-push/project"
+        }
+      ],
       "push_calls": [],
       "version": "1.2.4",
       "exit_code": 1
@@ -578,6 +911,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/default-approve-commit/project"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -586,7 +932,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/default-approve-commit/project"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/default-approve-commit/project"
         }
       ],
       "version": "1.2.4",
@@ -601,6 +947,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/default-approve-tag/project"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -609,7 +968,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/default-approve-tag/project"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/default-approve-tag/project"
         }
       ],
       "version": "1.2.4",
@@ -624,6 +983,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/default-approve-push/project"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -632,7 +1004,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/default-approve-push/project"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/default-approve-push/project"
         }
       ],
       "version": "1.2.4",
@@ -647,6 +1019,19 @@
         "tag",
         "push"
       ],
+      "push_checks": [
+        {
+          "kind": "push-check",
+          "action": "push",
+          "args": [
+            "push",
+            "--dry-run",
+            "--no-verify",
+            "--follow-tags"
+          ],
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/default-approve-all/project"
+        }
+      ],
       "push_calls": [
         {
           "kind": "action",
@@ -655,7 +1040,7 @@
             "push",
             "--follow-tags"
           ],
-          "cwd": "/Volumes/Samsung_990_PRO/worktrees/skills/_artifacts/scratch/release-it/run1-interactive/default-approve-all/project"
+          "cwd": "/private/var/folders/bt/g61y_vpn10d1fzpf865cjpy40000gn/T/tmp.P6TeQ4QPDI/pty/default-approve-all/project"
         }
       ],
       "version": "1.2.4",
@@ -665,6 +1050,7 @@
       "name": "non-tty-stdin",
       "passed": true,
       "questions": [],
+      "push_checks": [],
       "push_calls": [],
       "version": "1.2.3",
       "exit_code": 1
@@ -673,6 +1059,7 @@
       "name": "non-tty-stdout",
       "passed": true,
       "questions": [],
+      "push_checks": [],
       "push_calls": [],
       "version": "1.2.3",
       "exit_code": 1
@@ -681,6 +1068,7 @@
       "name": "non-tty-both",
       "passed": true,
       "questions": [],
+      "push_checks": [],
       "push_calls": [],
       "version": "1.2.3",
       "exit_code": 1
@@ -689,6 +1077,7 @@
       "name": "reject-ci",
       "passed": true,
       "questions": [],
+      "push_checks": [],
       "push_calls": [],
       "version": "1.2.3",
       "exit_code": 1
@@ -697,6 +1086,7 @@
       "name": "reject-only-version",
       "passed": true,
       "questions": [],
+      "push_checks": [],
       "push_calls": [],
       "version": "1.2.3",
       "exit_code": 1
@@ -705,6 +1095,7 @@
       "name": "reject-yes",
       "passed": true,
       "questions": [],
+      "push_checks": [],
       "push_calls": [],
       "version": "1.2.3",
       "exit_code": 1

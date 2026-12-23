@@ -1,6 +1,6 @@
 # NoSQL Modeling and Partitioning
 
-Checked: 2026-11-27. Read when designing containers, choosing or changing a partition key, sizing items, or deciding where a transaction boundary falls in Azure Cosmos DB for NoSQL. The partition mechanics also apply to the other RU-based APIs; hierarchical partition keys and global secondary indexes are NoSQL only (see [apis.md](apis.md)).
+Checked: 2026-11-27; changing a partition key, global secondary index status, and distributed transactions on 2026-12-23. Read when designing containers, choosing or changing a partition key, sizing items, or deciding where a transaction boundary falls in Azure Cosmos DB for NoSQL. The partition mechanics also apply to the other RU-based APIs; hierarchical partition keys and global secondary indexes are NoSQL only (see [apis.md](apis.md)).
 
 ## Contents
 
@@ -131,13 +131,14 @@ A global secondary index (GSI) is a read-only container kept in sync from a sour
 - Always eventually consistent with the source, whatever the account consistency.
 - Replace and delete on the source cost 50-100% more RUs; creates aren't affected.
 - Lag metric: Global Secondary Index Propagation Latency in Seconds, split by `GlobalSecondaryIndexName` and `GlobalSecondaryIndexStatus` (`Active`, `InitialBuildAfterCreate`).
-- Setup commands in the how-to use the preview management API version `2022-11-15-preview`, while the concept page carries no preview label. Check the account's Features pane in the portal for a preview tag before relying on it in production.
+- Generally available since 2026-06-02. The setup commands in the how-to still use the management API version `2022-11-15-preview`.
 
 Use a GSI when changing the source partition key would be disruptive, or when one workload (search, vector, analytics) should be isolated from transactional traffic.
 
 ## Transactions and concurrency
 
 - Multi-item ACID transactions exist only inside one logical partition, through transactional batch (up to 100 operations) or JavaScript stored procedures and triggers, with snapshot isolation inside the partition.
+- Distributed transactions across partitions, containers, and databases are a separate public preview: enrollment by form, no SLA, and not available on accounts with continuous backup ([how-to](https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-configure-and-use-distributed-transactions)).
 - Only one transactional operation runs at a time per logical partition key. Concurrent ones fail with 429 and the error `TXN_WAIT_FOR_TRANSACTION_END`. Shorten transactions, retry with backoff, or spread writes across more keys.
 - Optimistic concurrency: send the item's `_etag` in `If-Match` on replace or delete. A mismatch returns 412 `PreconditionFailed` ("E-tag mismatch detected" on the vNext emulator).
 - Failed requests are charged too, including 412 and 449; a rise in those codes can explain throttling.
@@ -161,10 +162,13 @@ curl -X PUT "$EP/dbs/app/colls/orders/docs/o1" \
 
 ## Changing a partition key
 
-The partition key can't be changed in place. Options, lowest risk first:
+The partition key of an existing container can't be changed in place. Options, lowest risk first:
 
 1. Add a global secondary index with the new key and move read traffic to it (NoSQL, continuous backup required).
-2. Create a new container and copy with container copy jobs (offline) or a change-feed-based live migration; then switch the application and validate.
+2. Copy into a new container that has the new key, then switch the application and validate. In the portal, use Data Explorer > the container > Scale & Settings > Partition Keys > Change. This is generally available for NoSQL and runs a container copy job into a new or existing container in the same database. It copies the other settings to a container it creates, but not unique keys. When the limits below rule it out, use a change-feed-based live migration.
+   - Online copy: writes to the source continue during the copy. When it has caught up, stop writes, select Complete to flush the remaining changes, and switch, so plan a short write outage. It needs continuous backup, the all versions and deletes change feed, and the `EnableOnlineContainerCopy` capability; wait at least 30 minutes after enabling the capability before you create the job. Replace and delete on the source then cost 50-100% more RUs.
+   - Offline copy: stop operations on the source before the job starts. Changes made during the job can be missing or duplicated in the target.
+   - Limits: less than 1,000,000 RU/s and less than 4 TB (contact Microsoft support above that), only in the regions the container copy page lists, and not on accounts with partition merge enabled. There is no SLA on the copy time. The job fails if two items share the new key value and `id`, or if a new logical partition exceeds 20 GB.
 3. For hierarchical keys, the same: new container, copy, switch, validate prefix routing.
 
 Rehearsal: copy into a test container first and compare item counts and the RU charge of the top queries. Rollback: keep the old container and the change-feed processor until the new one has served production for an agreed period.
@@ -188,7 +192,7 @@ Azure Monitor and logs:
 
 - Choosing a key by cardinality alone without checking the top queries' filters.
 - Using a property that changes (status, owner) as the key.
-- Expecting a transaction across two partition key values.
+- Expecting a transaction across two partition key values outside the distributed transactions preview.
 - Treating more RU/s as the fix for a hot partition. RU/s is split evenly across physical partitions, so the hot one gains only its share; the 429 guide calls this a short-term measure only.
 - Asking support for a raised 20 GB limit as a permanent fix. It is temporary and the SLA doesn't apply while raised.
 - Designing container-per-tenant or database-per-tenant multitenancy; the serverless page names both as patterns to avoid (500 databases-plus-containers per account, 25 containers per shared database). Use partition-key-per-tenant or account-per-tenant.

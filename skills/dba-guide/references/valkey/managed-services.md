@@ -1,18 +1,19 @@
 # Valkey Managed Services
 
-Checked: 2026-11-27 (sources in [versions/index.md](versions/index.md#sources)).
+Checked: 2026-11-27; version availability and `valkey9` parameters rechecked 2026-12-23 (sources in [versions/index.md](versions/index.md#sources)).
 
 Amazon ElastiCache for Valkey (node-based clusters and Serverless) and Amazon MemoryDB for Valkey. Shared ElastiCache/MemoryDB behavior for the Redis OSS engine (parameter groups, maintenance windows, snapshots, Multi-AZ, Global Datastore) is in [../redis/managed-services.md](../redis/managed-services.md).
 
-## Version availability (2026-11-27)
+## Version availability (2026-12-23)
 
 | Service | Valkey versions offered | Notes |
 | --- | --- | --- |
 | ElastiCache (node-based and Serverless) | 7.2.6, 8.0, 8.1, 8.2, 9.0, 9.1 | "8.2" = upstream 8.1 + valkey-search; one version per minor, patch managed by AWS |
+| ElastiCache node-based clusters | 9.2 | since 2026-12-16; AWS states that 9.2 is not available for serverless caches |
 | ElastiCache Redis OSS engine | up to 7.1 | source engine for cross-engine upgrades |
 | MemoryDB | 7.2.6 (Valkey), 7.3 (Multi-Region) | the Multi-Region prerequisites page calls 7.3 a Valkey engine version (checked 2026-11-27); no 8.x or 9.x listed; downgrade not supported |
 
-Upstream 9.2 is not offered by either service on the check date. ElastiCache adds features that do not exist in upstream Valkey: Bloom filters (8.1+), vector search (8.2+), full-text and hybrid search (9.0+), durability with a Multi-AZ transactional log (9.0), public Serverless endpoints with IAM auth and TLS 1.3 (9.0), distributed KV caching on `cache.i8ge.48xlarge` (9.1). Code that depends on them does not port to self-hosted Valkey without the matching modules (`valkey/valkey-bundle` provides JSON, Bloom, Search and LDAP modules).
+ElastiCache adds features that do not exist in upstream Valkey: Bloom filters (8.1+), vector search (8.2+), full-text and hybrid search (9.0+), durability with a Multi-AZ transactional log (9.0), public Serverless endpoints with IAM auth and TLS 1.3 (9.0), DynamoDB caching on Serverless (9.0+, see [DynamoDB capacity and performance](../dynamodb/capacity-and-performance.md#dynamodb-caching-elasticache-serverless)), distributed KV caching on `cache.i8ge.48xlarge` (9.1). Code that depends on them does not port to self-hosted Valkey without the matching modules (`valkey/valkey-bundle` provides JSON, Bloom, Search and LDAP modules).
 
 ## What the service takes over and what it removes
 
@@ -29,7 +30,7 @@ MemoryDB publishes its own restricted-command list; the list checked for its Red
 
 Serverless specifics: `FLUSHDB`/`FLUSHALL` always flush all keys in the cache and cannot be used inside a transaction; `SCRIPT FLUSH` is a no-op because the service manages the script cache. On node-based cluster-mode caches, send flush commands to every primary.
 
-ElastiCache parameter defaults that differ from upstream Valkey 8.0+: `maxmemory-samples` default 3 (upstream 5), `extended-redis-compatibility` default `yes` (upstream `no`), and the `lazyfree-lazy-*`/`replica-lazy-flush` parameters are not in the `valkey8` group. On `valkey9`, `cluster-databases` is set at creation and cannot be changed (documented range 1–10,000, documented default 0; upstream default 1). Check `INFO server` on a node before assuming the Valkey identity fields look as they do self-hosted; self-hosted, `extended-redis-compatibility yes` makes `HELLO` report `server redis`, `version 7.2.4` and `INFO server` print `redis_mode:` (see [versions/index.md](versions/index.md)). On ElastiCache, run `HELLO 3` and `INFO server` on a node to see which identity it reports before scripting against those fields.
+ElastiCache parameter defaults that differ from upstream Valkey 8.0+: `maxmemory-samples` default 3 (upstream 5), `extended-redis-compatibility` default `yes` (upstream `no`), and the `lazyfree-lazy-*`/`replica-lazy-flush` parameters are not in the `valkey8` group. On `valkey9`, `cluster-databases` has the upstream default 1 (range 1–10,000) and is listed as modifiable, but the page does not say when a change applies to a running cluster; upstream reads it only at startup. Valkey 9.2 adds `hotkeys-top-k` (default 0, off), `hotkeys-sampling-percentage` (1) and `hotkeys-window-seconds` (1) to `valkey9`; changes take effect immediately. Check `INFO server` on a node before assuming the Valkey identity fields look as they do self-hosted; self-hosted, `extended-redis-compatibility yes` makes `HELLO` report `server redis`, `version 7.2.4` and `INFO server` print `redis_mode:` (see [versions/index.md](versions/index.md)). On ElastiCache, run `HELLO 3` and `INFO server` on a node to see which identity it reports before scripting against those fields.
 
 ## Failover, backups and durability
 
@@ -72,6 +73,7 @@ Pre-checks for the switch: client tolerance of `server_name:valkey` and of error
 | --- | --- |
 | `INFO` | available (not on the restricted lists); use it for `valkey_version`, memory, replication |
 | `SLOWLOG`, `COMMANDLOG`, `LATENCY`, `MEMORY USAGE` | node-based: available; Serverless: blocked, use CloudWatch metrics |
+| `HOTKEYS` (9.2) | ElastiCache node-based only: set `hotkeys-top-k` in a custom `valkey9` group and run `HOTKEYS GET` on each node; the data is not published to CloudWatch |
 | host CPU, memory, swap, network | `AWS/ElastiCache` host metrics per node: `CPUUtilization`, `EngineCPUUtilization` (use it on nodes with 4+ vCPUs), `FreeableMemory`, `SwapUsage`, `NetworkBytesIn`/`Out`. Serverless: `BytesUsedForCache`, `ElastiCacheProcessingUnits`, `SuccessfulRead`/`WriteRequestLatency`, dimension `clusterId` (host-level and serverless metrics pages) |
 | config review | `aws elasticache describe-cache-parameters --cache-parameter-group-name <group>` |
 | version inventory | `describe-replication-groups`, `describe-serverless-caches`, `aws memorydb describe-clusters` (see [versions/index.md](versions/index.md)) |

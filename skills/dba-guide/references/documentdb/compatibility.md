@@ -1,6 +1,6 @@
 # Amazon DocumentDB Compatibility with MongoDB
 
-Checked: 2026-11-27. Read this before you migrate an application from MongoDB, before you promise that a MongoDB feature works on DocumentDB, or when a query returns different results than on MongoDB.
+Checked: 2026-11-27; `explain` privileges on 2026-12-23. Read this before you migrate an application from MongoDB, before you promise that a MongoDB feature works on DocumentDB, or when a query returns different results than on MongoDB.
 
 Contents
 
@@ -176,6 +176,7 @@ Behavior changes between DocumentDB versions are in [versions/4.0.md](versions/4
 - Index builds run in the foreground by default, as in MongoDB 4.0, and a foreground build blocks all other operations on the collection. Pass `{background: true}` on production collections. MongoDB 4.2 and later ignore that option, so MongoDB habits mislead here.
 - A TTL index starts expiring documents only after its build completes. TTL deletes are best-effort and cost I/O.
 - `explain()` output differs from MongoDB. It includes `plannerVersion` and DocumentDB stage names such as `COLLSCAN`, `IXSCAN`, `IXONLYSCAN`, `HASH_LOOKUP`, `SUBSCAN`, `SORT_AGGREGATE`, and `DISTINCT_SCAN`. `hint()` forces an index.
+- With the 15 Dec 2026 engine patches (every 4.0, 5.0, and 8.0 version except 8.0.3), `explain` requires the same privileges as the command it explains, so a role without them can get an authorization error. Patch versions are in [versions/index.md](versions/index.md#engine-patches-of-15-dec-2026).
 - Supported index types: single field; compound (up to 32 keys); multikey, including compound multikey on one array; 2dsphere; TTL; unique; sparse. Text, partial, and vector need 5.0 or later. Case-insensitive needs 8.0, and wildcard needs 8.0.3 or later. Hashed and 2d indexes are not supported. Index keys are limited to 2,048 bytes. Details are in [data-modeling-and-indexes.md](data-modeling-and-indexes.md).
 
 ## Admin, tooling, and operational commands
@@ -262,4 +263,4 @@ These are conflicts between AWS pages as of 2026-11-27. Quote the conflict inste
 - Managing Amazon DocumentDB indexes, https://docs.aws.amazon.com/documentdb/latest/devguide/managing-indexes.html, checked 2026-11-27
 - Using change streams with Amazon DocumentDB, https://docs.aws.amazon.com/documentdb/latest/devguide/change_streams.html, checked 2026-11-27
 - Cluster parameters reference, https://docs.aws.amazon.com/documentdb/latest/devguide/cluster_parameter_groups-list_of_parameters.html, checked 2026-11-27
-- Release notes, https://docs.aws.amazon.com/documentdb/latest/devguide/release-notes.html, checked 2026-11-27
+- Release notes, https://docs.aws.amazon.com/documentdb/latest/devguide/release-notes.html, checked 2026-11-27 (15 Dec 2026 entries: 2026-12-23)

@@ -198,9 +198,10 @@ For a library package containing the example:
 
 ```sh
 cargo rustc --release --lib -- --emit=asm
+find target -name '*.s'
 ```
 
-Assembly files are emitted under the target's release artifacts, normally `target/release/deps/`. Locate the kernel and its callers: vector registers and packed operations show the generated strategy, while scalar cleanup should remain for tails. Inlining or dead-code elimination can remove a standalone symbol; an optimized caller may contain the relevant code. Explicit intrinsics express operations but are still subject to optimization.
+Search for the assembly file by name instead of relying on a fixed path. It was in `target/release/deps/` before Cargo 1.100, which changed the layout of intermediate artifacts; that layout is internal to Cargo and can change again. If `build.build-dir` is set, search that directory. Locate the kernel and its callers: vector registers and packed operations show the generated strategy, while scalar cleanup should remain for tails. Inlining or dead-code elimination can remove a standalone symbol; an optimized caller may contain the relevant code. Explicit intrinsics express operations but are still subject to optimization.
 
 Compare the scalar-source function, the automatically vectorized build, and the dispatched intrinsic implementation under the same target/profile. The scalar-source baseline may already use SIMD. Calling it “scalar” in a timing table would be misleading without inspecting the generated code.
 

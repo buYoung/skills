@@ -1,6 +1,6 @@
 # Global Tables Version 2019.11.21 (Current)
 
-Checked: 2026-11-27 against https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_versions.html and https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_HowItWorks.html
+Checked: 2026-11-27 against https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_versions.html and https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_HowItWorks.html; MRSC creation rechecked 2026-12-23
 
 Read this when a table is or will become a global table, or when upgrading a 2017.11.29 global table.
 
@@ -14,7 +14,7 @@ Compared with 2017.11.29:
 
 | Behavior | 2017.11.29 | 2019.11.21 |
 |---|---|---|
-| Create | Empty Regional tables, then `CreateGlobalTable` | `UpdateTable --replica-updates` on an existing table, which may hold data (MREC) |
+| Create | Empty Regional tables, then `CreateGlobalTable` | `UpdateTable --replica-updates` on an existing table, which may hold data (MREC; MRSC since 2026-12-14) |
 | Management APIs | `CreateGlobalTable`, `DescribeGlobalTable`, `DescribeGlobalTableSettings`, `ListGlobalTables`, `UpdateGlobalTable`, `UpdateGlobalTableSettings` | `DescribeTable`, `UpdateTable` |
 | Replicated write units for a 1 KB item, two Regions | Put 4, Update 3, Delete 3 | Put 2, Update 2, Delete 2 |
 | Stream records per write | 2 | 1 |

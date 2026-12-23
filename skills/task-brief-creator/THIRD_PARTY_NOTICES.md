@@ -9,7 +9,7 @@ compliance with the upstream license terms.
 ## grill-me (from `mattpocock/skills`)
 
 - **Upstream project:** [`mattpocock/skills`](https://github.com/mattpocock/skills)
-- **Specific component:** [`skills/grill-me`](https://github.com/mattpocock/skills/tree/main/skills/grill-me)
+- **Specific component:** [`skills/productivity/grill-me`](https://github.com/mattpocock/skills/tree/62f43a18177be6ec82da242e59ffbc490a4c22ea/skills/productivity/grill-me)
 - **Author:** Matt Pocock
 - **License:** MIT
 - **Adapted in:** the Stage 4 user decision workflow in

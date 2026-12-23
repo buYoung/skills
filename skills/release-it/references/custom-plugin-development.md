@@ -4,7 +4,7 @@
 
 A release-it plugin is a class extending the `Plugin` base class. Create a plugin when hooks alone are insufficient — e.g. you need to provide version information, integrate with external APIs, or replace core behavior.
 
-The interfaces below are source-checked for **21.1.3**. Match the applying project's installed API and runtime before declaring a wider compatibility range. A custom version provider must follow the [version source contract](plugins.md#version-source-contract).
+The interfaces below are source-checked for **21.3.0**. Match the applying project's installed API and runtime before declaring a wider compatibility range. A custom version provider must follow the [version source contract](plugins.md#version-source-contract).
 
 ### Minimal example
 
@@ -44,10 +44,10 @@ export default MyVersionPlugin;
   "type": "module",
   "keywords": ["release-it", "release-it-plugin"],
   "peerDependencies": {
-    "release-it": "21.1.3"
+    "release-it": "21.3.0"
   },
   "devDependencies": {
-    "release-it": "21.1.3"
+    "release-it": "21.3.0"
   }
 }
 ```
@@ -68,6 +68,8 @@ Use `release-it` as `peerDependency` (and `devDependency` for testing). The exam
 ```
 
 ## Plugin Class API
+
+From 21.2.0, the package includes type declarations for `Plugin` and its related types. In a TypeScript plugin, import `Plugin` from `release-it` and extend `Plugin<PluginOptions, ContextType>` instead of declaring these signatures yourself. See the [21.3.0 declarations](https://github.com/release-it/release-it/blob/21.3.0/types/plugin.d.ts).
 
 ```js
 class Plugin {
@@ -329,7 +331,7 @@ In CI mode: shows spinner. In interactive mode: shows prompt — if user says "N
 
 ### this.registerPrompts(definitions)
 
-Register a map keyed by the names passed to `this.step({ prompt })`. In 21.1.3, `message` is called with the execution context; use a function, not a string:
+Register a map keyed by the names passed to `this.step({ prompt })`. In 21.3.0, `message` is called with the execution context; use a function, not a string:
 
 ```js
 init() {
@@ -343,7 +345,7 @@ init() {
 }
 ```
 
-The stock prompt supports confirm/input/list definitions. A caller's injected prompt adapter must support the namespace and definition as well: the packaged interactive adapter accepts only Git commit/tag/push and intentionally rejects this deploy question. Extend that adapter only for the capabilities requested by the applying workflow. Sources: [Plugin](https://github.com/release-it/release-it/blob/21.1.3/lib/plugin/Plugin.js) and [Prompt](https://github.com/release-it/release-it/blob/21.1.3/lib/prompt.js).
+The stock prompt supports confirm/input/list definitions. A caller's injected prompt adapter must support the namespace and definition as well: the packaged interactive adapter accepts only Git commit/tag/push and intentionally rejects this deploy question. Extend that adapter only for the capabilities requested by the applying workflow. Sources: [Plugin](https://github.com/release-it/release-it/blob/21.3.0/lib/plugin/Plugin.js) and [Prompt](https://github.com/release-it/release-it/blob/21.3.0/lib/prompt.js).
 
 ### Dry-run and Direct Effects
 
@@ -390,7 +392,7 @@ Given external plugins A and B:
 { "plugins": { "PluginA": {}, "PluginB": {} } }
 ```
 
-External plugins run before core plugins through `beforeRelease`, and after core plugins for `release`/`afterRelease`. The order within each group stays unchanged, so A still precedes B. See the exact [21.1.3 lifecycle order](hooks-and-lifecycle.md#plugin-order-and-side-effects) before placing publication, staging, or recovery logic. Getter precedence does not disable another plugin's bump writes.
+External plugins run before core plugins through `beforeRelease`, and after core plugins for `release`/`afterRelease`. The order within each group stays unchanged, so A still precedes B. See the exact [21.3.0 lifecycle order](hooks-and-lifecycle.md#plugin-order-and-side-effects) before placing publication, staging, or recovery logic. Getter precedence does not disable another plugin's bump writes.
 
 ## Complete Plugin Example
 

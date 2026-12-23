@@ -13,5 +13,5 @@
 
 - `10_execution_process_console_terminal.md` — `ConsoleView` setup.
 - `06_code_insight_editor_markup_lifecycle.md` — console filters in detail.
-- `02_runtime_services.md` — `ProcessAdapter` is just a listener pattern.
-- `09_project_basics.md` — `ExternalSystemProjectAware`/`Tracker` integrate with the project model when imports change structure.
+- `10_execution_run_debug_configurations.md` — `ProcessListener` on a `ProcessHandler`.
+- `10_execution_external_system_integration.md` — `ExternalSystemProjectAware`/`ExternalSystemProjectTracker` track build files and schedule re-import.

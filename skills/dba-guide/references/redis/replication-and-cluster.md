@@ -156,7 +156,7 @@ Atomic slot migration notes:
 - Cancelling on the source does not stop the destination; run `CLUSTER MIGRATION CANCEL` on both.
 - While importing or trimming, `KEYS`, `SCAN`, `RANDOMKEY`, `DBSIZE`, `CLUSTER GETKEYSINSLOT`, `CLUSTER COUNTKEYSINSLOT` may hide keys of unowned slots; `INFO keyspace` shows the real count.
 - Search and time series multi-shard queries may return partial or duplicate results during migration (8.4 known limitation).
-- 8.12 fixed key loss during migration when the destination rejected a command (for example `-NOREPLICAS` from `min-replicas-to-write`) (#16176). Use 8.12 or a patch that contains the fix before running migrations with `min-replicas-to-write` set.
+- 8.12 fixed key loss during migration when the destination rejected a command (for example `-NOREPLICAS` from `min-replicas-to-write`) (#16176). Use 8.12.2 or later, or a patch that contains the fix, before running migrations with `min-replicas-to-write` set.
 
 Non-interactive key-by-key reshard:
 
@@ -173,7 +173,7 @@ Manual failover in Cluster: run `CLUSTER FAILOVER` on the replica to promote. Th
 
 Standalone or Sentinel: `FAILOVER` on the primary (6.2+) coordinates a switch to a replica; `SENTINEL FAILOVER <name>` through Sentinel.
 
-Rolling upgrade, Cluster: upgrade replicas one at a time; for each primary, `CLUSTER FAILOVER` from an upgraded replica, wait for the old primary to become a replica, upgrade it, optionally fail back. Same for Sentinel setups using `SENTINEL FAILOVER`. Version-specific blockers are in the [version files](versions/index.md).
+Rolling upgrade, Cluster: upgrade replicas one at a time; for each primary, `CLUSTER FAILOVER` from an upgraded replica, wait for the old primary to become a replica, upgrade it, optionally fail back. Same for Sentinel setups using `SENTINEL FAILOVER`. Version-specific blockers are in the [version files](versions/index.md). For 8.8, 8.10 and 8.12 go to 8.8.6, 8.10.5, 8.12.2 or later; patches before 8.8.5 and 8.10.4 can also fail to load or replicate some data to and from other versions ([Upgrade Paths](versions/index.md#upgrade-paths)).
 
 After any failover check: `ROLE` on each node, `INFO replication` offsets, `CLUSTER INFO` `cluster_state:ok`, client error rate, and that the old primary rejoined as a replica (`master_link_status:up`).
 

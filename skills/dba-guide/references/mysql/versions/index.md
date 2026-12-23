@@ -17,7 +17,7 @@ Oracle MySQL Server has two tracks. LTS series get 5 years of Premier Support an
 Notes:
 
 - 8.0 is covered as the most recent series to leave support, because most upgrades start from it. 8.0.46 is the final 8.0 release; Oracle's 8.0 release notes state that 8.0 reached end of life in April 2026. Sustaining Support gives access to existing fixes only.
-- Newest builds on 2026-11-27: 8.0.46, 8.4.13, 9.7.4 (update 9.7.4.1 on 2026-11-24), 26.10.0 (update 26.10.0.1 on 2026-11-24).
+- Newest builds on 2026-11-27: 8.0.46, 8.4.13 (update 8.4.13.1 on 2026-11-24), 9.7.4 (update 9.7.4.1 on 2026-11-24), 26.10.0 (update 26.10.0.1 on 2026-11-24).
 - Within an LTS series Oracle adds or removes no features; that happens only in the first release of a new LTS series (8.4.0, 9.7.0). Bug fixes in an LTS patch can still change syntax or defaults: 8.4.11 and 9.7.2 made `MANUAL` and `PARALLEL` nonreserved, and 9.7.2 changed the `thread_pool_max_unused_threads` default. Read the notes of every patch you cross. Innovation releases may remove features and change behavior in any release.
 - Managed-service dates differ from Oracle's dates. See [managed-services.md](../managed-services.md#version-availability-and-extended-support).
 
@@ -71,9 +71,13 @@ aws rds describe-db-clusters --db-cluster-identifier <id> \
 ```
 
 ```sql
+-- RDS for MySQL: includes the RDS patch version, 8.4.13.R5 style
+SELECT mysql.rds_version();
 -- Aurora MySQL, any instance in the cluster
 SELECT AURORA_VERSION(), @@aurora_version;   -- 3.05.2 style on version 3, 8.4.7 style on 8.4
 ```
+
+The `.R<n>` part is an RDS patch version: fixes RDS added to that minor after its release. A newer one appears in `describe-pending-maintenance-actions` as `db-upgrade`; see [managed-services.md](../managed-services.md#upgrades-and-maintenance).
 
 ## Upgrade Paths
 
@@ -141,7 +145,7 @@ In every answer about a server outside the covered range, state the gap ("this r
 
 ## Sources
 
-All checked 2026-11-27.
+All checked 2026-11-27 unless a line gives another date.
 
 - Oracle Lifetime Support Policy, Technology Products guide (effective 2026-11-13): https://www.oracle.com/assets/lifetime-support-technology-069183.pdf. MySQL Database 8.0, 8.4, 9.7 GA, Premier and Extended dates, read from the PDF downloaded directly on 2026-11-27 (8.0: Premier Apr 2025, Extended Apr 2026; 8.4: Apr 2029, Apr 2032; 9.7: Apr 2031, Apr 2034). Some fetch tools get HTTP 403 from this address; a plain HTTPS download worked.
 - MySQL Product Support EOL Announcements: https://www.mysql.com/support/eol-notice.html (8.0 in Sustaining Support since 2026-04-21)
@@ -149,6 +153,8 @@ All checked 2026-11-27.
 - MySQL 26.10 manual, Upgrade Paths: https://dev.mysql.com/doc/refman/26.10/en/upgrade-paths.html
 - MySQL 8.4 manual, Upgrading MySQL Binary or Package-based Installations: https://dev.mysql.com/doc/refman/8.4/en/upgrade-binary-package.html (in-place steps, XA RECOVER, fast shutdown)
 - MySQL 8.0 release notes index: https://dev.mysql.com/doc/relnotes/mysql/8.0/en/ (8.0.46 final)
+- MySQL 8.0 manual, mysqldump: https://dev.mysql.com/doc/refman/8.0/en/mysqldump.html (`--source-data` from 8.0.26), checked 2026-12-23
+- Changes in MySQL 8.4.13.1: https://dev.mysql.com/doc/relnotes/mysql/8.4/en/news-8-4-13-1.html (2026-11-24 Critical Security Patch Update), checked 2026-12-23
 - MySQL 9.7 release notes index: https://dev.mysql.com/doc/relnotes/mysql/9.7/en/ (9.7.0 2026-04-21 through 9.7.4.1 2026-11-24)
 - Changes in MySQL 9.3.0: https://dev.mysql.com/doc/relnotes/mysql/9.7/en/news-9-3-0.html (no Innovation downgrades)
 - Changes in MySQL 26.7.0: https://dev.mysql.com/doc/relnotes/mysql/26.7/en/news-26-7-0.html (GA 2026-07-28)
@@ -157,5 +163,6 @@ All checked 2026-11-27.
 - MySQL 26.7 What Is New: https://dev.mysql.com/doc/refman/26.7/en/mysql-nutshell.html (lineage validation, clone rules)
 - MySQL 8.4 What Is New: https://dev.mysql.com/doc/refman/8.4/en/mysql-nutshell.html (`mysql_upgrade_history`, version identity)
 - MySQL Shell 26.10, Upgrade Checker Utility: https://dev.mysql.com/doc/mysql-shell/26.10/en/mysql-shell-utilities-upgrade.html
+- RDS version numbers in RDS for MySQL (`mysql.rds_version()`): https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.MySQL.rds.version.html, checked 2026-12-23
 - Aurora MySQL version numbers: https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Updates.Versions.html
 - Official Docker images mysql:8.0, 8.4, 9.7, 26.7, 26.10 (digests in the coverage record, `updates/2026-11-27-initial-coverage.md`), outputs dated 2026-11-27: version strings and `version_with_update`.

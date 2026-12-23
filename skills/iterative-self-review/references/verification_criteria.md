@@ -7,7 +7,7 @@ The sub-agent reviews the main response only along these seven axes. Each axis d
 - **Do not catch**: "Nice-to-have" items the user did not request — that is scope creep.
 
 ## 2. Factual correctness
-- **Catch**: Assertions in the response that contradict the user's input, widely known facts, **or what the sub-agent can confirm with read-only tools** (Read, Glob, Grep; WebFetch only for URLs the response itself cites).
+- **Catch**: Assertions in the response that contradict the user's input, widely known facts, **or what the sub-agent can confirm with read-only tools** (read and search tools, or read-only shell commands where those tools are missing; WebFetch only for URLs the response itself cites).
 - **Tool-use expectation**: For any claim about a file, symbol, identifier, command, or cited URL, the sub-agent must actually inspect the artifact before classifying. Failure to inspect when inspection is possible is a process error.
 - **Reporting**: Inspection-manifest enforcement (every inspected/attempted artifact appears in `artifact_inspections`; clean verdict invalid without complete manifest) is defined canonically in `report_format.md`.
 - **Do not catch as `issues`**: Claims that even read-only inspection cannot resolve — runtime behavior, private API responses, secret values, network/external-system state, future-tense statements. These go under `unverified_assertions`.

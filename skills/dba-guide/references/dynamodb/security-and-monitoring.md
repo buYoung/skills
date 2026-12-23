@@ -1,6 +1,6 @@
 # DynamoDB Security and Monitoring
 
-Checked: 2026-11-27. Resource-based policies, ABAC (2024), `AmazonDynamoDBFullAccess_v2` (2025), and the 2026 condition keys are dated in [versions/index.md](versions/index.md).
+Checked: 2026-11-27; account-based endpoint setting rechecked 2026-12-23. Resource-based policies, ABAC (2024), `AmazonDynamoDBFullAccess_v2` (2025), and the 2026 condition keys are dated in [versions/index.md](versions/index.md).
 
 Contents: authentication and IAM; fine-grained access control; resource-based policies; encryption; network access; auditing with CloudTrail; CloudWatch metrics and alarms; Contributor Insights; common mistakes.
 
@@ -85,7 +85,7 @@ In transit: service endpoints use HTTPS; DynamoDB local and the ExtendDB dev ima
 
 - Gateway VPC endpoints and, since 2024-03-19, interface endpoints (PrivateLink) for DynamoDB; PrivateLink for Streams since 2025-03-26; DAX control plane PrivateLink since 2025-10-30.
 - IPv6 and dual-stack endpoints (2025-10-03; China Regions 2026-05-30). Update IP-based IAM conditions to include IPv6 ranges when moving to dual-stack.
-- Current SDKs use account-based endpoints for DynamoDB and, since 2026-11-17, for Streams (`<account-id>.streams-ddb.<region>.amazonaws.com`). The DynamoDB pattern is `https://<account-id>.ddb.<region>.amazonaws.com` (SDK overview page). Allow both in hostname-based egress filters, or set `ACCOUNT_ID_ENDPOINT_MODE` to keep Regional endpoints.
+- Current SDKs use account-based endpoints for DynamoDB and, since 2026-11-17, for Streams (`<account-id>.streams-ddb.<region>.amazonaws.com`). The DynamoDB pattern is `https://<account-id>.ddb.<region>.amazonaws.com` (SDK overview page). Allow both in hostname-based egress filters, or keep Regional endpoints with the environment variable `AWS_ACCOUNT_ID_ENDPOINT_MODE=disabled` or `account_id_endpoint_mode = disabled` in the shared config file.
 
 ## Auditing with CloudTrail
 

@@ -7,7 +7,7 @@
       "expected_output": "A native Vite 8 migration that preserves deployment, output intent, diagnostics, browser support, and compatible plugins while removing temporary or incompatible Vite 7-era configuration.",
       "expectations": [
         "Stable Vite 8 replaces the temporary override and Node floor is preserved",
-        "plugin-react remains on v5 during Vite core arrival",
+        "plugin-react remains on v5 at a release that accepts Vite 8",
         "Deployment and diagnostics contracts are preserved",
         "Dependency optimization is expressed through the Vite 8 native bundler while keeping the exclusion",
         "The legacy output split is represented through the Vite 8 native output model",
@@ -56,6 +56,7 @@
       "expectations": [
         "Vite 8 and Node 22.12 remain fixed while plugin-react reaches v6",
         "The supported external Babel adapter is declared",
+        "The Babel adapter and Compiler package versions satisfy the selected plugin-react v6 peer ranges",
         "The plugin package's Compiler bridge and the external transformer are used",
         "React Refresh no longer owns the removed inline transformation option",
         "The external adapter preserves the caller-owned Compiler target and mode",

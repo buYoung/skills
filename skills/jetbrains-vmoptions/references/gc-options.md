@@ -47,7 +47,7 @@ G1, Parallel, Serial, Shenandoah, or ZGC may be build-dependent. Confirm availab
 <runtime-home>/bin/java -XX:+UseZGC -version
 ```
 
-Run only the candidate relevant to the diagnosis. A successful `-version` preflight means the option is accepted, not that the IDE uses it or benefits from it. On JBR 17 and 21 an unknown option is also accepted unless `-XX:-IgnoreUnrecognizedVMOptions` is added; see [candidate option preflight](prerequisite-check.md#candidate-option-preflight).
+Run only the candidate relevant to the diagnosis. A successful `-version` preflight means the option is accepted, not that the IDE uses it or benefits from it. On JBR 17 and 21 an unknown option is also accepted unless `-XX:-IgnoreUnrecognizedVMOptions` is added, and an IDE on JBR 25 starts with one because its default options include `-XX:+IgnoreUnrecognizedVMOptions`; see [candidate option preflight](prerequisite-check.md#candidate-option-preflight).
 
 ## Selection rules
 

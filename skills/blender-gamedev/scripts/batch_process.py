@@ -21,6 +21,8 @@ relative to their own file, .usd* via pxr, .fbx by file name. Exporter overrides
 per frame, object or collection (or another format) are refused before any write. Hard-linked
 outputs are detached so writes never reach another path's file.
 Streams one @@JSON@@ record per processed file on CLI, followed by a summary record.
+GLB/glTF and FBX conversion applies modifiers by default. When that drops a mesh's shape keys the export
+still succeeds, and the file's record names the mesh, keys and applied modifiers under `warnings`.
 
 Supported inputs: .blend .fbx .glb .gltf .obj .stl .ply .usd .usda .usdc .usdz .abc (folder, glob, or files)
 Usage:
@@ -941,6 +943,89 @@ def _prepare_export_scene(include_lods: bool = True, include_colliders: bool = T
     bpy.context.view_layer.update()
 
 
+def _is_filtered_from_export(ob: bpy.types.Object, ext: str, opts: dict) -> bool:
+    """Return True when the exporter's own object filters leave `ob` out of the file."""
+    if opts.get("use_selection") and not ob.select_get():
+        return True
+    if opts.get("use_visible") and not ob.visible_get():
+        return True
+    if ext != "fbx" and opts.get("use_renderable"):
+        return ob.hide_render or all(c.hide_render for c in ob.users_collection)
+    return False
+
+
+def _gltf_mesh_loses_shape_keys(ob: bpy.types.Object, export_skins: bool) -> bool:
+    """Evaluate `ob` as the glTF exporter does and report whether the applied mesh has no shape keys left."""
+    armatures = [(md, md.show_viewport) for md in ob.modifiers if md.type == "ARMATURE"] if export_skins else []
+    try:
+        for md, _ in armatures:
+            md.show_viewport = False
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        ob_eval = ob.evaluated_get(depsgraph)
+        mesh = ob_eval.to_mesh(preserve_all_data_layers=True, depsgraph=depsgraph)
+        try:
+            return mesh.shape_keys is None
+        finally:
+            ob_eval.to_mesh_clear()
+    finally:
+        for md, show_viewport in armatures:
+            md.show_viewport = show_viewport
+
+
+def _fbx_applied_modifiers(ob: bpy.types.Object, use_subsurf: bool) -> list[str]:
+    """Name the modifiers that make the FBX exporter convert `ob` to a new mesh, which never has shape keys."""
+    applied: list[str] = []
+    kept_subsurf: str | None = None
+    for md in ob.modifiers:
+        if md.type == "ARMATURE" or not (md.show_render or md.show_viewport):
+            continue
+        if use_subsurf and md.type == "SUBSURF" and md.subdivision_type == "CATMULL_CLARK":
+            # Only the last one is written as FBX subdivision data; an earlier one is applied.
+            if kept_subsurf is not None:
+                applied.append(kept_subsurf)
+            kept_subsurf = md.name
+        else:
+            applied.append(md.name)
+    return applied
+
+
+def _shape_key_loss_warnings(ext: str, exp_kw: dict) -> list[str]:
+    """Describe each mesh whose shape keys this GLB/glTF or FBX export drops because it applies modifiers."""
+    if ext in ("glb", "gltf"):
+        opts, apply_key = GLTF_GAME_DEFAULTS | exp_kw, "export_apply"
+        if not opts.get("export_morph", True):
+            return []
+    elif ext == "fbx":
+        opts, apply_key = FBX_GAME_DEFAULTS | exp_kw, "use_mesh_modifiers"
+    else:
+        return []
+    if not opts[apply_key]:
+        return []
+
+    warnings: list[str] = []
+    for ob in list(bpy.context.view_layer.objects):
+        if ob.type != "MESH" or ob.data.shape_keys is None or _is_filtered_from_export(ob, ext, opts):
+            continue
+        keys = ob.data.shape_keys.key_blocks[1:]
+        if ext == "fbx":
+            applied = _fbx_applied_modifiers(ob, bool(opts.get("use_subsurf")))
+            lost = bool(keys and applied)
+        else:
+            keys = [k for k in keys if not k.mute and k != k.relative_key]  # the exporter skips these anyway
+            export_skins = bool(opts.get("export_skins", True))
+            applied = [
+                md.name for md in ob.modifiers if md.show_viewport and not (export_skins and md.type == "ARMATURE")
+            ]
+            lost = bool(keys and applied) and _gltf_mesh_loses_shape_keys(ob, export_skins)
+        if lost:
+            warnings.append(
+                f"{ob.name}: applying modifiers {applied} drops {len(keys)} shape key(s) {[k.name for k in keys[:5]]} "
+                f"from the {ext} export; --set {apply_key}=false keeps the shape keys but exports the mesh without "
+                "those modifiers"
+            )
+    return warnings
+
+
 def _load_asset(path: str) -> None:
     ext = os.path.splitext(path)[1].lower()
     if ext == ".blend":
@@ -1165,6 +1250,9 @@ def run(
                         include_lods=bool(include_lods),
                         include_colliders=bool(include_colliders),
                     )
+                warnings = _shape_key_loss_warnings(to, exp_kw)
+                if warnings:
+                    rec["warnings"] = warnings
                 dst = dst_plan[filepath]
                 published = _publish(to, dst, exp_kw, out_dir or os.path.dirname(dst))
                 rec.update(out=dst, ok=published)

@@ -6,21 +6,26 @@ The platform ships ready-made pickers; replicating them with custom Swing trees 
 always yields a worse UX (no Speed Search, no preview, no project-aware filtering).
 
 ```kotlin
-// Pick a file from the project, restricted to one file type
+// Pick a file from the project, restricted to one file type (2025.1+)
 val descriptor = FileChooserDescriptorFactory
-  .createSingleFileDescriptor(SimpleFileType)
+  .singleFile()
+  .withExtensionFilter(SimpleFileType)
   .withTitle("Select Input")
   .withDescription("Pick a .simple file inside the project")
 val chosen: VirtualFile? = FileChooser.chooseFile(descriptor, project, /* toSelect = */ null)
 ```
 
 ```kotlin
-// Pick a directory under the project
+// Pick a directory under the project (2025.1+)
 val dir = FileChooser.chooseFile(
-  FileChooserDescriptorFactory.createSingleFolderDescriptor(),
+  FileChooserDescriptorFactory.singleDir(),
   project, /* toSelect = */ null
 )
 ```
+
+`singleFile()` and `singleDir()` are available from 2025.1; 2024.1 and 2024.3 do not have them. A plugin
+that still supports 2024.x calls `createSingleFileDescriptor(SimpleFileType)` and `createSingleFolderDescriptor()` instead;
+both still work in 2026.3, where they are `@ApiStatus.Obsolete` but not deprecated.
 
 ```kotlin
 // Pick a Java/Kotlin class — backed by the class index, supports Speed Search

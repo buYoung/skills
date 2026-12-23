@@ -11,6 +11,8 @@ uses that key instead, with API billing.
 # Local modification: normalize trailing whitespace.
 # Local modification: correct the authentication, CLAUDECODE, and description
 # length notes.
+# Local modification: leave queries without a verdict out of the failures and
+# scores.
 
 import argparse
 import json
@@ -20,7 +22,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from scripts.utils import parse_skill_md
+from scripts.utils import format_score, has_verdict, outcome_label, parse_skill_md
 
 
 def _call_claude(prompt: str, model: str | None, timeout: int = 300) -> str:
@@ -68,17 +70,17 @@ def improve_description(
     """Call Claude to improve the description based on eval results."""
     failed_triggers = [
         r for r in eval_results["results"]
-        if r["should_trigger"] and not r["pass"]
+        if r["should_trigger"] and not r["pass"] and has_verdict(r)
     ]
     false_triggers = [
         r for r in eval_results["results"]
-        if not r["should_trigger"] and not r["pass"]
+        if not r["should_trigger"] and not r["pass"] and has_verdict(r)
     ]
 
     # Build scores summary
-    train_score = f"{eval_results['summary']['passed']}/{eval_results['summary']['total']}"
+    train_score = format_score(eval_results["summary"]["passed"], eval_results["summary"]["failed"])
     if test_results:
-        test_score = f"{test_results['summary']['passed']}/{test_results['summary']['total']}"
+        test_score = format_score(test_results["summary"]["passed"], test_results["summary"]["failed"])
         scores_summary = f"Train: {train_score}, Test: {test_score}"
     else:
         scores_summary = f"Train: {train_score}"
@@ -110,16 +112,15 @@ Current scores ({scores_summary}):
     if history:
         prompt += "PREVIOUS ATTEMPTS (do NOT repeat these — try something structurally different):\n\n"
         for h in history:
-            train_s = f"{h.get('train_passed', h.get('passed', 0))}/{h.get('train_total', h.get('total', 0))}"
-            test_s = f"{h.get('test_passed', '?')}/{h.get('test_total', '?')}" if h.get('test_passed') is not None else None
+            train_s = format_score(h.get("train_passed", h.get("passed", 0)), h.get("train_failed", h.get("failed", 0)))
+            test_s = format_score(h["test_passed"], h.get("test_failed", 0)) if h.get("test_passed") is not None else None
             score_str = f"train={train_s}" + (f", test={test_s}" if test_s else "")
             prompt += f'<attempt {score_str}>\n'
             prompt += f'Description: "{h["description"]}"\n'
             if "results" in h:
                 prompt += "Train results:\n"
                 for r in h["results"]:
-                    status = "PASS" if r["pass"] else "FAIL"
-                    prompt += f'  [{status}] "{r["query"][:80]}" (triggered {r["triggers"]}/{r["runs"]})\n'
+                    prompt += f'  [{outcome_label(r)}] "{r["query"][:80]}" (triggered {r["triggers"]}/{r["runs"]})\n'
             if h.get("note"):
                 prompt += f'Note: {h["note"]}\n'
             prompt += "</attempt>\n\n"
@@ -222,7 +223,7 @@ def main():
 
     if args.verbose:
         print(f"Current: {current_description}", file=sys.stderr)
-        print(f"Score: {eval_results['summary']['passed']}/{eval_results['summary']['total']}", file=sys.stderr)
+        print(f"Score: {format_score(eval_results['summary']['passed'], eval_results['summary']['failed'])}", file=sys.stderr)
 
     new_description = improve_description(
         skill_name=name,

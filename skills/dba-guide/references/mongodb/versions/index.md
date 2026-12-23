@@ -1,6 +1,6 @@
 # MongoDB Versions
 
-Checked: 2026-11-27 against the MongoDB lifecycle schedule (https://www.mongodb.com/legal/support-policy/lifecycles), the Software Support Policy (https://www.mongodb.com/legal/support-policy/software), and "MongoDB Versions and Upgrade Paths" (https://www.mongodb.com/docs/mongodb-versions/).
+Checked: 2026-12-23 against the MongoDB lifecycle schedule (https://www.mongodb.com/legal/support-policy/lifecycles) and the 7.0, 8.0, 8.3, and 9.0 release notes; 2026-11-27 against the Software Support Policy (https://www.mongodb.com/legal/support-policy/software) and "MongoDB Versions and Upgrade Paths" (https://www.mongodb.com/docs/mongodb-versions/).
 
 ## Support Status
 
@@ -30,12 +30,21 @@ Atlas has separate tables on the same lifecycle page:
 | Dedicated (major only) | 8.0 | 2029-10-31 |
 | Dedicated (major only) | 7.0 | 2027-08-31 |
 | Auto Upgrade | 9.0 | TBD |
-| Auto Upgrade | 8.3 | TBD, no sooner than October 2026 |
+| Auto Upgrade | 8.3 | 2026-10-31 |
 | Auto Upgrade | 8.2 | 2026-07-31 |
 
-Latest public patches on 2026-11-27, from the release notes: 9.0.8 (2026-11-10), 8.3.17 (2026-11-10), 8.0.38 (2026-11-10), 7.0.48 (2026-11-10). The release notes also list Atlas-only patches, 8.0.39 and 7.0.49 (2026-11-18). The official `mongo` images for tags 9.0, 8.3, 8.0, and 7.0 reported 9.0.8, 8.3.17, 8.0.38, and 7.0.48.
+Patch levels on 2026-12-23, from the release notes:
 
-Run the latest patch of a series. The release notes carry "Critical Advisories" tables of affected patch ranges, for example SERVER-131805 in 7.0.0-7.0.44, 8.0.0-8.0.33, and 8.3.0-8.3.12.
+| Series | Security minimum and newest installable patch (2026-12-08) | Listed in the release notes (2026-12-16) |
+| --- | --- | --- |
+| 9.0 | 9.0.9 | 9.0.10 |
+| 8.3 | 8.3.18 | 8.3.19 |
+| 8.0 | 8.0.40 | 8.0.41 |
+| 7.0 | 7.0.50 | 7.0.51 |
+
+The security minimum is the newest patch that lists CVE fixes; the 2026-12-16 patches list none. The same 2026-12-08 patches fix `$merge` interpreting input documents as query operators and corrupting data (SERVER-137006). The release notes also list Atlas-only patches, 8.0.39 and 7.0.49 (2026-11-18). The official `mongo` images run for this reference on 2026-11-27 were 9.0.8, 8.3.17, 8.0.38, and 7.0.48, all below the security minimum. On 2026-12-23 the 2026-12-16 patches could not be installed yet: the download list (`https://downloads.mongodb.org/current.json`) and Docker Hub stopped at the 2026-12-08 patches, and the source repository had no tags for the newer ones.
+
+Run the latest patch of a series that is published for your platform; a patch can appear in the release notes days before its binaries. If the server sets a WiredTiger `configString`, check it against the allowlist first: from the 2026-12-08 patches on, an unlisted key is rejected, and 9.0.9, 8.3.18, 8.0.40, and 7.0.50 do not start with `checkpoint_cleanup` (see [configuration](../configuration.md#compression-checkpoints-journal)). The release notes carry "Critical Advisories" tables of affected patch ranges, for example SERVER-131805 in 7.0.0-7.0.44, 8.0.0-8.0.33, and 8.3.0-8.3.12.
 
 ## Identify the Running Version
 
@@ -89,7 +98,7 @@ Generic procedure for a replica set (adapt per topology; sharded clusters have t
    - Confirm FCV equals the source series on every member: `db.adminCommand({ getParameter: 1, featureCompatibilityVersion: 1 })`.
    - Confirm no member is in `ROLLBACK` or `RECOVERING` (`rs.status()`), and that no initial sync is running.
    - Check disk headroom and the oplog window (`rs.printReplicationInfo()`).
-   - Patch the source to its latest patch release first.
+   - Patch the source to its latest patch release first, after the `configString` check under [Support Status](#support-status).
 2. Rehearsal. Restore a recent backup to a staging deployment with the same topology. Run the binary upgrade there and replay representative traffic. Compare explain plans for the top query shapes (from `$queryStats` or the slow log). Time the procedure.
 3. The switch. This is a rolling restart: plan for one election and for the restart of each member.
    1. Upgrade the secondaries one at a time: `db.adminCommand({ shutdown: 1 })`, replace the binary, restart, and wait for `SECONDARY` in `rs.status()`.
@@ -118,28 +127,29 @@ Generic procedure for a replica set (adapt per topology; sharded clusters have t
 ## Sources
 
 Lifecycle and versions:
-- MongoDB lifecycle schedules — https://www.mongodb.com/legal/support-policy/lifecycles — checked 2026-11-27
+- MongoDB lifecycle schedules — https://www.mongodb.com/legal/support-policy/lifecycles — checked 2026-12-23
 - MongoDB Software Support Policy — https://www.mongodb.com/legal/support-policy/software — checked 2026-11-27
 - MongoDB Versions and Upgrade Paths — https://www.mongodb.com/docs/mongodb-versions/ — checked 2026-11-27
 - Release Notes index — https://www.mongodb.com/docs/manual/release-notes/ — checked 2026-11-27
 - Legacy documentation — https://www.mongodb.com/docs/legacy/ — checked 2026-11-27
 
 Release notes, compatibility, upgrade and downgrade:
-- 9.0 release notes — https://www.mongodb.com/docs/manual/release-notes/9.0/ — checked 2026-11-27
+- 9.0 release notes — https://www.mongodb.com/docs/manual/release-notes/9.0/ — patches and known issues checked 2026-12-23, the rest 2026-11-27
 - 9.0 compatibility changes — https://www.mongodb.com/docs/manual/release-notes/9.0-compatibility/ — checked 2026-11-27
 - Upgrade 8.3 replica set to 9.0 — https://www.mongodb.com/docs/manual/release-notes/9.0-upgrade-replica-set/ — checked 2026-11-27
 - Upgrade 8.0 replica set to 9.0 — https://www.mongodb.com/docs/manual/release-notes/9.0-upgrade-from-8.0-replica-set/ — checked 2026-11-27
 - Downgrade 9.0 to 8.3 — https://www.mongodb.com/docs/manual/release-notes/9.0-downgrade/ — checked 2026-11-27
 - Downgrade 9.0 replica set to 8.3 — https://www.mongodb.com/docs/manual/release-notes/9.0-downgrade-replica-set/ — checked 2026-11-27
-- 8.3 release notes — https://www.mongodb.com/docs/manual/release-notes/8.3/ — checked 2026-11-27
+- 8.3 release notes — https://www.mongodb.com/docs/manual/release-notes/8.3/ — patches and known issues checked 2026-12-23, the rest 2026-11-27
 - 8.3 release notes, versioned copy with 8.2 changes — https://www.mongodb.com/docs/v8.3/release-notes/8.3/ — checked 2026-11-27
 - 8.3 compatibility changes (manual) — https://www.mongodb.com/docs/manual/release-notes/8.3-compatibility/ — checked 2026-11-27
 - 8.3 compatibility changes incl. 8.2 — https://www.mongodb.com/docs/v8.3/release-notes/8.3-compatibility/ — checked 2026-11-27
 - Upgrade 8.0 to 8.3 — https://www.mongodb.com/docs/manual/release-notes/8.3-upgrade-from-8.0/ — checked 2026-11-27
-- 8.0 release notes — https://www.mongodb.com/docs/manual/release-notes/8.0/ — checked 2026-11-27
+- 8.0 release notes — https://www.mongodb.com/docs/manual/release-notes/8.0/ — patches and known issues checked 2026-12-23, the rest 2026-11-27
 - 8.0 compatibility changes — https://www.mongodb.com/docs/manual/release-notes/8.0-compatibility/ — checked 2026-11-27
 - Upgrade 7.0 replica set to 8.0 — https://www.mongodb.com/docs/manual/release-notes/8.0-upgrade-replica-set/ — checked 2026-11-27
-- 7.0 release notes — https://www.mongodb.com/docs/manual/release-notes/7.0/ — checked 2026-11-27
+- 7.0 release notes — https://www.mongodb.com/docs/manual/release-notes/7.0/ — patches and known issues checked 2026-12-23, the rest 2026-11-27
+- 7.0 changelog (7.0.50 and 7.0.51) — https://www.mongodb.com/docs/manual/release-notes/7.0-changelog/ — checked 2026-12-23
 - 7.0 compatibility changes — https://www.mongodb.com/docs/manual/release-notes/7.0-compatibility/ — checked 2026-11-27
 
 Manual topic pages:
@@ -167,6 +177,8 @@ Manual topic pages:
 - WiredTiger storage engine — https://www.mongodb.com/docs/manual/core/wiredtiger/ — checked 2026-11-27
 - Production notes — https://www.mongodb.com/docs/manual/administration/production-notes/ — checked 2026-11-27
 - Configuration file options — https://www.mongodb.com/docs/manual/reference/configuration-options/ — checked 2026-11-27
+- Server parameters (`sessionCatalogPartitions`) — https://www.mongodb.com/docs/manual/reference/parameters/ — checked 2026-12-23
+- WiredTiger `configString` allowlist, server source at tags r7.0.50, r8.0.40, r8.3.18, and r9.0.9 — https://github.com/mongodb/mongo/blob/r7.0.50/src/mongo/db/storage/wiredtiger/wiredtiger_config_string_allowlist.cpp — checked 2026-12-23
 - Security checklist — https://www.mongodb.com/docs/manual/administration/security-checklist/ — checked 2026-11-27
 - Auditing — https://www.mongodb.com/docs/manual/core/auditing/ — checked 2026-11-27
 - $queryStats — https://www.mongodb.com/docs/manual/reference/operator/aggregation/queryStats/ — checked 2026-11-27
@@ -187,3 +199,4 @@ Atlas:
 
 Container evidence:
 - Official `mongo` images 7.0, 8.0, 8.3, 9.0 (image digests in the coverage record, `updates/2026-11-27-initial-coverage.md`): version and FCV output, `getParameter` dumps, explain output, transaction and validation errors on a single-node replica set, and the 9.0 server log — run 2026-11-27
+- Official `mongo` images 7.0.48, 7.0.50, 8.0.40, 8.3.18, and 9.0.9: startup with `checkpoint_cleanup=(method=none)` in `configString`, with and without `wiredTigerDisableSecureConfigStringHandling` — run 2026-12-23

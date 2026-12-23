@@ -4,33 +4,33 @@
 
 ```kotlin
 class MySettingsConfigurable : Configurable {
-  private var component: MySettingsComponent? = null
+  private val settings get() = MyPluginSettings.getInstance().state
+  private var settingsPanel: DialogPanel? = null
 
   override fun getDisplayName() = "My Plugin"
-  override fun createComponent(): JComponent {
-    component = MySettingsComponent()
-    return component!!.panel
-  }
-  override fun isModified(): Boolean {
-    val s = MyPluginSettings.getInstance().state
-    val c = component!!
-    return c.userName != s.userId || c.enabled != s.enabled
-  }
-  override fun apply() {
-    val s = MyPluginSettings.getInstance().state
-    val c = component!!
-    s.userId = c.userName
-    s.enabled = c.enabled
-  }
-  override fun reset() {
-    val s = MyPluginSettings.getInstance().state
-    val c = component!!
-    c.userName = s.userId ?: ""
-    c.enabled = s.enabled
-  }
-  override fun disposeUIResources() { component = null }
+  override fun createComponent(): JComponent =
+    panel {
+      row("User name:") {
+        textField().bindText({ settings.userId ?: "" }, { settings.userId = it })
+      }
+      row {
+        checkBox("Enable feature").bindSelected({ settings.enabled }, { settings.enabled = it })
+      }
+    }.also { settingsPanel = it }
+
+  override fun isModified(): Boolean = settingsPanel?.isModified() ?: false
+  override fun apply() { settingsPanel?.apply() }
+  override fun reset() { settingsPanel?.reset() }
+  override fun disposeUIResources() { settingsPanel = null }
 }
 ```
+
+`panel { }` returns a `DialogPanel`. Its `bind*` properties change only when `DialogPanel.apply()`
+runs, so delegate all three callbacks to the panel. Comparing or copying the bound properties
+instead misses the user's edits, and `reset()` then leaves the components unchanged.
+`BoundConfigurable` with `createPanel()` does this delegation for you. `MyPluginSettings` is the
+service from `08_ui_settings_persistent_state.md`; `examples/settings_persistence/` has a matching
+service, `Configurable`, and descriptor.
 
 ```xml
 <applicationConfigurable instance="com.example.MySettingsConfigurable"

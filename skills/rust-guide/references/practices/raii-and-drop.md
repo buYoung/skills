@@ -60,7 +60,7 @@ Drop cannot return an error. Provide an explicit fallible completion operation w
 - Struct fields drop in declaration order; tuple elements in order; the active enum variant's fields in declaration order.
 - Variables bound in one pattern drop in reverse order of declaration within the pattern.
 - Temporaries drop at the end of the enclosing statement, except that edition 2024 drops `if let` scrutinee temporaries before the `else` branch and block tail-expression temporaries before the block's locals.
-- `let _ = value;` drops immediately because `_` does not bind; `let _guard = value;` keeps it alive to the end of the scope.
+- `_` does not bind: it does not copy, move, or borrow the value. `let _ = make_guard();` therefore drops the temporary at the end of that statement, but `let _ = guard;` on an existing variable drops nothing, and the guard stays alive until its own scope ends. Use `drop(guard)` to release it early, and `let _guard = make_guard();` to keep a new value alive to the end of the scope.
 
 ```rust
 struct Guard(&'static str);
@@ -73,14 +73,15 @@ impl Drop for Guard {
 
 fn main() {
     let _first = Guard("first"); // dropped last
-    let _second = Guard("second"); // dropped before `first`
-    let _ = Guard("temporary"); // dropped right here
+    let _second = Guard("second"); // dropped before `_first`
+    let _ = Guard("temporary"); // a temporary: dropped right here
+    let _ = _second; // a variable: not moved, so nothing is dropped here
     println!("end of main");
 }
 // Output: drop temporary, end of main, drop second, drop first
 ```
 
-Lock guards, spans, and timers depend on these rules; Clippy `let_underscore_lock` (correctness, deny) catches `let _ = mutex.lock()`.
+Lock guards, spans, and timers depend on these rules. The rustc lint `let_underscore_lock` (deny) rejects both `let _ = mutex.lock()` and `let _ = guard;` for the `std` `Mutex` and `RwLock` guards, and the Clippy lint of the same name (correctness, deny) covers `parking_lot`. By default neither reports other guard types, so `let _ = guard;` compiles for them and releases nothing.
 
 ## Common Mistakes
 

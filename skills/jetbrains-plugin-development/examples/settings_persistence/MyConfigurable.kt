@@ -15,12 +15,12 @@ import javax.swing.JComponent
 class MyConfigurable : Configurable {
   private val settings get() = MyAppSettings.getInstance().state
 
-  private lateinit var panelComponent: DialogPanel
+  private var panelComponent: DialogPanel? = null
 
   override fun getDisplayName(): String = "My Plugin"
 
-  override fun createComponent(): JComponent {
-    panelComponent = panel {
+  override fun createComponent(): JComponent =
+    panel {
       row("API base URL:") {
         textField().bindText(
           { settings.apiBaseUrl ?: "" },
@@ -39,14 +39,13 @@ class MyConfigurable : Configurable {
           { settings.verboseLogging = it }
         )
       }
-    }
-    return panelComponent
-  }
+    }.also { panelComponent = it }
 
   // panel { } returns com.intellij.openapi.ui.DialogPanel, which tracks the bind* bindings.
   // A plain Configurable must still delegate isModified / apply / reset to it;
   // BoundConfigurable with createPanel() does this delegation for you.
-  override fun isModified(): Boolean = panelComponent.isModified()
-  override fun apply() { panelComponent.apply() }
-  override fun reset() { panelComponent.reset() }
+  override fun isModified(): Boolean = panelComponent?.isModified() ?: false
+  override fun apply() { panelComponent?.apply() }
+  override fun reset() { panelComponent?.reset() }
+  override fun disposeUIResources() { panelComponent = null }
 }

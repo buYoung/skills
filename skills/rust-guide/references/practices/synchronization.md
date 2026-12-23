@@ -67,7 +67,7 @@ fn register_session(id: &str) {
 Rules:
 
 - Keep the guard's scope to the lines that need the data; copy values out and drop the guard before slow work, I/O, callbacks, or `.await`.
-- `let _ = m.lock()` drops the guard immediately and protects nothing (Clippy `let_underscore_lock`, correctness, deny). Bind it with a name.
+- `let _ = m.lock()` drops the guard immediately and protects nothing. The rustc lint `let_underscore_lock` (deny) rejects it for `std` locks; the Clippy lint of the same name covers `parking_lot`. Bind it with a name.
 - Poisoning: a panic while the lock is held marks it poisoned, and later `lock()` calls return `Err(PoisonError)`. Recover with `into_inner` when the data is self-consistent (counters, caches); propagate or reset when a multi-step update may be half done. `clear_poison` (1.77) resets the flag after repair. Poisoning is advisory: `unsafe` code must not depend on it for soundness.
 - Locking the same `Mutex` twice on one thread is unspecified (it may panic or deadlock); never call out to code that may take the same lock while holding it.
 - `Mutex::get_mut` and `into_inner` skip locking when you have `&mut Mutex<T>` or own it.
@@ -225,7 +225,8 @@ fn read_stats() -> Option<[u64; 4]> {
 
 fn saturating_increment(counter: &AtomicU32, max: u32) -> Result<u32, u32> {
     // Compare-and-swap loop; returns the previous value on success, the current value on failure.
-    counter.fetch_update(Ordering::AcqRel, Ordering::Acquire, |current| {
+    // `try_update` needs Rust 1.95; below that, call `fetch_update` with the same arguments.
+    counter.try_update(Ordering::AcqRel, Ordering::Acquire, |current| {
         (current < max).then(|| current + 1)
     })
 }
@@ -243,7 +244,7 @@ Memory-ordering pitfalls:
 - `SeqCst` supplies a single total order for sequentially consistent operations in addition to their acquire/release effects. It is a reasonable conservative choice when that order is useful; weaker orderings require an argument about the protocol's synchronization. Strong ordering alone does not make a multi-step algorithm correct.
 - There is no `Release` load and no `Acquire` store; `SeqCst` cannot manufacture one.
 
-Portability: `AtomicU64`/`AtomicI64` are absent on some 32-bit targets; gate with `#[cfg(target_has_atomic = "64")]`. All std atomics are lock-free where present, not necessarily wait-free. Since 1.95 `Atomic*::update`/`try_update` wrap the compare-and-swap loop.
+Portability: `AtomicU64`/`AtomicI64` are absent on some 32-bit targets; gate with `#[cfg(target_has_atomic = "64")]`. All std atomics are lock-free where present, not necessarily wait-free. Since 1.95 `Atomic*::update`/`try_update` wrap the compare-and-swap loop. `try_update` is the new name of `fetch_update`, which is deprecated since 1.99; keep `fetch_update` only while the MSRV is below 1.95.
 
 ## Deadlocks and Liveness
 
@@ -279,6 +280,7 @@ Deadlocks and leaks are not undefined behavior but they are bugs. Rules that pre
 | 1.94 | `LazyLock::get`, `get_mut`, `force_mut` |
 | 1.95 | `Atomic*::update`, `try_update` |
 | 1.98 | `Atomic<T>::from_mut`, `from_mut_slice`, `get_mut_slice` |
+| 1.99 | `Atomic*::fetch_update` deprecated; use `try_update` |
 
 Per-release details live in [the versions index](../versions/index.md).
 

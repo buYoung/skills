@@ -17,7 +17,7 @@ Organize a codebase into three visible layers whose dependencies flow one way, w
   - **No ceremony-heavy DI for ubiquitous read-only utilities.** Distinguish hidden mutable/environmental state and service locators (which hurt determinism and testability) from process-wide read-only utilities initialized once at startup (such as localization lookup tables or stateless UI style helpers called across hundreds of view sites). Weigh constructor churn against actual testability value before proposing mass injection rewrites.
   - **Idiomatic low-friction mechanisms first.** Prefer the toolchain's cleanest native mechanism (compile-excluded hook files, separate build targets, native visibility scopes) over scattered conditional blocks or bloated bridge interfaces.
 
-**Key terms.** *Module*: smallest unit declaring dependencies to the build system (or feature directories inside each layer in a single-build-unit project; layer folders themselves are containers, not modules). *Unit*: a module or cohesive source directory inside one. *Execution unit*: anything that starts on its own (app, CLI, service, worker, helper, design-time tool). *Composition Root*: the one place in an execution unit that constructs and wires concrete lower modules.
+**Key terms.** *Module*: smallest unit declaring dependencies to the build system (or, in a single-build-unit project, feature directories inside each layer, or single source files not yet split into a directory; layer folders themselves are containers, not modules). *Unit*: a module or cohesive source directory inside one. *Execution unit*: anything that starts on its own (app, CLI, service, worker, helper, design-time tool). *Composition Root*: the one place in an execution unit that constructs and wires concrete lower modules.
 
 ## 1. Settle the task
 
@@ -53,7 +53,7 @@ Every shipped module sits in one of three layers; developer tools, generators, s
 | **UI** | Allowed | Allowed | Allowed | Forbidden (`L3`) |
 | **Platform** | Allowed | Forbidden (`L3`) | Forbidden (`L3`) | Forbidden (`L3`) |
 
-Allowed cells need no exception ledger. Forbidden cells require a Layer 0 contract + Composition Root wiring, or an explicit user-accepted exception with concrete DX rationale.
+Allowed cells need no exception ledger. Forbidden cells require merging a single-consumer module into its consumer when both have the same role, a Layer 0 contract + Composition Root wiring, or an explicit user-accepted exception with concrete DX rationale.
 
 **24-rule index** (read [references/rules.md](references/rules.md) for full definitions, scaling rules, and the placement table):
 

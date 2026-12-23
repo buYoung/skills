@@ -1,6 +1,6 @@
 # Request Units, Throughput, and Indexing
 
-Checked: 2026-11-27. Read when sizing or reducing RU/s, choosing manual, autoscale, or serverless, diagnosing high RU charges, or changing an indexing policy on Azure Cosmos DB (API for NoSQL unless noted). For 429 diagnosis see [operations.md](operations.md#diagnose-429-rate-limiting).
+Checked: 2026-11-27; partition merge on 2026-12-23. Read when sizing or reducing RU/s, choosing manual, autoscale, or serverless, diagnosing high RU charges, or changing an indexing policy on Azure Cosmos DB (API for NoSQL unless noted). For 429 diagnosis see [operations.md](operations.md#diagnose-429-rate-limiting).
 
 ## Contents
 
@@ -72,7 +72,7 @@ Scaling speed:
 | Burst capacity | Each physical partition accrues up to 5 minutes of idle RU/s and spends it at up to 3,000 RU/s | Provisioned accounts only; only partitions with under 3,000 RU/s benefit; not guaranteed; 15-20 minutes to take effect after enabling; NoSQL, Cassandra, Gremlin, MongoDB, Table |
 | Priority-based execution | Under overload, throttles `Low` priority requests first | Best effort, no SLA. Not for serverless. Non-deterministic on shared-throughput containers. Weak for reads under strong and bounded staleness. Requests default to `High`; change the account default with `--default-priority-level`. Data Explorer runs at Low when enabled. SDKs: .NET 3.38.0, Java 4.45.0, JavaScript 4.0.0, Python 4.14.2 |
 | Throughput buckets | Cap a workload at a percentage of container throughput without reserving it; up to 5 buckets per container; optional default bucket | Not for shared-throughput databases or serverless. SDKs: .NET 3.63.0, Java 4.83.0, JavaScript 4.8.0, Python 4.16.4. Data Explorer uses bucket 1 if configured. Monitor Total Requests and Total Request Units split by `ThroughputBucket` |
-| Partition merge (preview) | Reduces physical partitions in place | While enabled, only .NET 3.27.0+, Java 4.42.0+, Spark connector 4.18.0+, JavaScript 4.3+ can connect; Go SDKs and some connectors are blocked. For Python the merge page conflicts (the caution blocks "any Python SDK", the SDK table lists 4.14.2+): assume Python clients are blocked, and test on a non-production account before enabling. Accounts that ever merged can't use the all versions and deletes change feed |
+| Partition merge (preview) | Reduces physical partitions in place | Not available on accounts with continuous backup, among other conditions listed below. While enabled, only .NET 3.27.0+, Java 4.42.0+, Spark connector 4.18.0+, JavaScript 4.3+ can connect; Go SDKs, Azure Data Factory, Azure Search, and the Azure Functions extension 3.x and earlier are blocked. For Python the merge page conflicts (the caution blocks "any Python SDK", the SDK table lists 4.14.2+): assume Python clients are blocked, and test on a non-production account before enabling. Accounts that ever merged can't use the all versions and deletes change feed |
 | Throughput redistribution across partitions (preview) | Gives a hot physical partition more of the RU/s | Only when the hot partition is predictable (429 guide) |
 
 Priority example (Azure CLI 2.81.0 or later per the page):
@@ -86,6 +86,14 @@ az cosmosdb update -g <rg> -n <account> --default-priority-level low
 # Python SDK: mark a background read low priority
 item = container.read_item("item2", "pk2", priority="Low")
 ```
+
+Account conditions for a merge (merge page):
+
+- API for NoSQL, or MongoDB 3.6 or later, with provisioned throughput and a single write region.
+- None of these in use: point-in-time restore (continuous backup), customer-managed keys, PPAF, vector indexing and search, or the Synapse Link analytical store. Continuous backup is the usual choice for production accounts and can't be turned back to periodic, so most such accounts can't merge ([operations.md](operations.md#backup-and-restore)).
+- After a merge, the container's change feed can't be read from a start time. Check change feed consumers that start from a point in time.
+
+The portal checks eligibility under Diagnose and solve problems > Throughput and Scaling > Partition Merge.
 
 Merge candidates (merge page): RU/s per physical partition at or below 5,000 and average storage per physical partition under 20 GB. Preview the result first:
 

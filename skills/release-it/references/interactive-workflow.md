@@ -32,15 +32,15 @@ These are project-generation examples, not commands to release the skill reposit
 
 Changing only the reader is insufficient. The Node example's provider checks deliberately reject a different configuration until these connections have been adapted.
 
-Install the tested dependency set with the project's package manager (add `-w` for pnpm workspace-root tooling):
+Install this dependency set with the project's package manager (add `-w` for pnpm workspace-root tooling):
 
 ```bash
-pnpm add -D -E release-it@21.1.3 @inquirer/prompts@8.8.0 semver@7.8.6
+pnpm add -D -E release-it@21.3.0 @inquirer/prompts@8.8.2 semver@7.8.6
 # When using the changelog configuration below:
-pnpm add -D -E @release-it/conventional-changelog@12.0.2 conventional-changelog-conventionalcommits@10.4.1
+pnpm add -D -E @release-it/conventional-changelog@12.0.2 conventional-changelog-conventionalcommits@10.4.3
 ```
 
-`semver` computes and validates menu values; release-it 21.1.x itself uses `verkit` instead. Inquirer owns the questions; release-it and its changelog plugin own the writes. Declare `@inquirer/prompts` as a direct development dependency even though release-it also depends on it; the pin matches the exact version release-it 21.1.3 requires. Wrapper-owned cancellation and state messages use `console.info`; inspection failures and other wrapper errors use stderr. The API logs its own errors before throwing, and the wrapper avoids reprinting them. Its logger controls the output stream, so capture both stdout and stderr when checking diagnostics. Add the entry command to the root `package.json`:
+`semver` computes and validates menu values; release-it 21.3.0 itself uses `verkit` instead. Inquirer owns the questions; release-it and its changelog plugin own the writes. Declare `@inquirer/prompts` as a direct development dependency even though release-it also depends on it; the pin matches the exact version release-it 21.3.0 requires. Wrapper-owned cancellation and state messages use `console.info`; inspection failures and other wrapper errors use stderr. The API logs its own errors before throwing, and the wrapper avoids reprinting them. Its logger controls the output stream, so capture both stdout and stderr when checking diagnostics. Add the entry command to the root `package.json`:
 
 ```json
 {
@@ -54,7 +54,7 @@ A single-project `.release-it.json` starts with:
 
 ```json
 {
-  "$schema": "https://unpkg.com/release-it@21.1.3/schema/release-it.json",
+  "$schema": "https://unpkg.com/release-it@21.3.0/schema/release-it.json",
   "git": {
     "commit": true,
     "tag": true,
@@ -112,7 +112,7 @@ The example is a real release command, not a dry-run command. Configure separate
 
 ## Prompt Adapter Interface and Compatibility
 
-Source-confirmed integration for **release-it 21.1.3**:
+Source-confirmed integration for **release-it 21.3.0**:
 
 | Surface | Required behavior |
 |---|---|
@@ -131,15 +131,17 @@ For selections, use `choices` with `value`, `name`, and optional `description`; 
 
 This injection is visible in source and is not a promised stable prompt customization API. Before changing versions, inspect the installed dependency and re-run the PTY checks:
 
-- [21.1.3 entry point](https://github.com/release-it/release-it/blob/21.1.3/lib/index.js)
-- [Prompt registration and execution](https://github.com/release-it/release-it/blob/21.1.3/lib/prompt.js)
-- [Plugin step routing](https://github.com/release-it/release-it/blob/21.1.3/lib/plugin/Plugin.js)
-- [Git actions and rollback](https://github.com/release-it/release-it/blob/21.1.3/lib/plugin/git/Git.js)
-- [Config and CI precedence](https://github.com/release-it/release-it/blob/21.1.3/lib/config.js)
+- [21.3.0 entry point](https://github.com/release-it/release-it/blob/21.3.0/lib/index.js)
+- [Prompt registration and execution](https://github.com/release-it/release-it/blob/21.3.0/lib/prompt.js)
+- [Plugin step routing](https://github.com/release-it/release-it/blob/21.3.0/lib/plugin/Plugin.js)
+- [Git actions and rollback](https://github.com/release-it/release-it/blob/21.3.0/lib/plugin/git/Git.js)
+- [Config and CI precedence](https://github.com/release-it/release-it/blob/21.3.0/lib/config.js)
+
+From 21.1.3 to 21.3.0, the entry point, prompt, Plugin, plugin factory, and config modules are unchanged, and commit, tag, and push routing is the same. The Git plugin now also [dry-runs the push](git-integration.md#push) during initialization. In this flow that happens after the version is selected and before any write: if the remote would refuse the push, the release stops with `Git push would fail.`, and if it cannot be reached, the earlier `git fetch` stops it with `Unable to fetch from <url>`. In both cases the commit question never appears.
 
 From 21.0.1 to 21.1.3, the entry point, prompt, Plugin, plugin factory, and config modules are unchanged. The Git plugin now passes branch, tag, and remote names as argument arrays instead of shell strings; commit, tag, and push routing is the same. Other 21.1.x changes outside this adapter: an interactive release with publishing enabled can run `npm login` when authentication fails, and `gitlab.proxy` was added.
 
-On 2026-11-27 the executable example was checked on Node **26.13.0**, release-it **21.1.3**, Inquirer **8.8.0**, semver **7.8.6**, and conventional-changelog **12.0.2** (conventionalcommits preset **10.4.1**). The PTY scenarios also passed on Node 22.22.2 and 24.22.3 with the same packages. Inspect installed `engines` when applying it: release-it 21.1.3, `@inquirer/prompts` 8.8.0, and conventional-changelog 12.0.2 require Node `^22.22.2 || ^24.15.0 || >=26.0.0`. Node 24.14.0 and earlier 24.x releases fall outside it.
+On 2026-12-23 the executable example was checked on Node **26.13.0**, release-it **21.3.0**, Inquirer **8.8.2**, semver **7.8.6**, and conventional-changelog **12.0.2** (conventionalcommits preset **10.4.3**). This set was not run on Node 22 or 24. The 2026-11-27 check used release-it 21.1.3, Inquirer 8.8.0, and preset 10.4.1; its PTY scenarios passed on Node 22.22.2, 24.22.3, and 26.13.0. Inspect installed `engines` when applying it: release-it 21.3.0 and conventional-changelog 12.0.2 require Node `^22.22.2 || ^24.15.0 || >=26.0.0`. Node 24.14.0 and earlier 24.x releases fall outside it.
 
 The earlier 2026-09-25 check used Node 24.14.0, release-it 21.0.1, Inquirer 8.5.2, semver 7.8.5, and conventional-changelog 12.0.0. That set required Node `^22.21.0 || >=24.0.0` (release-it, conventional-changelog) and `>=23.5.0 || ^22.13.0 || ^20.17.0` (Inquirer 8.5.2); it describes projects that remain on 21.0.1. Compatibility with another release-it version is unverified until its interface and behavior are checked; do not change a project's runtime silently.
 
@@ -160,4 +162,4 @@ This table applies to the Git-only example with reviewed preparation. Other enab
 
 ## Evaluation
 
-Use [evals.json](../evals/evals.json) for generated-output comparisons and the isolated PTY runner in [run_interactive.py](../evals/run_interactive.py) for executable behavior. Test first-question order, selected app/version propagation, confirmation/action interleaving, every no/cancel boundary, Enter's default approval at all three Git steps, invalid custom-version retry, recommended increments, inherited CI/mode options, and non-TTY input/output. Also check untracked-file policy under both staging settings, preservation of unrelated files, single cancellation/error diagnostics, and expected versus failed ref lookups. The runner requires an already installed dependency directory and writes only temporary repositories. It replaces every `git push` with an argument-recording executable; it never calls a remote push or deployment. Inspect both the event log and final Git/file state; a source-text assertion or dry run alone does not demonstrate these behaviors. It responds to observed prompt markers, not a fixed period of silence. To verify actual ref transfer, use a separate disposable local bare remote and ensure every remote/push URL points there. A push recorder proves call ordering and arguments, not remote effects.
+Use [evals.json](../evals/evals.json) for generated-output comparisons and the isolated PTY runner in [run_interactive.py](../evals/run_interactive.py) for executable behavior. Test first-question order, selected app/version propagation, confirmation/action interleaving, every no/cancel boundary, Enter's default approval at all three Git steps, invalid custom-version retry, recommended increments, inherited CI/mode options, and non-TTY input/output. Also check untracked-file policy under both staging settings, preservation of unrelated files, single cancellation/error diagnostics, and expected versus failed ref lookups. The runner requires an already installed dependency directory and writes only temporary repositories. It replaces every `git push` with an argument-recording executable, and records the dry run during initialization separately from the confirmed push; it never calls a remote push or deployment. Inspect both the event log and final Git/file state; a source-text assertion or dry run alone does not demonstrate these behaviors. It responds to observed prompt markers, not a fixed period of silence. To verify actual ref transfer, use a separate disposable local bare remote and ensure every remote/push URL points there. A push recorder proves call ordering and arguments, not remote effects.

@@ -35,8 +35,10 @@ val r = smartReadAction(project) { /* indexes available here */ }
 Build a custom index keyed by string and producing values per file:
 
 ```kotlin
+val MY_KEY_INDEX: ID<String, Void> = ID.create("com.example.myKeys")
+
 class MyKeyIndex : FileBasedIndexExtension<String, Void>() {
-  override fun getName(): ID<String, Void> = ID.create("com.example.myKeys")
+  override fun getName(): ID<String, Void> = MY_KEY_INDEX
   override fun getIndexer(): DataIndexer<String, Void, FileContent> = DataIndexer { input ->
     extractKeys(input.contentAsText).associateWith { null }
   }
@@ -55,7 +57,7 @@ class MyKeyIndex : FileBasedIndexExtension<String, Void>() {
 Querying:
 
 ```kotlin
-val files = FileBasedIndex.getInstance().getContainingFiles(MyKeyIndex.NAME, "key", scope)
+val files = FileBasedIndex.getInstance().getContainingFiles(MY_KEY_INDEX, "key", scope)
 ```
 
 Increment `getVersion()` whenever the indexer changes — it triggers a rebuild.

@@ -156,7 +156,7 @@ Concurrency:
 
 | Lint | Group | What it catches |
 |---|---|---|
-| `let_underscore_lock` | correctness (deny) | `let _ = mutex.lock()`: the guard drops immediately |
+| `let_underscore_lock` | correctness (deny) | `let _ = mutex.lock()` on `parking_lot` locks: the guard drops immediately. For `std` locks, the rustc lint of the same name (deny) reports it |
 | `if_let_mutex` | correctness (deny) | Locking a mutex in an `if let` scrutinee and again in the body (deadlock) |
 | `await_holding_lock`, `await_holding_refcell_ref` | suspicious | A `MutexGuard` or `RefCell` borrow held across `.await` |
 | `arc_with_non_send_sync` | suspicious | `Arc<T>` where `T` is neither `Send` nor `Sync` (`Rc` would do; the `Arc` cannot be shared anyway) |
@@ -277,12 +277,16 @@ Lints recognize supported patterns. They cannot establish arbitrary FFI contract
 | 1.74 | `[lints]` and `[workspace.lints]` in Cargo |
 | 1.80 | `unexpected_cfgs` with always-on check-cfg |
 | 1.81 | `#[expect]` and lint `reason`; Clippy `allow_attributes`, `allow_attributes_without_reason` |
+| 1.82 | `explicit_builtin_cfgs_in_flags` (deny) |
 | 1.86 | `missing_abi` warns by default |
 | 1.88 | `dangerous_implicit_autorefs` (warn), `invalid_null_arguments` |
 | 1.89 | `mismatched_lifetime_syntaxes` supersedes `elided_named_lifetimes`; `dangerous_implicit_autorefs` deny; `missing_fragment_specifier` hard error |
 | 1.91 | `dangling_pointers_from_locals`, `integer_to_ptr_transmutes`; `semicolon_in_expressions_from_macros` deny |
 | 1.92 | Never-type fallback lints deny; `invalid_macro_export_arguments` deny |
+| 1.93 | `deref_nullptr` deny; `invalid_doc_attributes` (rustc lint; deny, warn since 1.94) also checks crate-level `doc` attribute values; `function_casts_as_integer`, `const_item_interior_mutations` (warn) |
+| 1.96 | `uninhabited_static` deny |
 | 1.97 | `linker_messages`; `CARGO_BUILD_WARNINGS` |
+| 1.98 | `invalid_runtime_symbol_definitions` (deny), `suspicious_runtime_symbol_definitions` (warn), `c_void_returns` (warn) |
 | 1.99 | `no_mangle_generic_items` hard error; `semicolon_in_expressions_from_non_local_macros` (warn) for macros from other crates |
 | 1.100 | `[lints.cargo]` and `cargo::unused_dependencies` (warn); `dependency_on_unit_never_type_fallback` removed with the edition-wide `!` fallback; `aligned_fields_in_packed` (deny) replaces the hard error for `repr(align)` fields in a `repr(packed)` type |
 

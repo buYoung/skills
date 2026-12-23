@@ -131,22 +131,6 @@ def pom_declares_subprojects(path: str) -> bool:
     return "<modules>" in text or "<subprojects>" in text
 
 
-def cargo_has_workspace(path: str) -> bool:
-    # An empty `[workspace]` table is the idiom for detaching a crate from a
-    # parent workspace; only a `members` declaration marks a real workspace.
-    in_workspace_table = False
-    for raw_line in _read(path).splitlines():
-        line = raw_line.split("#", 1)[0].strip()
-        if not line:
-            continue
-        if line.startswith("["):
-            in_workspace_table = re.match(r"^\[workspace\]", line) is not None
-            continue
-        if in_workspace_table and re.match(r"^members\s*=", line):
-            return True
-    return False
-
-
 _TOML_KEY_SEGMENT = r"(?:[A-Za-z0-9_-]+|\"[^\"]*\"|'[^']*')"
 _TOML_DOTTED_KEY = rf"{_TOML_KEY_SEGMENT}(?:\s*\.\s*{_TOML_KEY_SEGMENT})*"
 _TOML_TABLE_HEADER = re.compile(rf"^\[\[?\s*({_TOML_DOTTED_KEY})\s*\]\]?$")
@@ -184,6 +168,52 @@ def toml_entries(path: str):
         key_value = _TOML_KEY_VALUE.match(line)
         if key_value:
             yield table + _toml_key_path(key_value.group(1)), key_value.group(2)
+
+
+_CARGO_DEPENDENCY_TABLES = ("dependencies", "dev-dependencies", "build-dependencies")
+_INLINE_PATH = re.compile(r"[{,]\s*path\s*=\s*[\"']([^\"']*)[\"']")
+
+
+def _is_cargo_member_dependency(key_path: tuple, value) -> bool:
+    # Path dependencies inside the workspace directory become members. Entries
+    # are `name = { path = "…" }`, `name.path = "…"`, or a `[dependencies.name]`
+    # table, optionally under `target.<cfg>` or `workspace`. A
+    # `[workspace.dependencies]` path becomes a member only when a member
+    # inherits it, so that match is provisional.
+    if value is None:
+        return False
+    if key_path[0] == "target":
+        key_path = key_path[2:]
+    elif key_path[0] == "workspace":
+        key_path = key_path[1:]
+    if not key_path or key_path[0] not in _CARGO_DEPENDENCY_TABLES:
+        return False
+    if len(key_path) == 2:
+        inline_path = _INLINE_PATH.search(value)
+        if inline_path is None:
+            return False
+        dependency_path = inline_path.group(1)
+    elif len(key_path) == 3 and key_path[2] == "path":
+        dependency_path = value.strip("\"'")
+    else:
+        return False
+    # `.` is the crate itself and `..` leaves the workspace directory.
+    return os.path.normpath(dependency_path).split(os.sep)[0] not in (".", "..")
+
+
+def cargo_has_workspace(path: str) -> bool:
+    # A `[workspace]` table with neither `members` nor a path dependency that
+    # would become one is the idiom for detaching a crate from a parent workspace.
+    has_workspace = False
+    has_member_dependency = False
+    for key_path, value in toml_entries(path):
+        if key_path == ("workspace", "members") and value is not None:
+            return True
+        if key_path[0] == "workspace":
+            has_workspace = True
+        if _is_cargo_member_dependency(key_path, value):
+            has_member_dependency = True
+    return has_workspace and has_member_dependency
 
 
 def _is_hatch_workspace_entry(key_path: tuple, value, prefix: tuple) -> bool:

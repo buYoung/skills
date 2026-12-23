@@ -57,7 +57,7 @@ Listed in the order the interactive prompt should surface them — most-used cho
 | `prerelease` / `pre` (rc counter) | `1.3.0-rc.0` → `1.3.0-rc.1` | Increment the pre-release counter. Switch to the rc track with `--preRelease=rc` (typically after beta has stabilized) |
 | `major` | `2.0.0` | Breaking changes |
 | `premajor` | `2.0.0-alpha.0` | Pre-release of next major (less common; used when the next major needs its own alpha/beta/rc cycle) |
-| Explicit version | `3.0.0` | Stock 21.1.3 version resolution accepts valid semver >= current; the packaged interactive menu requires > current |
+| Explicit version | `3.0.0` | Stock 21.3.0 version resolution accepts valid semver >= current; the packaged interactive menu requires > current |
 
 ```bash
 release-it minor              # Interactive with minor bump
@@ -65,7 +65,7 @@ release-it 2.0.0              # Explicit version
 release-it                    # Prompt for increment type
 ```
 
-Version resolution accepting an equal version does not make a repeated release idempotent. For example, npm's bump may require `npm.allowSameVersion`, and existing tags or hosted releases have their own behavior. Define repeat/update semantics for the applying workflow instead of applying the interactive menu's strict-increase rule to every CLI/API call. Source: [21.1.3 Version plugin](https://github.com/release-it/release-it/blob/21.1.3/lib/plugin/version/Version.js).
+Version resolution accepting an equal version does not make a repeated release idempotent. For example, npm's bump may require `npm.allowSameVersion`, and existing tags or hosted releases have their own behavior. Define repeat/update semantics for the applying workflow instead of applying the interactive menu's strict-increase rule to every CLI/API call. Source: [21.3.0 Version plugin](https://github.com/release-it/release-it/blob/21.3.0/lib/plugin/version/Version.js).
 
 > **About the (alpha)/(beta)/(rc) labels.** In semver, the increment **type** (`prepatch`/`preminor`/`premajor`) and the pre-release **identifier** (`alpha`/`beta`/`rc`) are independent axes — `prepatch` could be tagged `-alpha.0`, `-beta.0`, or just `-0` depending on `preReleaseId`. The labels above encode a recommended team convention so the prompt reads naturally for users who aren't semver experts:
 >
@@ -135,14 +135,18 @@ Output conventions:
 - `$ git log ...` — Read-only command (actually executes)
 - `! git commit ...` — Write command (skipped)
 
+From 21.3.0, a dry run with `git.push` enabled also contacts the remote: the Git plugin runs `git push --dry-run` as a [prerequisite check](git-integration.md#push) and stops with `Git push would fail.` if the remote cannot be reached or would refuse the push. To preview without push access, use `release-it --dry-run --no-git.push`; the output then omits the push step.
+
 Lifecycle methods still execute. A custom plugin's direct filesystem calls, child processes, or network requests are not automatically intercepted. Guard those effects using `this.config.isDryRun`, or route suitable commands through `this.exec()` with correct write metadata. A dry run alone does not establish cancellation, recovery, or remote behavior.
 
 ### Print-only modes
 
 ```bash
-release-it --release-version   # Print next version, exit
-release-it --changelog          # Print changelog, exit
+release-it --release-version --no-git.push   # Print next version, exit
+release-it --changelog --no-git.push         # Print changelog, exit
 ```
+
+Both modes initialize the plugins before printing, so from 21.3.0 they run the same push check. `--no-git.push` skips it; without that flag they need a remote that accepts the push. Both modes also run `git fetch`, so the remote must be reachable even with the flag.
 
 ## Interactive vs CI Mode
 
@@ -213,7 +217,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-`fetch-depth: 0` is needed if using conventional-changelog or any plugin that reads git history. `package-manager-cache: false` turns off setup-node's automatic dependency cache, which the [setup-node README](https://github.com/actions/setup-node#breaking-changes-in-v5) recommends for workflows with elevated privileges such as a release job. `contents: write` lets `GITHUB_TOKEN` push the release commit and tag and create the GitHub Release. With `registry-url`, `setup-node` writes an `.npmrc` containing `_authToken=${NODE_AUTH_TOKEN}`, so the npm token must reach release-it under that name; an environment variable named only `NPM_TOKEN` is not read by that file. Drop `NODE_AUTH_TOKEN` when npm publishing is disabled or uses trusted publishing. For token limits and the OIDC workflow, see [npm-publishing.md](npm-publishing.md#cicd-environments).
+`fetch-depth: 0` is needed if using conventional-changelog or any plugin that reads git history. `package-manager-cache: false` turns off setup-node's automatic dependency cache, which the [setup-node README](https://github.com/actions/setup-node#breaking-changes-in-v5) recommends for workflows with elevated privileges such as a release job. `contents: write` lets `GITHUB_TOKEN` push the release commit and tag and create the GitHub Release. With `registry-url`, `setup-node` writes an `.npmrc` containing `_authToken=${NODE_AUTH_TOKEN}`, so the npm token must reach release-it under that name; an environment variable named only `NPM_TOKEN` is not read by that file. Drop `NODE_AUTH_TOKEN` when npm publishing is disabled or uses trusted publishing. npm plans to end direct publishing with bypass-2FA tokens on 2027-02-28, so prefer trusted publishing for a new workflow. For token limits and the OIDC workflow, see [npm-publishing.md](npm-publishing.md#cicd-environments).
 
 ## Programmatic API
 
@@ -233,7 +237,7 @@ console.log(output);
 
 ### Errors and Diagnostic Commands
 
-In **21.1.3**, the API's catch logs `err.message || err`, then rethrows the same error. It uses `info` for `err.cause === 'INFO'`, otherwise `error`. This is release-it's internal convention, not a general JavaScript error classification. A wrapper using the default logger should not print the same API error again. Limit suppression to that call's rejection: preflight, post-release reporting, and recovery failures still need their own diagnostics. If a custom logger is injected, establish which layer actually presents the error.
+In **21.3.0**, the API's catch logs `err.message || err`, then rethrows the same error. It uses `info` for `err.cause === 'INFO'`, otherwise `error`. This is release-it's internal convention, not a general JavaScript error classification. A wrapper using the default logger should not print the same API error again. Limit suppression to that call's rejection: preflight, post-release reporting, and recovery failures still need their own diagnostics. If a custom logger is injected, establish which layer actually presents the error.
 
 For synchronous read-only Git probes, `execFileSync` writes child stderr to the parent's stderr unless `stdio` is explicitly supplied. Capture it for expected unsuccessful lookups:
 
@@ -247,7 +251,7 @@ execFileSync('git', args, {
 
 Interpret the command's exit status: `git show-ref --verify --quiet -- <ref>` returning 1 means no matching ref; a spawn failure or a different failure must not be reported as an absent tag. Capture diagnostics rather than discarding them. Commands requiring interactive authentication or hooks may need different stdio; do not apply a probe helper to every task.
 
-Sources: [21.1.3 API](https://github.com/release-it/release-it/blob/21.1.3/lib/index.js), [Node execFileSync](https://nodejs.org/api/child_process.html#child_processexecfilesyncfile-args-options), [Git show-ref](https://git-scm.com/docs/git-show-ref).
+Sources: [21.3.0 API](https://github.com/release-it/release-it/blob/21.3.0/lib/index.js), [Node execFileSync](https://nodejs.org/api/child_process.html#child_processexecfilesyncfile-args-options), [Git show-ref](https://git-scm.com/docs/git-show-ref).
 
 ## Debug Mode
 

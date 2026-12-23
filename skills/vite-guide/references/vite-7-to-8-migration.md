@@ -28,7 +28,7 @@ Collect resolved Vite 7 source and Vite 8 target, the target package Node engine
 
 ## Actions and Prohibitions
 
-Keep Vite core arrival, bundler isolation, and any UI-framework plugin major as separately reversible stages. Prefer Vite 8 native `oxc`, `optimizeDeps.rolldownOptions`, `build.rolldownOptions`, and `worker.rolldownOptions` contracts when authorized; do not mistake automatic conversion for long-term config ownership. Do not add `esbuild` merely to silence a warning, preserve `legacy.inconsistentCjsInterop` as a permanent fix, combine unrelated redesign, claim Rolldown performance without the same-condition comparison, or upgrade a framework plugin incidentally.
+Keep Vite core arrival, bundler isolation, and any UI-framework plugin major as separately reversible stages. Prefer Vite 8 native `oxc`, `optimizeDeps.rolldownOptions`, `build.rolldownOptions`, and `worker.rolldownOptions` contracts when authorized; do not mistake automatic conversion for long-term config ownership. `optimizeDeps.esbuildOptions.target` is not converted at all: on 8.4.5 it is dropped without a target in the resolved config, so set `optimizeDeps.rolldownOptions.transform.target` explicitly. When you carry over `optimizeDeps.exclude`, check that no excluded package is CommonJS; Vite says such dependencies [should not be excluded](https://vite.dev/config/dep-optimization-options#optimizedeps-exclude). Do not add `esbuild` merely to silence a warning, preserve `legacy.inconsistentCjsInterop` as a permanent fix, combine unrelated redesign, claim Rolldown performance without the same-condition comparison, or upgrade a framework plugin incidentally.
 
 ## Uncertainty and Regressions
 
@@ -36,7 +36,7 @@ Investigate unsupported transforms/hooks, CJS/output differences, incompatible p
 
 ## Removed APIs and SSR Audit
 
-Check URL-based `import.meta.hot.accept` usage: Vite 8 removed that deprecated form; use a module id. Audit plugins for unsupported `shouldTransformCachedModule`, `resolveImportMeta`, `renderDynamicImport`, and `resolveFileUrl` hooks and select supported replacements for their actual purpose. Do not describe the entire HMR API as removed. The separate `handleHotUpdate` → `hotUpdate` transition is listed as a future migration, not a removed hook in Vite 8; check the target version's [HMR migration status](https://vite.dev/changes/hotupdate-hook).
+Check URL-based `import.meta.hot.accept` usage: Vite 8 removed that deprecated form; use a module id. Audit plugins for unsupported `shouldTransformCachedModule`, `resolveImportMeta`, and `renderDynamicImport` hooks and select supported replacements for their actual purpose. Treat `resolveFileUrl` the same way only when the installed Rolldown is older than [1.2.1](https://github.com/rolldown/rolldown/releases/tag/v1.2.1), which added the hook. Check the resolved `rolldown` version, not the Vite version: Vite 8.1.0 depends on `~1.1.2`, and Vite 8.2.0's `~1.2.0` can still be locked to 1.2.0. Do not describe the entire HMR API as removed. The separate `handleHotUpdate` → `hotUpdate` transition is listed as a future migration, not a removed hook in Vite 8; check the target version's [HMR migration status](https://vite.dev/changes/hotupdate-hook).
 
 For SSR, inspect both build entries, production imports, manifest consumers, externalized `require` semantics, conditional exports, and target runtime. Preserve a working `ssrLoadModule` integration; changing bundlers does not require switching to Environment API. Use [SSR integration](vite-ssr.md) for the full path.
 

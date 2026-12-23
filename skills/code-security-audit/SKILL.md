@@ -1,6 +1,6 @@
 ---
 name: code-security-audit
-description: Performs OWASP-based code security audits on any codebase. Analyzes source code against ASVS 5.0.0 verification requirements, API Security Top 10 2023 risk patterns, OWASP CheatSheet secure coding practices, and WSTG v4.2 testing methodologies. Input is a codebase or a scoped path within it; output is a detailed Markdown security audit report. Use when the user requests a security audit, security review, vulnerability assessment, or code security analysis of a codebase against OWASP standards. Not for general defect review of Git changes (commits, ranges, staged or uncommitted diffs); use code-review for that.
+description: Performs OWASP-based code security audits on any codebase. Analyzes source code against ASVS 5.0.0 verification requirements, API Security Top 10 2023 risk patterns, OWASP CheatSheet secure coding practices, and WSTG v4.2 testing methodologies. Input is a codebase or a scoped path within it; output is a detailed Markdown security audit report. Use when the user requests a security audit, security review, vulnerability assessment, or code security analysis of a whole codebase or path against OWASP standards. Not for reviews of Git changes (commits, ranges, staged or uncommitted diffs), including security-focused ones; use code-review for those.
 ---
 
 # Code Security Audit Capabilities
@@ -11,7 +11,7 @@ OWASP 4-source integrated code security audit system for universal codebase anal
 
 - **OWASP ASVS 5.0.0**: 345 verification requirements across 17 security domains (L1/L2/L3)
 - **OWASP API Security Top 10 2023**: 10 API-specific risk categories with code-level indicators
-- **OWASP CheatSheet Series**: 142 practical secure coding cheat sheets (count as of 2026-11-27) for remediation guidance
+- **OWASP CheatSheet Series**: 145 practical secure coding cheat sheets (count as of 2026-12-23) for remediation guidance
 - **OWASP WSTG (Web Security Testing Guide) v4.2**: 12 testing categories with 97 test IDs; WSTG IDs in this skill follow the v4.2 checklist
 
 ## Source Roles

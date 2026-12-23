@@ -52,17 +52,20 @@ Replace the endpoint, ID, context and output limits, modalities, reasoning suppo
 | `models` | Provider model list; supplying it replaces the existing chat, image, and classifier models |
 | `refreshModels(ctx)` | Returns updated model definitions asynchronously |
 | `streamSimple` | Custom streaming adapter for when built-in protocols do not fit |
-| `images`, `classifiers` | Operation implementations keyed by API |
+| `images`, `classifiers` | Operation implementations keyed by API; optional for built-in APIs since `v1.11.0` |
 | `oauth` | Legacy login, refresh, and access-token resolution contract |
 
 - Overriding only an existing provider's endpoint or headers keeps its models. Supplying `models` replaces them.
 - `unregisterProvider(name)` removes the dynamic registration and restores any built-in behavior it replaced.
-- A chat model has `id`, `name`, `input`, `cost`, `reasoning`, `contextWindow`, and `maxTokens`; an omitted `type` means `"chat"`. An image model uses `type: "image"` plus `output`. A classifier uses `type: "classifier"` plus `contextWindow`. Non-chat APIs also need the matching operation implementation.
+- A chat model has `id`, `name`, `input`, `cost`, `reasoning`, `contextWindow`, and `maxTokens`; an omitted `type` means `"chat"`. An image model uses `type: "image"` plus `output`. A classifier uses `type: "classifier"` plus `contextWindow`.
+- Since `v1.11.0`, image and classifier models on a built-in API work without an `images` or `classifiers` entry. Any other non-chat API, and every non-chat API on earlier releases, needs the matching implementation. The built-in image APIs are `openrouter-chat-images`, `openrouter-images`, and `pi-image`; the built-in classifier APIs are `typesafe-system-one`, `cloudflare-workers-ai-system-one`, `openai-decisions`, `llama-cpp-classify`, and `pi-decision`.
+- Since `v1.8.0`, `openrouter-images` means OpenRouter's `POST /images` endpoint. The chat-completions image API that had this name before is now `openrouter-chat-images`.
 
 **An invalid registration stops startup.** Pi queues `registerProvider` calls during loading and validates them only after every extension factory finishes. An invalid registration then makes a fresh CLI startup exit with code 1, and a `try`/`catch` around the call inside the factory cannot intercept it. Before testing, make sure that:
 
 - `streamSimple` comes with `api`;
-- every supplied model resolves an `api` (at model level, or at provider level for chat models) and a `baseUrl` (at model level, at provider level, or from the provider's existing models).
+- every supplied model resolves an `api` (at model level, or at provider level for chat models) and a `baseUrl` (at model level, at provider level, or from the provider's existing models);
+- every model on a built-in API has the `type` that API serves. Since `v1.11.0`, Pi rejects a mismatch, such as a model without `type` on `typesafe-system-one`, unless the registration implements that API for the model's type.
 
 ### Classifier image input and compatibility
 
@@ -70,15 +73,19 @@ Since `v1.4.0`, Pi supports image input for System One classifiers through the `
 
 - Require the selected model's `input` to include `"image"`. An image-capable API does not make every model multimodal. Public `images` entries use base64 image content with `data` and `mimeType`; extension callers use Pi AI's `ImageContent` shape, including `type: "image"`.
 - Check `result.stopReason` and `errorMessage`; a resolved classifier result is not necessarily a successful classification. Pass the caller's cancellation through the options when calling from an extension.
-- Classifier models registered by an extension accept `compat` on the model. In `models.json`, provider-level `compat` applies to existing classifier models; `models` and `modelOverrides` entries are chat-only. Do not place classifier overrides under `modelOverrides`.
+- Classifier models registered by an extension accept `compat` on the model. In `models.json`, provider-level `compat` applies to existing classifier models.
+- Since `v1.11.0`, a `models.json` `models` entry with `"type": "classifier"` or `"type": "image"` declares a classifier or image model. It needs its own `api`, because the provider-level `api` applies only to chat models, and a `baseUrl` on the entry or the provider. An entry that replaces the provider's model of the same type and ID can omit `api` and `baseUrl`, which it inherits. Every other omitted field returns to its default, including `input`, `inputLimits`, `cost`, and `compat`. A classifier entry also needs `contextWindow`. Earlier releases ignore `type` and read the entry as a chat model.
+- Since `v1.11.0`, `classifierModelOverrides` and `imageModelOverrides` adjust existing classifier and image models, and classifier entries and overrides accept `compat`. `modelOverrides` applies only to chat models; do not place classifier overrides there.
 
 `compat.imageInput` selects the actual service's wire format:
 
 | Value | Service and input contract |
 |---|---|
 | `"assets"` | TypeSafe and Jev on Workers AI: PNG/JPEG assets, referenced by name before the JSON state |
-| `"images"` | Clef on Workers AI: PNG/JPEG/WebP data URLs, at most four images; JSON state remains separate |
+| `"images"` | Clef on Workers AI: PNG/JPEG/WebP data URLs, at most 32 images for Clef 2 (added in `v1.11.0`) and four for the other Clef models; JSON state remains separate |
 | `"state-image-urls"` | OpenRouter: `image_url` parts before the JSON state; the serving model validates supported images |
+
+Since `v1.11.0`, Pi checks the number of images against the model's `inputLimits.images.maxPerRequest` before sending. For the System One APIs, a model without that value has no client-side limit, so set it on a custom or proxied model whose service has one. Earlier releases allow at most four images in the `"images"` format, whatever the model.
 
 `compat.sendImageOptInHeader` controls `TypeSafe-Danger-Zone-Images: true`. TypeSafe's own experimental image API requires it; the built-in Workers AI and OpenRouter routes do not. Defaults are detected from the API, provider, endpoint, and model ID, while explicit compatibility values take precedence.
 
@@ -158,7 +165,7 @@ The complete-provider and `ProviderConfig` contracts differ:
 
 Since `v1.4.0`, Pi AI's public API includes client identity:
 
-- `ProviderRequestOptions.identity` is a `ClientIdentity` with optional `userAgent`, `attribution`, and `version`. `userAgent` accepts `"detailed"`, `"short"`, or `{ custom: string }`. `attribution: null` explicitly disables inherited attribution.
+- `ProviderRequestOptions.identity` is a `ClientIdentity` with optional `userAgent`, `attribution`, `version`, and, since `v1.11.0`, `client`. `userAgent` accepts `"detailed"`, `"short"`, or `{ custom: string }`. `client` is a product token that Pi AI appends to the detailed and short values only in requests to `pi.dev` and its subdomains. `attribution: null` explicitly disables inherited attribution.
 - `createModels({ identity })` sets request defaults. `withClientIdentity(models, identity)` wraps an existing model service; per-request identity fields override the wrapper, which overrides the service defaults. `mergeClientIdentity` merges fields and skips `undefined`.
 - Plain Pi AI defaults to a detailed `User-Agent` and no attribution. Agent loops add Pi attribution by default. Since `v1.7.0`, the coding-agent session identity always includes Pi attribution; earlier releases derived it from the install-telemetry setting and `PI_TELEMETRY`, which `v1.7.0` removed. Do not hard-code Pi attribution into a package's adapter.
 - When delegating to a built-in API, forward `options.identity`. When implementing HTTP directly, `getIdentityHeaders(model, options?.identity)` supplies defaults below model, provider, and request headers. Honor explicit overrides and `null` suppression rather than re-adding removed headers. `before_provider_headers` runs before those API-level defaults, so its observers need not see every final wire header.
@@ -211,7 +218,13 @@ export default function (pi: ExtensionAPI) {
 
 The endpoint and token variable are placeholders. HTTP transport means streamable HTTP; the legacy SSE transport is not supported.
 
-At this revision, Pi's MCP client requests protocol revision `2025-11-25` and also accepts `2025-06-18`, `2025-03-26`, and `2024-11-05`. A server that selects any other revision fails to connect with `MCP server selected unsupported protocol version`.
+At this revision, Pi's MCP client opens a connection with `initialize`, requests protocol revision `2025-11-25`, and also accepts `2025-06-18`, `2025-03-26`, and `2024-11-05`. Since `v1.8.0`, it also speaks the stateless revision `2026-07-28`, which has no `initialize` handshake:
+
+- When a server rejects `initialize`, Pi sends `server/discover` and continues with `2026-07-28`. A stdio server that exits after the rejection, or refuses `server/discover`, is started once more, but only when its configuration omits `protocol`.
+- A server that speaks both revisions uses the earlier one, unless its configuration sets `protocol: "2026-07-28"`. Pi then speaks only that revision.
+- With `2026-07-28`, a tool call fails when the server asks for elicitation or sampling, which Pi does not support.
+
+A server that answers `initialize` with `2026-07-28` is also asked with `server/discover`. Any other unlisted revision fails to connect with `MCP server selected unsupported protocol version`.
 
 ### Declare a bundled stdio server
 
@@ -236,11 +249,12 @@ This requires a real shipped `server/index.js` and an available Node executable.
 
 | Configuration | Fields |
 |---|---|
-| Common | `enabled`, `exposure`, `description`, `toolExposure`, `timeout` |
+| Common | `enabled`, `exposure`, `description`, `toolExposure`, `timeout`, `protocol` |
 | stdio | `command`, optional `args`, `env`, `cwd` |
 | HTTP | `url`, optional `headers`, `oauth`, `auth` |
 
 - `timeout` is in **seconds**, defaults to 60, and progress notifications reset it. `pi.exec` uses milliseconds instead.
+- `protocol` is `"auto"` or `"2026-07-28"`, since `v1.8.0`; any other value is an invalid configuration. Omit it for the default: an explicit `"auto"` behaves the same, except that Pi does not restart a stdio server that rejects `initialize`. See [Declare an HTTP server](#declare-an-http-server) for what each does.
 - `exposure` is `"codemode"` (the default), `"deferred"`, `"direct"`, or `"hidden"`. Do not pass a normal tool's `"model-only"` exposure here.
 - `toolExposure` selects tools by their original server names or by `*` patterns. Exact names take precedence, and the first matching pattern wins.
 

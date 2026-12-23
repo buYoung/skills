@@ -1,6 +1,6 @@
 # Azure Cosmos DB Versions
 
-Checked: 2026-11-27 against the Microsoft Learn pages listed under Sources. Azure Cosmos DB has no server releases or lifecycle page of its own. Lifecycle evidence comes from the MongoDB (RU) feature-support pages (end-of-support statements), the REST API reference (version table with retirement column), the SDK pages (retirement policy), and service change notes. Read when a behavior depends on when a feature shipped, on the MongoDB wire version of an account, or on the REST/SDK version in use.
+Checked: 2026-11-27 against the Microsoft Learn pages listed under Sources, some of them again on 2026-12-23 as marked there. Azure Cosmos DB has no server releases or lifecycle page of its own. Lifecycle evidence comes from the MongoDB (RU) feature-support pages (end-of-support statements), the REST API reference (version table with retirement column), the SDK pages (retirement policy), and service change notes. Read when a behavior depends on when a feature shipped, on the MongoDB wire version of an account, or on the REST/SDK version in use.
 
 ## Support Status
 
@@ -11,7 +11,7 @@ Checked: 2026-11-27 against the Microsoft Learn pages listed under Sources. Azur
 | Azure DocumentDB (formerly vCore) | MongoDB compatibility 5.0, 6.0, 7.0, 8.0 | Engine-compatibility version per cluster | 7.0: 2024-08-05; 8.0: 2025-05-05; 5.0 and 6.0 earlier (before the release notes start) | No lifecycle page published as of 2026-11-27 | [azure-documentdb.md](azure-documentdb.md) |
 | Data-plane REST API | `x-ms-version` 2015-04-08 to 2018-12-31 | API version | 2018-12-31 is the newest listed | Only 2014-08-21 retired (2016-02-29) | [rest-api-and-sdks.md](rest-api-and-sdks.md) |
 | NoSQL SDKs | .NET v3, Java v4, Python 4.x, JavaScript v4, Go `azcosmos`, Rust | SDK major versions | n/a | .NET v2 retired 2024-08-31; retirements announced 12 months ahead | [rest-api-and-sdks.md](rest-api-and-sdks.md) |
-| Cosmos DB for PostgreSQL | Service | Retiring service | n/a | New deployments blocked; no retirement date found on an official page | [../apis.md](../apis.md#cosmos-db-for-postgresql) |
+| Cosmos DB for PostgreSQL | Service | Retiring service | n/a | 2029-03-31 (announced 2026-03-30); new deployments already blocked | [../apis.md](../apis.md#cosmos-db-for-postgresql) |
 | Linux vNext emulator | `vnext-latest` image; release string `EN20261123` on 2026-11-27 | Container image | n/a | n/a | [../emulator.md](../emulator.md) |
 
 The most recent item that reached end of support before 2026-11-27 is the .NET SDK v2 (2024-08-31); TLS 1.0 and 1.1 support ended 2025-08-31. Both are in the version files.
@@ -64,7 +64,7 @@ Service features: there is nothing to upgrade. New features arrive on the rollin
 | Periodic to continuous backup | No | Not Cassandra; never disabled Synapse Link; CMK default identity set; MongoDB unique indexes created first |
 | Serverless to provisioned | No | NoSQL only; no SLA on duration; no management operations during it |
 | `EnableMongo16MBDocumentSupport`, `EnableMongoRoleBasedAccessControl`, other non-removable MongoDB capabilities | No | Not with CMK (16 MB); test on a copy |
-| Partition merge (preview) | Feature can be disabled, merges can't be undone; account loses all versions and deletes eligibility | Every client on a supported SDK |
+| Partition merge (preview) | Feature can be disabled, merges can't be undone; account loses all versions and deletes eligibility; a merged container's change feed can't be read from a start time | Single write region; no continuous backup, CMK, PPAF, vector search, or Synapse Link; every client on a supported SDK and connector. See [request-units-and-indexing.md](../request-units-and-indexing.md#workload-isolation-features) |
 | PPAF | The configuration page describes enabling it and a fault simulation you can stop, but no way to turn PPAF off; ask support before enabling it in production | Every client on a supported SDK; supported consistency level |
 | `disableLocalAuth` | Yes | No client uses keys |
 
@@ -89,7 +89,7 @@ Generic procedure for any of the above:
 
 ## Sources
 
-All checked 2026-11-27.
+Checked 2026-11-27 unless the line gives a later date.
 
 - Azure Cosmos DB documentation hub — https://learn.microsoft.com/en-us/azure/cosmos-db/ — checked 2026-11-27
 - Service quotas and default limits — https://learn.microsoft.com/en-us/azure/cosmos-db/concepts-limits — checked 2026-11-27
@@ -117,20 +117,28 @@ All checked 2026-11-27.
 - Cosmos DB for PostgreSQL overview — https://learn.microsoft.com/en-us/azure/cosmos-db/postgresql/introduction — checked 2026-11-27
 - Migrate Cosmos DB for PostgreSQL to elastic clusters — https://learn.microsoft.com/en-us/azure/cosmos-db/postgresql/concepts-benefits-database-postgresql — checked 2026-11-27
 - Cosmos DB for PostgreSQL product updates — https://learn.microsoft.com/en-us/azure/cosmos-db/postgresql/product-updates — checked 2026-11-27
+- Retirement notice for Cosmos DB for PostgreSQL (Azure Updates 556085) — https://azure.microsoft.com/en-us/updates/?id=556085 — checked 2026-12-23
 - Linux vNext emulator — https://learn.microsoft.com/en-us/azure/cosmos-db/emulator-linux — checked 2026-11-27
 - Partitioning — https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning — checked 2026-11-27
 - Hierarchical partition keys — https://learn.microsoft.com/en-us/azure/cosmos-db/hierarchical-partition-keys — checked 2026-11-27
 - Global secondary indexes — https://learn.microsoft.com/en-us/azure/cosmos-db/global-secondary-indexes — checked 2026-11-27
-- Configure global secondary indexes — https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-configure-global-secondary-indexes — checked 2026-11-27
+- Configure global secondary indexes — https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-configure-global-secondary-indexes — checked 2026-12-23
+- Global secondary indexes GA announcement — https://devblogs.microsoft.com/cosmosdb/announcing-general-availability-of-azure-cosmos-db-global-secondary-indexes/ — checked 2026-12-23
+- Change partition key — https://learn.microsoft.com/en-us/azure/cosmos-db/change-partition-key — checked 2026-12-23
+- Change partition key GA announcement — https://devblogs.microsoft.com/cosmosdb/change-partition-keys-in-azure-cosmos-db-is-now-generally-available/ — checked 2026-12-23
+- Container copy jobs — https://learn.microsoft.com/en-us/azure/cosmos-db/container-copy — checked 2026-12-23
+- Distributed transactions (preview) — https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-configure-and-use-distributed-transactions — checked 2026-12-23
 - Consistency levels — https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels — checked 2026-11-27
 - Request units — https://learn.microsoft.com/en-us/azure/cosmos-db/request-units — checked 2026-11-27
 - Autoscale and dynamic scaling — https://learn.microsoft.com/en-us/azure/cosmos-db/provision-throughput-autoscale — checked 2026-11-27
 - Serverless — https://learn.microsoft.com/en-us/azure/cosmos-db/serverless — checked 2026-11-27
 - Change from serverless to provisioned — https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-change-capacity-mode — checked 2026-11-27
-- Throughput buckets — https://learn.microsoft.com/en-us/azure/cosmos-db/throughput-buckets — checked 2026-11-27
+- Throughput buckets — https://learn.microsoft.com/en-us/azure/cosmos-db/throughput-buckets — checked 2026-12-23
+- What's new at Ignite 2026 (throughput buckets GA) — https://devblogs.microsoft.com/cosmosdb/whats-new-azure-cosmos-db-ignite-2026/ — checked 2026-12-23
+- 2026 year in review (PPAF GA) — https://devblogs.microsoft.com/cosmosdb/year-in-review-azure-cosmos-db-in-2026/ — checked 2026-12-23
 - Priority-based execution — https://learn.microsoft.com/en-us/azure/cosmos-db/priority-based-execution — checked 2026-11-27
 - Burst capacity — https://learn.microsoft.com/en-us/azure/cosmos-db/burst-capacity — checked 2026-11-27
-- Partition merge (preview) — https://learn.microsoft.com/en-us/azure/cosmos-db/merge — checked 2026-11-27
+- Partition merge (preview) — https://learn.microsoft.com/en-us/azure/cosmos-db/merge — checked 2026-12-23
 - Indexing policies — https://learn.microsoft.com/en-us/azure/cosmos-db/index-policy — checked 2026-11-27
 - Index metrics — https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/index-metrics — checked 2026-11-27
 - Change feed — https://learn.microsoft.com/en-us/azure/cosmos-db/change-feed — checked 2026-11-27

@@ -161,9 +161,9 @@ For an interactive service-app request, copy and adapt the example modules from 
 
 5. **Dependencies** — match the chosen workflow, package manager, and runtime. The checked interactive example uses this set; retain compatible installed versions for existing work:
    ```bash
-   pnpm add -D -E release-it@21.1.3 @inquirer/prompts@8.8.0 semver@7.8.6
+   pnpm add -D -E release-it@21.3.0 @inquirer/prompts@8.8.2 semver@7.8.6
    # If changelog plugin selected:
-   pnpm add -D -E @release-it/conventional-changelog@12.0.2 conventional-changelog-conventionalcommits@10.4.1
+   pnpm add -D -E @release-it/conventional-changelog@12.0.2 conventional-changelog-conventionalcommits@10.4.3
    ```
 
 ---
@@ -196,7 +196,7 @@ Detect workspace metadata, identify deployable service apps, and configure each 
 
 ```json
 {
-  "$schema": "https://unpkg.com/release-it@21.1.3/schema/release-it.json",
+  "$schema": "https://unpkg.com/release-it@21.3.0/schema/release-it.json",
   "git": {
     "commitMessage": "chore: release v${version}",
     "requireBranch": "main"
@@ -224,7 +224,7 @@ Use the complete base config and Inquirer entry scripts in [interactive-workflow
 
 ```json
 {
-  "$schema": "https://unpkg.com/release-it@21.1.3/schema/release-it.json",
+  "$schema": "https://unpkg.com/release-it@21.3.0/schema/release-it.json",
   "npm": false,
   "git": {
     "commitMessage": "chore: release v${version}",

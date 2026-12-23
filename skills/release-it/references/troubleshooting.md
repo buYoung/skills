@@ -10,7 +10,7 @@
 
 **Solutions**:
 1. Commit or stash changes before running release-it
-2. If the workflow intentionally permits existing changes, define its staging and recovery policy before disabling the check with `--no-git.requireCleanWorkingDir` or `"git": { "requireCleanWorkingDir": false }`. In 21.1.3 this also prevents registration of local exit/SIGINT rollback handlers.
+2. If the workflow intentionally permits existing changes, define its staging and recovery policy before disabling the check with `--no-git.requireCleanWorkingDir` or `"git": { "requireCleanWorkingDir": false }`. In 21.3.0 this also prevents registration of local exit/SIGINT rollback handlers.
 
 For wrappers, inspect the actual preflight command. release-it's built-in tracked/index check ignores ordinary untracked files; a wrapper's `status --untracked-files=all` can be stricter. Match checks to writers, staging options, and the shared index instead of treating every untracked file as releasable work. See [Git state and recovery](git-integration.md#working-state-and-staging-scope).
 
@@ -27,6 +27,23 @@ For wrappers, inspect the actual preflight command. release-it's built-in tracke
 2. Disable the check: `--no-git.requireUpstream`
 
 When disabled, release-it adds `--set-upstream origin <branch>` to the push command automatically.
+
+---
+
+### "Git push would fail"
+
+**Error**: `ERROR Git push would fail.` followed by Git's own message
+
+**Cause**: From 21.3.0, release-it dry-runs the push during initialization when `git.push` is enabled. No version, commit, or tag has been written yet. Git's message identifies the reason:
+- The credentials lack push access, or the push URL cannot be reached. When the fetch URL cannot be reached either, the error is `Unable to fetch from <url>`, except in a dry run
+- The remote branch has commits that the local branch does not have
+- `src refspec ... does not match any`: `git.pushArgs` names a tag that does not exist yet
+
+**Solutions**:
+1. Fix the remote access, or in CI grant [push permission](#permission-denied-in-ci)
+2. Integrate the remote commits, then release again
+3. For a single-tag push, use the pattern refspec in [git-integration.md](git-integration.md#transfer-only-the-selected-tag-through-the-built-in-push)
+4. For output-only commands (`--changelog`, `--release-version`, `--dry-run`), add `--no-git.push`
 
 ---
 
@@ -71,7 +88,7 @@ When disabled, release-it adds `--set-upstream origin <branch>` to the push comm
 **Error**: `ENEEDAUTH` or `E403` or `E401`, or `E_STAGE_REQUIRED`
 
 **Causes**:
-- Missing, expired, or revoked npm token (classic tokens no longer work; granular write tokens expire after at most 90 days)
+- Missing, expired, or revoked npm token (classic tokens no longer work; granular write tokens expire after at most 90 days; npm plans to expire bypass-2FA tokens with direct-publishing access on 2027-02-28)
 - `.npmrc` not configured, or the token exported under a name the `.npmrc` does not read
 - A stage-only token used for a direct `npm publish` (`E_STAGE_REQUIRED`)
 - Scoped package not configured for public access
@@ -97,7 +114,7 @@ When disabled, release-it adds `--set-upstream origin <branch>` to the push comm
    }
    ```
 
-4. For CI, ensure the variable named in `.npmrc` is set. `actions/setup-node` with `registry-url` reads `NODE_AUTH_TOKEN`, not `NPM_TOKEN`. For `E_STAGE_REQUIRED`, set `npm.stage: true` or use a token that allows direct publishing. See [npm-publishing.md](npm-publishing.md#cicd-environments)
+4. For CI, ensure the variable named in `.npmrc` is set. `actions/setup-node` with `registry-url` reads `NODE_AUTH_TOKEN`, not `NPM_TOKEN`. For `E_STAGE_REQUIRED`, set `npm.stage: true`, or publish directly through trusted publishing or a token that still allows it. See [npm-publishing.md](npm-publishing.md#cicd-environments)
 
 5. If registry doesn't support `npm ping`/`npm whoami` (e.g. Nexus):
    ```json
@@ -163,7 +180,7 @@ When disabled, release-it adds `--set-upstream origin <branch>` to the push comm
 
 1. Check what the changelog command produces:
    ```bash
-   release-it --changelog
+   release-it --changelog --no-git.push
    ```
 
 2. Verify tag matching:
@@ -266,7 +283,7 @@ Ensure the CI has push access:
 - **Declining commit still tags/pushes:** a false stock prompt result skips only the task. Throw the adapter's stop exception before calling the callback.
 - **Cancellation destroys the local commit/tag:** inspect release-it's exit rollback handlers. The example prechecks repository-wide tracked/index state and disables those local handlers.
 - **Version changes remain after No/Ctrl+C:** bump and staging precede the commit question. Check the selected recovery policy; the example deliberately preserves state. A restoration policy needs the original baseline, known outputs, and completed-action checks, not only HEAD.
-- **Cancellation/error is printed twice:** 21.1.3 logs an API error before rethrowing it. Suppress only the wrapper's repeat of that error; keep diagnostics for preflight and recovery.
+- **Cancellation/error is printed twice:** 21.3.0 logs an API error before rethrowing it. Suppress only the wrapper's repeat of that error; keep diagnostics for preflight and recovery.
 - **Missing tag prints a Git fatal message:** explicitly capture stderr in synchronous diagnostic commands and distinguish a missing ref from a failed lookup.
 - **Enter proceeds through push:** the command uses `default: true` for all Git confirmations. `(Y/n)` accepts Enter; type `n` to decline or Ctrl+C to cancel. This is expected behavior.
 - **Push runs without its question:** remove direct push hooks from the default path, keep `git.push: true`, and inject the Inquirer adapter through the second API argument.
@@ -304,7 +321,7 @@ NODE_DEBUG=release-it:npm release-it     # npm plugin only
 release-it --dry-run
 ```
 
-Shows all commands that would execute. Read-only commands (`$`) still run, write commands (`!`) are skipped. Useful to verify:
+Shows all commands that would execute. Read-only commands (`$`) still run, write commands (`!`) are skipped. From 21.3.0 this includes a `git push --dry-run` against the remote; add `--no-git.push` when push access is unavailable. Useful to verify:
 - What version would be bumped to
 - What changelog would be generated
 - What git commands would run
@@ -315,6 +332,6 @@ Shows all commands that would execute. Read-only commands (`$`) still run, write
 Verify what release-it sees as its final merged config:
 
 ```bash
-release-it --release-version    # Confirm version detection works
-release-it --changelog          # Confirm changelog generation works
+release-it --release-version --no-git.push    # Confirm version detection works
+release-it --changelog --no-git.push          # Confirm changelog generation works
 ```

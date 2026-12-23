@@ -199,6 +199,32 @@ For a tool that reaches MCP tools, declare `reachesTools(input)` on its definiti
 
 `ctx.executeTool()` alone does not wait for registration. Use the current `ctx.tools` catalog to discover callable tools instead of assuming that every loaded name is available in the current exposure.
 
+Since `v1.10.0`, the built-in `codemode` returns `[]` from `reachesTools`: a script starts without waiting, and each call waits only for the tool it names. An extension that registers tools late from a `tool_call` handler therefore no longer learns which tools a script needs. Declare the namespace of such tools with `pi.registerPendingNamespace(namespace, ready)`:
+
+```ts
+pi.on("session_start", () => {
+  const namespace = { name: "acme_lab", description: "Acme lab tools" };
+  const ready = connectAcmeLab().then((tools) => {
+    for (const tool of tools) {
+      pi.registerTool({
+        ...tool,
+        name: `acme_lab__${tool.name}`,
+        exposure: "codemode",
+        namespace,
+      });
+    }
+  });
+  pi.registerPendingNamespace(namespace, ready);
+});
+```
+
+`connectAcmeLab()` stands for the package's own connection code and returns tool definitions.
+
+- Name each tool `<namespace.name>__<tool>`. `ready` resolves after the tools are registered, or rejects with the reason they will not come; a waiting script call fails with that reason.
+- While the namespace is pending, a script call to one of its tools, or a lookup that names it, waits for at most one minute.
+- Declaring the same name again replaces the earlier declaration. `pi.getPendingNamespaces()` returns the namespaces still pending.
+- Other tools, such as `tool_search`, still report what they reach through `reachesTools`, so keep a `tool_call` handler that serves them. Releases before `v1.10.0` have no `registerPendingNamespace()` and need that handler for `codemode` too.
+
 Since Pi `v1.4.0`, packages embedding SDK sessions with the built-in `codemode` share worker capacity across all sessions in that process: two workers by default, configurable with a positive integer `PI_CODEMODE_MAX_WORKERS`. At capacity, scripts queue in arrival order for at most 60 seconds or their shorter `timeout_ms`; that wait counts toward the script deadline. The `v1.3.0` release rejects at capacity instead of queuing. A canceled worker retains its slot until it exits. Do not hold every slot while awaiting another in-process session that itself needs codemode. A queued timeout fails without running the script; it does not prove that the requested operation executed.
 
 Set `executionMode: "sequential"` on a tool whose shared mutable state cannot tolerate parallel calls. For file mutations, wrap the whole read/modify/write transaction, not only the final write, in the public `withFileMutationQueue(absolutePath, async () => ...)` helper.
@@ -297,6 +323,7 @@ The search operations changed in later releases:
 - Since `v1.5.1`, `grep` takes context lines from ripgrep and never calls `GrepOperations.readFile`; the field remains only for compatibility. The search always runs the local ripgrep, so to search a remote system, override the tool's `execute()`.
 - Since `v1.5.1`, `grep`'s `glob` is relative to `path`, and since `v1.6.0` the `find` tool's path patterns are relative to its search directory. A pattern without `/` still matches file names at any depth.
 - Since `v1.5.1`, `ReadOperations` accepts an optional `createReadStream` so a custom reader can stream large files.
+- Since `v1.11.0`, `read`, `edit`, `ls`, `grep`, and `find` try a path as written, and try other spellings, such as a plain space for a Unicode space, only when it names nothing. Custom operations report a missing path by rejecting with an error whose `code` is `ENOENT` (`access` for `read` and `edit`, `isDirectory` for `grep`) or by returning `false` from `exists` (`ls`, `find`). Any other rejection ends the lookup and is reported as the error.
 
 ### What stops CLI startup
 

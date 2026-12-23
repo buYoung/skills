@@ -29,9 +29,9 @@ When the worker rebuts a finding instead of fixing it:
 
 Evaluated after each merge, in this order — first match ends the loop:
 
-1. **Clean pass** — every reviewer reports PASS (only minors or nothing). Success.
+1. **Clean pass** — the merged result has no blocker or major left (only minors or nothing). Judge this after dropping, re-grading, and accepting rebuttals: a review file that still ends in FAIL does not block the pass once the merge has settled its blockers and majors. Success.
 2. **Round cap** — 3 improvement rounds completed and blockers/majors remain. Stop and report honestly; more rounds past this point historically oscillate rather than converge.
-3. **No progress** — a full round resolved zero findings (all fixes failed re-check or were rebutted without acceptance). Stop; the loop is stuck and the user needs to weigh in.
+3. **No progress** — a full round resolved zero findings (all fixes failed re-check or were rebutted without acceptance), and no rebutted finding is still waiting for its one re-send (see "Worker rebuttals"). Stop; the loop is stuck and the user needs to weigh in.
 4. **Worker failure** — the worker errors out twice on the same instruction. Stop and report what exists.
 
 Only clean pass is silent success. Every other termination must be stated plainly in the summary — never dressed up as a normal completion.

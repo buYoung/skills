@@ -1,6 +1,6 @@
 # Amazon DocumentDB Versions
 
-Checked: 2026-11-27 against the official lifecycle page [Amazon DocumentDB engine version support dates](https://docs.aws.amazon.com/documentdb/latest/devguide/docdb-version-support-dates.html) and [Amazon DocumentDB Extended Support](https://docs.aws.amazon.com/documentdb/latest/devguide/extended-support.html).
+Checked: 2026-11-27 against the official lifecycle page [Amazon DocumentDB engine version support dates](https://docs.aws.amazon.com/documentdb/latest/devguide/docdb-version-support-dates.html) and [Amazon DocumentDB Extended Support](https://docs.aws.amazon.com/documentdb/latest/devguide/extended-support.html). Release notes, in-place MVU, and maintenance pages: 2026-12-23.
 
 Amazon DocumentDB is an AWS-only managed service. It implements the MongoDB wire protocol and a subset of the MongoDB API on an AWS storage engine; it is not MongoDB. There is no self-hosted build and no official container image, so nothing in this reference was checked against a running server. Its engine numbers name the MongoDB API level it emulates, not a MongoDB server release, and its lifecycle is separate from MongoDB's.
 
@@ -33,9 +33,27 @@ Amazon DocumentDB is an AWS-only managed service. It implements the MongoDB wire
 | `3.0.x` | 5.0 |
 | `4.0.x` | 8.0 |
 
-Minor versions exist only from 5.0 on. On 3.6 and 4.0 the engine version is always `3.6.0` or `4.0.0`, and changes arrive as patches. A minor version never applies itself. You upgrade to it by modifying the cluster, and you cannot downgrade afterward. Engine patches come in three categories: optional (never auto-applied), required (auto-applied in the cluster maintenance window after `AutoAppliedAfterDate`, about 30 days after release), and forced (applied outside the window after `ForcedApplyDate`). Source: [Maintaining Amazon DocumentDB](https://docs.aws.amazon.com/documentdb/latest/devguide/db-instance-maintain.html).
+Minor versions exist only from 5.0 on. On 3.6 and 4.0 the engine version is always `3.6.0` or `4.0.0`, and changes arrive as patches. A minor version never applies itself. You upgrade to it by modifying the cluster, and you cannot downgrade afterward. Engine patches come in three categories: optional (never auto-applied), required (auto-applied in the cluster maintenance window after `AutoAppliedAfterDate`, usually about 30 days after release, but the date differs by patch, so read it from `describe-pending-maintenance-actions`), and forced (applied outside the window after `ForcedApplyDate`). Source: [Maintaining Amazon DocumentDB](https://docs.aws.amazon.com/documentdb/latest/devguide/db-instance-maintain.html).
 
 The minor-version calendar on the lifecycle page lists only 5.0.0 (LTS, dated 16 Feb 2026) and 5.0.1 (8 Jun 2026). The release notes also document 5.0.2 (28 Sep 2026), 8.0.1 (first entry 13 Jul 2026), 8.0.2 (28 Sep 2026), and 8.0.3 (11 Nov 2026). The MVU page lists 8.0.0 through 8.0.3 as upgrade targets. Use `describe-db-engine-versions` in the target Region to find out which minor versions you can actually choose there.
+
+### Engine patches of 15 Dec 2026
+
+The release notes marked all eight patches `[in progress]` on 2026-12-23. Check `describe-pending-maintenance-actions` to see whether a patch has reached your cluster.
+
+| Engine version | Engine patch version | `explain` privilege change | Auto-applied in the next maintenance window |
+| --- | --- | --- | --- |
+| 8.0.3 | `4.0.15432` | Not listed | 30 days after release |
+| 8.0.2 | `4.0.15567` | Yes | 30 days after release |
+| 8.0.1 | `4.0.15564` | Yes | 30 days after release |
+| 8.0.0 | `4.0.15568` | Yes | 30 days after release |
+| 5.0.2 | `3.0.23951` | Yes | 30 days after release |
+| 5.0.1 | `3.0.23954` | Yes | 30 days after release |
+| 5.0.0 | `3.0.23959` | Yes | 30 days after release |
+| 4.0.0 | `2.0.14318` | Yes | 2 days after release |
+
+- `explain` privilege change: `explain` now requires the same privileges as the command it explains. Roles that run `explain` without them can get an authorization error. Before the patch is applied, test the monitoring and tuning roles that run `explain`, and grant the missing privileges.
+- `4.0.15567` (8.0.2) also fixes sort results returned in the wrong order when a query sorts on a compound index with an array field, or with `$ne` or `$nin` on a later index field.
 
 ## Identify the Running Version
 
@@ -137,7 +155,7 @@ Sources: [In-place MVU](https://docs.aws.amazon.com/documentdb/latest/devguide/d
    - Scale a burstable primary (`db.t3.medium`, `db.t4g.medium`) to at least `db.r5.large` or `db.r6g.large`. The MVU limits indexes on burstable instances: 3,000 on `db.t4g.medium` and 10,000 on `db.t3.medium`.
    - For a serverless writer, set the maximum DCU in `ServerlessV2ScalingConfiguration` to at least 3.
    - Apply pending OS maintenance first. Apply pending engine patches before that, because they can hide OS patches.
-   - For 5.0 to 8.0 only: find every partial index whose `partialFilterExpression` uses `$type` with `binData`, `bool`, `date`, `double`, `decimal`, `array`, or a numeric type code. Drop it before the upgrade and recreate it afterward, or the upgrade fails.
+   - For 5.0 to 8.0 only: find every partial index whose `partialFilterExpression` uses `$type` with `binData`, `bool`, `date`, `double`, `decimal`, `array`, or a numeric type code. Drop it before the upgrade and recreate it afterward, or the upgrade fails. Keep this step even though two later patches list a fix; see [8.0](8.0.md#upgrading-into-this-series).
    - Create a custom cluster parameter group in the target family (`docdb5.0` or `docdb8.0`) and copy over your non-default settings: `tls`, `audit_logs`, `profiler*`, `change_stream_log_retention_duration`, `ttl_monitor`. If you do not name one, the default group of the target family is used.
    - Check that the drivers work with the target: 5.0 and 8.0 need a driver compatible with MongoDB 5.0 or later. 8.0 and 5.0.1 or later need TLS 1.2 or later. On 8.0.2 and later you can drop `retryWrites=false`; before that you must keep it.
    - Take a manual snapshot. The MVU also creates `preupgrade-<cluster>-<from>-to-<to>-<timestamp>`, and that snapshot is not deleted automatically.
@@ -178,12 +196,12 @@ Sources: [In-place MVU](https://docs.aws.amazon.com/documentdb/latest/devguide/d
 - Amazon DocumentDB Extended Support, https://docs.aws.amazon.com/documentdb/latest/devguide/extended-support.html, checked 2026-11-27
 - Using a long-term support (LTS) release, https://docs.aws.amazon.com/documentdb/latest/devguide/docdb-lts-release.html, checked 2026-11-27
 - Amazon DocumentDB features and configurations (features by version), https://docs.aws.amazon.com/documentdb/latest/devguide/docdb-engine-version-supportability.html, checked 2026-11-27
-- Release notes, https://docs.aws.amazon.com/documentdb/latest/devguide/release-notes.html, checked 2026-11-27
+- Release notes, https://docs.aws.amazon.com/documentdb/latest/devguide/release-notes.html, checked 2026-12-23
 - Amazon DocumentDB compatibility with MongoDB, https://docs.aws.amazon.com/documentdb/latest/devguide/compatibility.html, checked 2026-11-27
 - Supported MongoDB APIs, operations, and data types, https://docs.aws.amazon.com/documentdb/latest/developerguide/mongo-apis.html, checked 2026-11-27
-- Amazon DocumentDB in-place major version upgrade, https://docs.aws.amazon.com/documentdb/latest/devguide/docdb-mvu.html, checked 2026-11-27
+- Amazon DocumentDB in-place major version upgrade, https://docs.aws.amazon.com/documentdb/latest/devguide/docdb-mvu.html, checked 2026-12-23
 - Amazon DocumentDB minor version upgrade, https://docs.aws.amazon.com/documentdb/latest/devguide/docdb-minor-version-upgrade.html, checked 2026-11-27
-- Maintaining Amazon DocumentDB (engine version numbering, patches), https://docs.aws.amazon.com/documentdb/latest/devguide/db-instance-maintain.html, checked 2026-11-27
+- Maintaining Amazon DocumentDB (engine version numbering, patches), https://docs.aws.amazon.com/documentdb/latest/devguide/db-instance-maintain.html, checked 2026-12-23
 - Upgrading your Amazon DocumentDB cluster using AWS DMS, https://docs.aws.amazon.com/documentdb/latest/devguide/docdb-migration.versions.html, checked 2026-11-27
 - Amazon DocumentDB: how it works (versions, storage, endpoints), https://docs.aws.amazon.com/documentdb/latest/devguide/how-it-works.html, checked 2026-11-27
 - Restoring to a point in time, https://docs.aws.amazon.com/documentdb/latest/devguide/backup_restore-point_in_time_recovery.html, checked 2026-11-27

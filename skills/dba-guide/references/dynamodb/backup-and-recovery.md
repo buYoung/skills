@@ -1,6 +1,6 @@
 # DynamoDB Backup and Recovery
 
-Checked: 2026-11-27. Configurable PITR retention dates from 2025-01-07 ([versions/2025.md](versions/2025.md)); filtered export and bulk put items from 2026 ([versions/2026.md](versions/2026.md)).
+Checked: 2026-11-27; AWS Backup incremental backups rechecked 2026-12-23. Configurable PITR retention dates from 2025-01-07 ([versions/2025.md](versions/2025.md)); filtered export and bulk put items from 2026 ([versions/2026.md](versions/2026.md)).
 
 Contents: choosing a mechanism; PITR; on-demand backups and AWS Backup; restore procedure and verification; undoing bad writes in place; deleted tables and deletion protection; export, import, and bulk load; quotas; common mistakes.
 
@@ -15,7 +15,7 @@ Contents: choosing a mechanism; PITR; on-demand backups and AWS Backup; restore 
 | Analytics copy or partial extraction | Export to S3 (full, incremental, filtered) | Needs PITR; does not consume read capacity |
 | Load data | Import from S3 (new table) or bulk put items (existing table) | Neither consumes table write capacity |
 
-DynamoDB local supports none of the backup APIs; `describe-continuous-backups` and `update-continuous-backups` fail there with `UnknownOperationException` (container output). Test backup and restore runbooks in an AWS account.
+DynamoDB local supports none of the backup APIs; `describe-continuous-backups` and `update-continuous-backups` fail there with `UnknownOperationException` (container output). Test backup and restore runbooks in an AWS account. To test only the code that calls on-demand backup and restore, ExtendDB implements those APIs ([dynamodb-local](dynamodb-local.md#extenddb)); it does not support PITR.
 
 ## Point-in-Time Recovery
 
@@ -43,7 +43,19 @@ aws dynamodb list-backups --table-name Orders
 aws dynamodb restore-table-from-backup --target-table-name Orders-restored --backup-arn <arn>
 ```
 
-AWS Backup adds scheduled plans, incremental backups after the first full one, cross-Region and cross-account copies, lifecycle to cold storage, tags, audit reports, and Vault Lock. AWS Backup must be opted in per account and Region for DynamoDB. Tags and ABAC are not supported on DynamoDB-native backups; use AWS Backup if backups need tag-based control.
+AWS Backup adds scheduled plans, optional incremental backups, cross-Region and cross-account copies, lifecycle to cold storage, tags, audit reports, and Vault Lock. AWS Backup must be opted in per account and Region for DynamoDB. Tags and ABAC are not supported on DynamoDB-native backups; use AWS Backup if backups need tag-based control.
+
+Incremental backups are off until the advanced features for DynamoDB and the incremental setting are both on. All three settings must be `true` for DynamoDB in the account and Region; otherwise every backup is full. Production safety: these are account and Region settings. If the advanced features (`ResourceTypeManagementPreference`) were off, new backups are also encrypted with the vault's KMS key and get `arn:aws:backup` ARNs instead of `arn:aws:dynamodb`, so check key access and IAM policies that name DynamoDB backup ARNs first ([advanced DynamoDB backup](https://docs.aws.amazon.com/aws-backup/latest/devguide/advanced-ddb-backup.html)):
+
+```bash
+aws backup describe-region-settings     # current values
+aws backup update-region-settings \
+  --resource-type-opt-in-preference DynamoDB=true \
+  --resource-type-management-preference DynamoDB=true \
+  --resource-type-opt-in-incremental DynamoDB=true
+```
+
+The next backup is then full, later ones store only the changes, and AWS Backup takes a new full backup every 15 days. Rules with an RPO above seven days stay full.
 
 ## Restore Procedure
 

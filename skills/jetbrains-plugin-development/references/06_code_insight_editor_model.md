@@ -3,7 +3,7 @@
 Read this when:
 - You touch `Editor`, `CaretModel`, `SelectionModel`, or editor coordinate systems.
 - For markup, lifecycle, console filters, or guarded blocks, read `06_code_insight_editor_markup_lifecycle.md`.
-- For editor providers such as line markers, folding, formatter, inspections, intentions, refactoring support, documentation, parameter info, structure view, or navigation, read the provider-specific reference.
+- For editor providers such as line markers, folding, formatter, inspections, intentions, refactoring support, documentation, parameter info, or navigation, read the provider-specific reference.
 
 ## The editor model
 

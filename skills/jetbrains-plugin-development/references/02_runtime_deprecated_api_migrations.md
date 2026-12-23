@@ -5,7 +5,7 @@
 - Putting state on an `AnAction` field (forbidden) or on an extension instance (forbidden). State always goes in a service.
 - Subscribing to `PsiTreeChangeListener` declaratively. The traffic is huge; only subscribe manually within a scoped Disposable / `CoroutineScope` and only while needed.
 - Constructor-injecting other services into a service. Look them up at call time.
-- Forgetting `getActionUpdateThread()`. The default is EDT, which is wrong for nearly every new action.
+- Forgetting `getActionUpdateThread()` on an action that overrides `update()`. The fallback is then EDT, which is wrong for nearly every new action. On 2026.3 the fallback is BGT only while `update()` is not overridden; see `02_runtime_actions.md`.
 - `bus.connect()` without a parent. Subscribe with `connect(disposable)` / `connect(cs)` and the platform takes care of cleanup.
 
 ### Listener anti-patterns — pointers to where each is covered
@@ -37,7 +37,7 @@ For action-owned work, use `AnActionEvent.coroutineScope` on 2026.1+, `currentTh
 
 | Old | Use instead |
 |---|---|
-| Omitting `getActionUpdateThread()` | Required since 2022.3; pick `BGT` or `EDT` explicitly — see `02_runtime_actions.md` |
+| Omitting `getActionUpdateThread()` when `update()` is overridden | Required since 2022.3; pick `BGT` or `EDT` explicitly — see `02_runtime_actions.md` |
 | `update()` doing PSI walking / index queries | Move work into a service called from `actionPerformed`; keep `update` cheap — see `02_runtime_actions.md` |
 | `ExtensionNotApplicableException.INSTANCE` | `ExtensionNotApplicableException.create()` — see `01_core_extensions.md` |
 | Storing per-invocation state on `AnAction` fields | Forbidden — actions are IDE-lifetime singletons; put state in a service — see `02_runtime_actions.md` |

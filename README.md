@@ -18,7 +18,7 @@ Some skills require external tools to be installed:
 | skill-creator | Independent agents for candidate refinement; Python 3.10+ and PyYAML for validation; Claude CLI on macOS or Linux for description optimization |
 | react-guide | Node.js for eval validators |
 | vite-guide | Node.js for eval validators |
-| pi-package-creator | Pi v1.7.0 and Node.js 22.19+ for package checks; npm and `tar` for artifact checks |
+| pi-package-creator | Pi v1.11.0 and Node.js 22.19+ for package checks; npm and `tar` for artifact checks |
 | blender-gamedev | Blender 5.3+ and Python 3.9+ (optional; required only for running the bundled headless scripts) |
 
 ## 🚀 Available Skills
@@ -44,6 +44,7 @@ Only skills that have been personally tested and approved by the user are listed
 | [clear-writing](skills/clear-writing/) | Writes, rewrites, and reviews practical reader-facing text such as notices, letters, emails, and text messages using ISO 24495-1 principles. Selects relevant content, improves structure and wording, and delivers finished text without drafting notes while preserving necessary meaning and exact references. |
 | [skill-creator](skills/skill-creator/) | Creates, improves, and evaluates reusable skills. Refines a complete draft once through five independent candidates, integrates changes against shared requirements and consistency criteria, then continues the existing evaluation and feedback workflow. |
 | [blender-gamedev](skills/blender-gamedev/) | Blender 5.3+ and 3D/2.5D game modeling guidance and asset production. Explains modeling mechanisms, topology, subdivision, shading, deformation, UVs, texture baking, and export diagnostics, and includes optional headless/MCP automation and QA scripts. |
+| [iterative-self-review](skills/iterative-self-review/) | Iterative answer refinement loop. The main agent drafts a response, and a sub-agent verifies it blind (only `user input + current answer`, no hints or history) and reports back to the main agent only. The loop ends on the first of nine triggers: defensive (regression, invalid verifier report, sub-agent failure), convergence (oscillation, stable findings, no progress, no-op), or positive (clean pass, severity floor). There is no hard iteration cap. Findings require evidence and carry no numeric confidence scores. Runs only when explicitly invoked. |
 
 ## 🧪 Skills Waiting for Review
 
@@ -51,21 +52,11 @@ These skills are currently under evaluation and will be promoted to **Available 
 
 | Skill | Description |
 |-------|-------------|
-| [biz-opportunity-scout](skills/biz-opportunity-scout/) | Identify and validate profitable business opportunities by analyzing TAM/SAM/SOM, unit economics, competitive landscape, and PMF indicators with HTML report generation |
-| [iterative-self-review](skills/iterative-self-review/) | Iterative answer refinement loop. The main agent drafts a response and a sub-agent performs blind verification (only `user input + current answer`, no hints or history), reports back to the main agent only, and the loop terminates on a combination of positive (clean pass, severity floor), convergence (oscillation, stable findings, no-op, diminishing returns), defensive (regression), user-clarification, and hard-cap triggers. Evidence-mandatory findings, no numeric confidence scores. |
 | [rust-guide](skills/rust-guide/) | Explains Rust characteristics and practical patterns through mechanisms, recommended usage, conditions, examples, and exceptions. Covers ownership, allocation, errors, async and parallel execution, code organization, Cargo workspaces, curated libraries, WebAssembly, embedded/no_std, SIMD, performance, unsafe/FFI, diagnostics, and compatibility. |
 | [pi-package-creator](skills/pi-package-creator/) | Creates, extends, repairs, validates, tests, and packages Pi coding-agent packages: extensions and custom tools, skills, prompt templates, and themes. Includes a starter package, package checks, and executable tool tests. |
 | [dba-guide](skills/dba-guide/) | Version-aware database administration guidance for MySQL, MariaDB, PostgreSQL, MongoDB, Amazon DocumentDB, Azure Cosmos DB, Couchbase, Redis, Valkey, Memcached, and Amazon DynamoDB. Covers data modeling, indexes and execution plans, transactions and locking, replication and failover, backup and PITR, configuration, security, monitoring, upgrades, and managed-service differences. |
-
-## 🔒 Private Skills
-
-Personal-use skills not included in the public marketplace.
-
-| Skill | Description |
-|-------|-------------|
-| [linear-issue-creator](skills/linear-issue-creator/) | Creates structured Linear issues with a main issue + sub-issues, applying project linking, title prefix, and labeling rules. |
-| [linear-issue-worker](skills/linear-issue-worker/) | Executes code tasks from Linear sub-issues. Resolves dependency graphs, transitions statuses, performs code work, addresses reviewer feedback, and posts completion comments. |
-| [linear-issue-reviewer](skills/linear-issue-reviewer/) | Reviews completed Linear sub-issues by cross-validating Done Criteria, worker completion comments, and actual code changes. Produces Approved / Changes Requested / Clarification Needed verdicts. |
+| [delegated-review-loop](skills/delegated-review-loop/) | Build-review-improve loop run by sub-agents. A worker produces the deliverable, a task-matched panel of independent reviewers critiques it in parallel, and the worker improves it until the panel passes or the iteration cap is reached. The main agent only orchestrates and passes file paths. Runs only on explicit request. |
+| [layered-module-structure](skills/layered-module-structure/) | Designs, audits, and restructures codebases into three layers (core, services, apps) with one-way dependencies, and decides where new code belongs. Keeps shared contracts in one place and resources and tests with their owners. Restructuring edits files only after the user approves the plan. Runs only when explicitly invoked. |
 
 ## 📖 How to Install Skills
 
@@ -77,10 +68,9 @@ Personal-use skills not included in the public marketplace.
    ```
 
 2. Install the skills plugin:
-   - Select `Browse and install plugins`
-   - Select `buyoung-agent-skills`
-   - Select `document-skills`, `analysis-skills`, `backend-skills`, `devops-skills`, `frontend-skills`, `jetbrains-skills`, or `gamedev-skills`
-   - Select `Install now`
+   - Run `/plugin` to open the **Discover** tab
+   - Search for `document-skills`, `analysis-skills`, `backend-skills`, `devops-skills`, `frontend-skills`, `jetbrains-skills`, or `gamedev-skills`, and press **Enter** to open its details
+   - Choose an install scope: user, project, or local
 
    Or directly install via:
    ```
@@ -111,7 +101,7 @@ Personal-use skills not included in the public marketplace.
 
 #### Method 2: Manual Installation
 
-1. Copy `agents-md-generator` folder to `~/.codex/skills/`
+1. Copy `agents-md-generator` folder to `~/.agents/skills/`
 2. Run Codex
 3. Navigate to the folder where you want to add `AGENTS.md`
 4. Enter the following command and wait for completion:
@@ -122,6 +112,8 @@ Personal-use skills not included in the public marketplace.
 ## 💡 How to Use
 
 Add the desired skill to your AI Agent (Claude Code, Codex, OpenCode, Gemini, etc.) and run it within your codebase. You can trigger skills by describing the task (e.g., "Create AGENTS.md for this project") or by calling the skill command directly.
+
+In Codex, call the skill by name: type `$` and the skill name (e.g., `$agents-md-generator`), or choose it with `/skills`. Since Codex CLI 0.176.0, the model's initial skill list leaves out descriptions by default, so describing the task may not trigger the skill. To include descriptions again, set `omit_skill_descriptions = false` under `[features]` in `~/.codex/config.toml` and restart Codex.
 
 ### agents-md-generator
 
@@ -168,10 +160,11 @@ After a complete draft, five independent candidates revise the same input once, 
 ## 📚 References
 
 - [system-prompt-creator](skills/system-prompt-creator/): The [Data Format Selection Guide](skills/system-prompt-creator/references/data_format_selection.md) was developed referencing the analysis table from [Improving Agents](https://www.improvingagents.com).
-- [task-brief-creator](skills/task-brief-creator/): The Stage 4 user decision workflow is adapted from the [grill-me](https://github.com/mattpocock/skills/tree/main/skills/grill-me) skill from [mattpocock/skills](https://github.com/mattpocock/skills).
+- [task-brief-creator](skills/task-brief-creator/): The Stage 4 user decision workflow is adapted from the [grill-me](https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me) skill from [mattpocock/skills](https://github.com/mattpocock/skills).
 - [task-brief-creator-caveman](skills/task-brief-creator-caveman/): The caveman full-mode prose-compression rules (article/filler removal, fragment-friendly patterns, Auto-Clarity carve-outs) were adapted from the [caveman](https://github.com/juliusbrussee/caveman) skill by [juliusbrussee](https://github.com/juliusbrussee).
 - [skill-creator](skills/skill-creator/): Adapted from Anthropic's [skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator), with an independent post-draft refinement and integration workflow. The upstream Apache-2.0 license is retained in the package.
 - [blender-gamedev](skills/blender-gamedev/): Combines original Blender 5.3+ guides and scripts with refactored workflows and checklist baselines adapted from [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) and [arjun988/blender-skills](https://github.com/arjun988/blender-skills). Both upstream MIT notices are retained in the package.
+- [code-security-audit](skills/code-security-audit/): Reproduces requirement descriptions from [OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS) and adapts guidance from the [OWASP Cheat Sheet Series](https://github.com/OWASP/CheatSheetSeries). The text taken from both is distributed under CC BY-SA 4.0, and the attributions and changes are listed in the package.
 
 ## 🤝 Contributing
 

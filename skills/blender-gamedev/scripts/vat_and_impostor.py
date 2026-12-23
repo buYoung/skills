@@ -120,12 +120,15 @@ def _save_png_array(
     sc = bpy.context.scene
     rnd = sc.render.image_settings
     prev = (
+        rnd.media_type,
         rnd.file_format,
         rnd.color_mode,
         rnd.color_depth,
         sc.view_settings.view_transform,
+        sc.view_settings.look,
     )
     try:
+        rnd.media_type = "IMAGE"  # selects the valid file formats, so it is set (and restored) first
         rnd.file_format = "PNG"
         rnd.color_mode = "RGBA"
         rnd.color_depth = "16" if int(bit_depth) >= 16 else "8"
@@ -134,7 +137,15 @@ def _save_png_array(
         img.filepath_raw = filepath
         img.save_render(filepath, scene=sc) if not is_data else img.save(filepath=filepath)
     finally:
-        rnd.file_format, rnd.color_mode, rnd.color_depth, sc.view_settings.view_transform = prev
+        # Changing the view transform can reset the look, so the look is restored after it.
+        (
+            rnd.media_type,
+            rnd.file_format,
+            rnd.color_mode,
+            rnd.color_depth,
+            sc.view_settings.view_transform,
+            sc.view_settings.look,
+        ) = prev
 
     # Reload from disk so filepath & colorspace match export expectations:
     if img.users == 0:
@@ -162,8 +173,17 @@ def _save_exr_array(rgba: np.ndarray, filepath: str, exr_depth: int = 32) -> int
 
     sc = bpy.context.scene
     iset = sc.render.image_settings
-    prev = (iset.file_format, iset.color_mode, iset.color_depth, iset.exr_codec, sc.view_settings.view_transform)
+    prev = (
+        iset.media_type,
+        iset.file_format,
+        iset.color_mode,
+        iset.color_depth,
+        iset.exr_codec,
+        sc.view_settings.view_transform,
+        sc.view_settings.look,
+    )
     try:
+        iset.media_type = "IMAGE"
         iset.file_format = "OPEN_EXR"
         iset.color_mode = "RGBA"
         iset.color_depth = "16" if int(exr_depth) == 16 else "32"
@@ -171,7 +191,15 @@ def _save_exr_array(rgba: np.ndarray, filepath: str, exr_depth: int = 32) -> int
         sc.view_settings.view_transform = "Standard"
         tmp.save_render(filepath, scene=sc)
     finally:
-        iset.file_format, iset.color_mode, iset.color_depth, iset.exr_codec, sc.view_settings.view_transform = prev
+        (
+            iset.media_type,
+            iset.file_format,
+            iset.color_mode,
+            iset.color_depth,
+            iset.exr_codec,
+            sc.view_settings.view_transform,
+            sc.view_settings.look,
+        ) = prev
         bpy.data.images.remove(tmp)
 
     bytes_per_chan = 2 if int(exr_depth) == 16 else 4
@@ -1225,12 +1253,13 @@ def _run_impostor_bake(
     prev_engine = sc.render.engine
     prev_film = sc.render.film_transparent
     prev_rx, prev_ry, prev_rpct = sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage
-    prev_fmt, prev_cmode, prev_cdepth = (
+    prev_media, prev_fmt, prev_cmode, prev_cdepth = (
+        sc.render.image_settings.media_type,
         sc.render.image_settings.file_format,
         sc.render.image_settings.color_mode,
         sc.render.image_settings.color_depth,
     )
-    prev_vt = sc.view_settings.view_transform
+    prev_vt, prev_look = sc.view_settings.view_transform, sc.view_settings.look
     prev_samples = sc.cycles.samples if hasattr(sc, "cycles") else 16
     vl = bpy.context.view_layer
     prev_override = vl.material_override
@@ -1275,6 +1304,7 @@ def _run_impostor_bake(
         sc.render.resolution_x = cell_w
         sc.render.resolution_y = cell_h
         sc.render.resolution_percentage = 100
+        sc.render.image_settings.media_type = "IMAGE"
         sc.render.image_settings.file_format = "OPEN_EXR"
         sc.render.image_settings.color_mode = "RGBA"
         sc.render.image_settings.color_depth = "32"
@@ -1311,8 +1341,6 @@ def _run_impostor_bake(
             nrm_atlas[r_idx * cell_h : (r_idx + 1) * cell_h, c_idx * cell_w : (c_idx + 1) * cell_w, :3] = np.clip(n_straight, 0.0, 1.0)
             nrm_atlas[r_idx * cell_h : (r_idx + 1) * cell_h, c_idx * cell_w : (c_idx + 1) * cell_w, 3:4] = n_alpha
     finally:
-        if tmp_cell_path is not None and os.path.exists(tmp_cell_path):
-            os.remove(tmp_cell_path)
         vl.material_override = prev_override
         sc.render.filepath, sc.cycles.device = prev_path, prev_device
         for o, h_prev in prev_hide:
@@ -1321,10 +1349,12 @@ def _run_impostor_bake(
         sc.render.engine = prev_engine
         sc.render.film_transparent = prev_film
         sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = prev_rx, prev_ry, prev_rpct
+        sc.render.image_settings.media_type = prev_media
         sc.render.image_settings.file_format = prev_fmt
         sc.render.image_settings.color_mode = prev_cmode
         sc.render.image_settings.color_depth = prev_cdepth
         sc.view_settings.view_transform = prev_vt
+        sc.view_settings.look = prev_look
         if hasattr(sc, "cycles"):
             sc.cycles.samples = prev_samples
         bpy.data.objects.remove(cam_ob, do_unlink=True)
@@ -1334,6 +1364,8 @@ def _run_impostor_bake(
             bpy.data.objects.remove(lo_ob, do_unlink=True)
             bpy.data.lights.remove(ld)
         bpy.data.materials.remove(nrm_mat)
+        if tmp_cell_path is not None and os.path.exists(tmp_cell_path):
+            os.remove(tmp_cell_path)
 
     # Dilate RGB across alpha borders on BOTH atlases (eliminating dark mip halos!):
     bc_dilated, bc_halo_px = _dilate_rgba_borders(bc_atlas, iterations=int(dilation_px), alpha_thresh=0.05)

@@ -29,10 +29,13 @@ Use these as entry points, not a compatibility list for every OpenAI model. Keep
 
 ## Anthropic Claude
 
-Official sources checked 2026-11-27:
+Official sources checked 2026-12-23:
 
 - [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): its general guidance recommends descriptive XML tags to separate instructions, context, examples, and inputs in complex prompts. The Messages example places fixed instructions in the top-level `system` field and runtime requests in `messages`. Model-specific differences are on separate per-model prompting pages linked from that guide.
-- [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations): `temperature`, `top_p`, and `top_k` are removed in API version `2026-10-21` and return a 400 error; do not put them in application settings for that version.
+- [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations) and [Migrating to API version 2026-10-21](https://platform.claude.com/docs/en/api/migration-2026-10-21#sampling-parameters): whether a request may set `temperature`, `top_p`, or `top_k` depends on the API version, the model, and whether thinking is on.
+  - API version `2026-10-21`, every model: the parameters are removed. Sending one returns a 400 error, even at its default value. Omit all three.
+  - Earlier API versions, Claude 4.7 and later models and Claude Mythos Preview: a non-default value returns a 400 error. Omit all three here too.
+  - Earlier API versions, models that accept other values, such as Claude Sonnet 4.6: non-default values still work within [these limits](https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration#sampling-parameters). Never send `temperature` and `top_p` together; that returns a 400 error even at the defaults. With thinking on, `temperature` must be 1, `top_p` must be 0.95–1, and `top_k` must be omitted. A request that relies on a non-default value must stay on `2023-06-01`; no other setting replaces it in `2026-10-21`.
 
 Use tags when helpful to the requested Claude prompt; this is sectioning guidance, not a universal serialization ranking. Verify the exact model's current instructions for any thinking controls, structured outputs, or other required features rather than transferring OpenAI parameter names or applying a model-specific recommendation to every Claude model.
 

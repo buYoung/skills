@@ -1,6 +1,6 @@
 # Azure Cosmos DB APIs and Related Services
 
-Checked: 2026-11-27. Read this first when a user says "Cosmos DB". Find out which API, and which service, they actually run before you answer anything else.
+Checked: 2026-11-27; the Cosmos DB for PostgreSQL retirement on 2026-12-23. Read this first when a user says "Cosmos DB". Find out which API, and which service, they actually run before you answer anything else.
 
 ## Contents
 
@@ -52,7 +52,7 @@ These are not Cosmos DB accounts, and `az cosmosdb show` does not find them:
 | Azure Cosmos DB for Apache Cassandra | Cosmos DB engine behind CQL Binary Protocol v4; request units | Account > keyspace > table | Current; the docs point Cassandra lift-and-shift to Managed Instance for Apache Cassandra | This file, RU and consistency files |
 | Azure Cosmos DB for Apache Gremlin | Cosmos DB engine with a TinkerPop Gremlin layer; request units | Account > database > graph | Current; the docs point OLAP graph and Gremlin migrations to Graph in Microsoft Fabric | This file |
 | Azure Cosmos DB for Table | Cosmos DB engine behind the Azure Table Storage API; request units | Account > table | Current | This file |
-| Azure Cosmos DB for PostgreSQL | PostgreSQL with the Citus extension; node-based | Cluster (coordinator and workers) | Retirement path; new deployments blocked; existing clusters supported | This file; engine behavior in `../postgresql/` |
+| Azure Cosmos DB for PostgreSQL | PostgreSQL with the Citus extension; node-based | Cluster (coordinator and workers) | Retires on 2029-03-31; new deployments blocked; existing clusters supported until then | This file; engine behavior in `../postgresql/` |
 
 Azure DocumentDB is not Amazon DocumentDB. The skill's `../documentdb/` files describe the AWS service. Azure DocumentDB is also unrelated to the 2014-2017 Azure service named DocumentDB, which became Cosmos DB (source: Azure DocumentDB FAQ).
 
@@ -141,9 +141,8 @@ Differences from Azure Table Storage (source: table/faq, table/support):
 
 ## Cosmos DB for PostgreSQL
 
-- Status: on a retirement path; new deployments are blocked; existing clusters, including read replicas, remain supported.
-- No retirement date was confirmed on an official Microsoft page on the check date. Check Azure Updates before planning around one.
-- Migration target: Azure Database for PostgreSQL elastic clusters. Rehearse with the migration service dry run, or with a PITR copy as the test environment.
+- Status: retires on 2029-03-31 ([Azure Updates 556085](https://azure.microsoft.com/en-us/updates/?id=556085), announced 2026-03-30). New deployments are blocked; existing clusters, including read replicas, remain supported until then.
+- Migration target: Azure Database for PostgreSQL elastic clusters; the notice asks you to migrate by the retirement date. Rehearse with the migration service dry run, or with a PITR copy as the test environment.
 - For PostgreSQL engine behavior use `../postgresql/` files; Citus specifics are outside this reference.
 
 ## Common mistakes

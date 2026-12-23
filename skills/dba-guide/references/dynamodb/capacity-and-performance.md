@@ -1,8 +1,8 @@
 # DynamoDB Capacity and Performance
 
-Checked: 2026-11-27. Dated changes (warm throughput 2024, on-demand maximum 2024, four mode switches per day 2025, throttling reasons 2025) are in [versions/index.md](versions/index.md).
+Checked: 2026-11-27; DynamoDB caching checked 2026-12-23. Dated changes (warm throughput 2024, on-demand maximum 2024, four mode switches per day 2025, throttling reasons 2025) are in [versions/index.md](versions/index.md).
 
-Contents: capacity units; choosing a capacity mode; quotas; on-demand scaling and warm throughput; provisioned mode and auto scaling; burst and adaptive capacity; throttling diagnosis; latency; DAX; common mistakes.
+Contents: capacity units; choosing a capacity mode; quotas; on-demand scaling and warm throughput; provisioned mode and auto scaling; burst and adaptive capacity; throttling diagnosis; latency; DAX; DynamoDB caching; common mistakes.
 
 ## Capacity Units
 
@@ -86,7 +86,7 @@ Requests above the cap fail with `ThrottlingException` and reason `TableReadMaxO
 
 - Burst capacity: up to 300 seconds of unused read and write capacity is retained and can absorb short spikes. DynamoDB may also consume it for background work without notice. Do not size for it.
 - Adaptive capacity: on by default, no cost. It raises capacity for partitions receiving more traffic, as long as the table's total and the per-partition maximum (3,000 read units, 1,000 write units per second) are not exceeded. It isolates frequently accessed items onto their own partitions, and can split an item collection by sort key, except when the sort key increases or decreases monotonically with the traffic or when the table has an LSI.
-- A single item can never exceed the per-partition maximum. For a single hot key, cache it (DAX or application cache), shard writes, or change the model.
+- A single item can never exceed the per-partition maximum. For a single hot key, cache it (DAX, DynamoDB caching, or an application cache), shard writes, or change the model.
 
 ## Throttling Diagnosis
 
@@ -128,6 +128,15 @@ Procedure:
 ## DAX
 
 DAX is an in-memory cache cluster in front of DynamoDB (one primary node and up to ten read replicas; at most 500 tables per cluster). It serves eventually consistent reads; strongly consistent reads and `TransactGetItems` pass through uncached. `TransactWriteItems` through DAX triggers background `TransactGetItems` that consume extra read units. Writes to global table replicas in other Regions bypass DAX, so a DAX cache on a replica refreshes only when its TTL expires. Changing a DAX parameter group on a running cluster applies only to items written afterwards.
+
+## DynamoDB Caching (ElastiCache Serverless)
+
+DynamoDB caching (November 2026) is a serverless write-through cache. The ElastiCache integration client routes the application's SDK calls for the configured tables through an ElastiCache Serverless for Valkey cache.
+
+- Choice: AWS recommends it over DAX for new workloads, and it fits traffic that varies. Choose DAX when traffic is steady and predictable and the cached data keeps the nodes' memory highly utilized. AWS guideline: below 60–70% `CacheMemoryUtilization` on a DAX cluster, DynamoDB caching is probably cheaper.
+- Prerequisites: ElastiCache Serverless for Valkey 9 or later; node-based clusters are not supported. Turn it on when you create the cache (`aws elasticache create-serverless-cache ... --integrations IntegrationType=dynamodb`); an existing cache cannot be switched.
+- Freshness: eventually consistent reads come from the cache (default TTL 5 minutes). `ConsistentRead=true` goes to DynamoDB and refreshes the cached entry. Item writes do not refresh cached `Query` and `Scan` results, and writes that bypass the client do not update the cache at all.
+- Transactions: `TransactGetItems` results are cached as separate items without transactional guarantees.
 
 ## Common Mistakes
 

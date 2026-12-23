@@ -88,6 +88,8 @@ python3 skills/document-writing/scripts/run_production_evals.py --stage review -
 python3 skills/document-writing/scripts/run_production_evals.py --stage evidence --iteration <N>
 ```
 
+The review stage needs skill-creator's `eval-viewer/generate_review.py`. It uses the first file found in this order: `CC_SKILL_CREATOR_PATH` (the skill-creator directory or the script itself), `$CODEX_HOME/skills/skill-creator`, `~/.codex/skills/skill-creator`, and this repository's `skills/skill-creator`. If none has the file, the stage stops with `skill-creator review generator is unavailable`.
+
 The aggregate separately reports planned tasks, present responses, valid execution receipts, deterministic passes and failures, completed independent grades, and semantic passes. With no grades, macro pass rate is `null`, not zero. Harness task IDs are explicitly not raw host model context IDs.
 
 Targeted evidence always keeps `production_ready: false`, even when every selected eval passes. A later full release requires all 39 receipts, all 39 independent grades, all hard gates, macro pass rate at least 0.90, reused selection thresholds, a valid eval 24 document and PNG, and a generated static review.

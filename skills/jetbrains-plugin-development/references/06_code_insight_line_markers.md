@@ -33,8 +33,9 @@ contract.
 ### Slow vs fast markers
 
 `LineMarkerProvider.getLineMarkerInfo` runs in the *fast* daemon pass and must be cheap.
-For markers that need resolution (e.g., "open recipe" icons that consult an index), use
-`SlowLineMarkerProvider` or do the slow work in `collectNavigationMarkers` of
+For markers that need resolution (e.g., "open recipe" icons that consult an index), return
+`null` from `getLineMarkerInfo` and override `LineMarkerProvider.collectSlowLineMarkers(elements, result)`,
+which runs after all `getLineMarkerInfo` calls, or do the slow work in `collectNavigationMarkers` of
 `RelatedItemLineMarkerProvider`, which the platform schedules in a slower pass.
 
 ### Make it `DumbAware` if it doesn't need indexes

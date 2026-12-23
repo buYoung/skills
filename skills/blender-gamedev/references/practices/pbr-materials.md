@@ -11,9 +11,9 @@ For an opaque non-metal, a useful first review band is **0.02–0.8 linear diffu
 | Bare conductor | Representative normal-incidence RGB, linear | Reading |
 |---|---|---|
 | Iron | 0.560, 0.570, 0.580 | Moderate neutral reflectance; rust is a different, dielectric layer. |
-| Aluminium | 0.913, 0.922, 0.924 | Bright, nearly neutral; broaden a brushed reflection using roughness/direction, not dark paint. |
+| Aluminium | 0.913, 0.921, 0.925 | Bright, nearly neutral; broaden a brushed reflection using roughness/direction, not dark paint. |
 | Silver | 0.972, 0.960, 0.915 | Very bright when clean; tarnish changes the surface. |
-| Copper | 0.955, 0.638, 0.538 | Warm specular tint, not orange diffuse under a white reflection. |
+| Copper | 0.955, 0.637, 0.538 | Warm specular tint, not orange diffuse under a white reflection. |
 | Gold | 1.000, 0.766, 0.336 | Blue reflects much less strongly than red. |
 
 These [measured-material reference values](https://dev.epicgames.com/documentation/en-us/unreal-engine/physically-based-materials-in-unreal-engine) are starting points. Use the approximate F0 triplets as **linear** Principled Base Color with Metallic = 1 for a bare surface; do not decode them from sRGB a second time. Alloy, oxide, fingerprints and clear coating change the measured response. Compare a clean swatch and a coated patch under the *same* moving large light. Metalness zero on the opaque paint layer is normally more convincing than reducing the underlying metal's F0 everywhere.

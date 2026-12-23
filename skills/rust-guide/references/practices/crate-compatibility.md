@@ -89,7 +89,7 @@ metrics = ["dep:prometheus-client"]
 [dependencies]
 serde = { version = "1", optional = true, default-features = false, features = ["derive"] }
 tokio = { version = "1", optional = true, features = ["rt"] }
-prometheus-client = { version = "0.22", optional = true }
+prometheus-client = { version = "0.26", optional = true }
 ```
 
 ```rust
@@ -180,7 +180,7 @@ A workspace coordinates packages; it does not require identical versions, featur
 
 - Dependency types in public signatures create compatibility obligations. Re-export selected types when it helps callers name the intended version; do not automatically re-export entire dependency crates. Evaluate a dependency upgrade by its impact on the public contract.
 - Choose documented error variants or opaque accessors when callers need recovery. Dynamic errors and intentionally public dependency types can be valid, but convenience alone is not a public-API design. See [error types](error-types.md#design-the-failure-boundary).
-- `Cargo.lock`: `cargo new` tracks it for libraries and binaries alike. Commit it so CI, `git bisect`, and the MSRV job are reproducible. It does not affect users of a library (only `Cargo.toml` does), and `cargo install` ignores it unless `--locked` is passed. Use a scheduled CI job with `cargo update` to catch breakage from newer dependency versions.
+- `Cargo.lock`: `cargo new` tracks it for libraries and binaries alike. Commit it so CI, `git bisect`, and the MSRV job are reproducible. It does not affect users of a library (only `Cargo.toml` does). From Cargo 1.100, `cargo install` uses the lockfile packaged with the crate by default; earlier versions ignore it unless `--locked` is passed. Use a scheduled CI job with `cargo update` to catch breakage from newer dependency versions.
 
 ## Auto Traits Are Part of the API
 
@@ -228,7 +228,8 @@ Package contents matter independently of local compilation: `cargo package --lis
 | 1.85 | Edition 2024: new Cargo key names required; `default-features` inheritance rule |
 | 1.90 | `cargo publish --workspace` |
 | 1.91 | `build.build-dir`; `cargo publish` no longer leaves `.crate` files in `target/package` when `build-dir` is set |
+| 1.93 | `cargo publish` leaves no `.crate` file as a final artifact regardless of `build-dir`; use `cargo package` |
 | 1.99 | Edition 2024 members can turn off `default-features` inherited from `[workspace.dependencies]` |
-| 1.100 | `[lints.cargo]` and `cargo::unused_dependencies` |
+| 1.100 | `[lints.cargo]` and `cargo::unused_dependencies`; `cargo install` uses the packaged lockfile by default |
 
 Per-release details live in [the versions index](../versions/index.md).

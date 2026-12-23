@@ -1,6 +1,6 @@
 # Couchbase Server Versions
 
-Checked: 2026-11-27 against the Couchbase Software Lifecycle Schedules (https://www.couchbase.com/support-policy/EOL/, page dated November 17, 2026) and the Enterprise Software Support Policy (https://www.couchbase.com/support-policy/enterprise-software/, page dated October 19, 2026).
+Checked: 2026-11-27 against the Couchbase Software Lifecycle Schedules (https://www.couchbase.com/support-policy/EOL/, page dated November 17, 2026) and the Enterprise Software Support Policy (https://www.couchbase.com/support-policy/enterprise-software/, page dated October 19, 2026). Latest maintenance releases of 8.0 and 7.6: 2026-12-23, from their release notes.
 
 ## Support Status
 
@@ -8,14 +8,15 @@ Couchbase Server is versioned `major.minor.maintenance`. Lifecycle is tracked pe
 
 | Series | Release type | GA | End of Full Maintenance | End of Life | Latest maintenance release seen | File |
 |---|---|---|---|---|---|---|
-| 8.0 | Major | Oct 2025 | Oct 2028 | Oct 2028 | 8.0.4 (November 2026) | [8.0](8.0.md) |
-| 7.6 | Minor | Mar 2024 | Mar 2027 | Mar 2027 (the 7.6 release notes banner gives March 31, 2027) | 7.6.13 (November 2026) | [7.6](7.6.md) |
+| 8.0 | Major | Oct 2025 | Oct 2028 | Oct 2028 | 8.0.5 (December 2026) | [8.0](8.0.md) |
+| 7.6 | Minor | Mar 2024 | Mar 2027 | Mar 2027 (the 7.6 release notes banner gives March 31, 2027) | 7.6.14 (December 2026) | [7.6](7.6.md) |
 | 7.2 | Minor | Jun 2023 | Jul 2026 | Jul 2026 (ended before 2026-11-27) | 7.2.8 (August 2025) per the 7.2 release notes | [7.2](7.2.md) |
 
 Notes:
 
 - 7.2 is covered only as the most recent series that reached End of Life, to support upgrade paths. Treat any 7.2 cluster as unsupported.
-- 7.6 reaches End of Life on March 31, 2027, four months after the check date. Plan 7.6 clusters onto 8.0.
+- 7.6 reaches End of Life on March 31, 2027. Plan 7.6 clusters onto 8.0.
+- Skip 8.0.4 and 7.6.13 on clusters with Analytics replicas and about 8 or more Analytics partitions per node. Replicas can disconnect repeatedly, and collections can roll back and reload from the start (MB-76251). 8.0.5 and 7.6.14 fix it; during a rolling upgrade, nodes still on 8.0.4 or 7.6.13 keep the lower connection limit that causes it until they are upgraded.
 - The lifecycle page lists no 8.1 or 9.0 series on 2026-11-27. One 8.0 release note (MB-67849) mentions builds "through 8.1.0", so an 8.1 series may follow; check the lifecycle page before stating that 8.0 is the latest.
 - The support policy applies to Enterprise Edition under subscription. Community Edition gets no vendor support or hot fixes, and the editions page says it does not include the latest bug fixes.
 - Couchbase Capella supports Server 8.0 and 7.6 for new clusters on the check date and patches each version for 36 months from GA. See [managed-services.md](../managed-services.md).
@@ -104,9 +105,9 @@ Generic procedure:
 
 - Couchbase Software Lifecycle Schedules — https://www.couchbase.com/support-policy/EOL/ — checked 2026-11-27
 - Couchbase Enterprise Software Support Policy — https://www.couchbase.com/support-policy/enterprise-software/ — checked 2026-11-27
-- Release Notes for Couchbase Server 8.0 — https://docs.couchbase.com/server/current/release-notes/relnotes.html — checked 2026-11-27
+- Release Notes for Couchbase Server 8.0 — https://docs.couchbase.com/server/current/release-notes/relnotes.html — checked 2026-11-27 (8.0.5: 2026-12-23)
 - What's New in Version 8.0 — https://docs.couchbase.com/server/current/introduction/whats-new.html — checked 2026-11-27
-- Release Notes for Couchbase Server 7.6 — https://docs.couchbase.com/server/7.6/release-notes/relnotes.html — checked 2026-11-27
+- Release Notes for Couchbase Server 7.6 — https://docs.couchbase.com/server/7.6/release-notes/relnotes.html — checked 2026-11-27 (7.6.14: 2026-12-23)
 - What's New in Version 7.6 — https://docs.couchbase.com/server/7.6/introduction/whats-new.html — checked 2026-11-27
 - Release Notes for Couchbase Server 7.2 — https://docs.couchbase.com/server/7.2/release-notes/relnotes.html — checked 2026-11-27
 - What's New in Version 7.2 — https://docs.couchbase.com/server/7.2/introduction/whats-new.html — checked 2026-11-27

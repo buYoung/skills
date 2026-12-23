@@ -6,11 +6,32 @@ showing each description attempt with check/x for each test case.
 Distinguishes between train and test queries.
 """
 
+# Local modification: show queries without a verdict and failed runs apart from
+# wrong results.
+
 import argparse
 import html
 import json
 import sys
 from pathlib import Path
+
+
+def result_cell(result: dict, extra_class: str = "") -> str:
+    """Render one query result: pass, fail, or a dash when no run had a verdict."""
+    runs = result.get("runs", 0)
+    if runs == 0:
+        icon, css_class = "–", ""
+    elif result.get("pass", False):
+        icon, css_class = "✓", "pass"
+    else:
+        icon, css_class = "✗", "fail"
+
+    rate = f"{result.get('triggers', 0)}/{runs}"
+    if result.get("errors"):
+        rate += f" +{result['errors']} err"
+
+    classes = " ".join(c for c in ("result", extra_class, css_class) if c)
+    return f'                <td class="{classes}">{icon}<span class="rate">{rate}</span></td>\n'
 
 
 def generate_html(data: dict, auto_refresh: bool = False, skill_name: str = "") -> str:
@@ -148,18 +169,21 @@ def generate_html(data: dict, auto_refresh: bool = False, skill_name: str = "") 
 <body>
     <h1>""" + title_prefix + """Skill Description Optimization</h1>
     <div class="explainer">
-        <strong>Optimizing your skill's description.</strong> This page updates automatically as Claude tests different versions of your skill's description. Each row is an iteration — a new description attempt. The columns show test queries: green checkmarks mean the skill triggered correctly (or correctly didn't trigger), red crosses mean it got it wrong. The "Train" score shows performance on queries used to improve the description; the "Test" score shows performance on held-out queries the optimizer hasn't seen. When it's done, Claude will apply the best-performing description to your skill.
+        <strong>Optimizing your skill's description.</strong> This page updates automatically as Claude tests different versions of your skill's description. Each row is an iteration — a new description attempt. The columns show test queries: green checkmarks mean the skill triggered correctly (or correctly didn't trigger), red crosses mean it got it wrong. A dash means no run of the query finished with a result, and "err" counts runs that failed or timed out; neither is counted in the scores, but failed runs can still skew them. The "Train" score shows performance on queries used to improve the description; the "Test" score shows performance on held-out queries the optimizer hasn't seen. When it's done, Claude will apply the best-performing description to your skill.
     </div>
 """]
 
     # Summary section
     best_test_score = data.get('best_test_score')
     best_train_score = data.get('best_train_score')
+    uncertain_note = ""
+    if data.get("best_is_uncertain"):
+        uncertain_note = '\n        <p class="fail">Failed runs could have changed which description scored best.</p>'
     html_parts.append(f"""
     <div class="summary">
         <p><strong>Original:</strong> {html.escape(data.get('original_description', 'N/A'))}</p>
         <p class="best"><strong>Best:</strong> {html.escape(data.get('best_description', 'N/A'))}</p>
-        <p><strong>Best Score:</strong> {data.get('best_score', 'N/A')} {'(test)' if best_test_score else '(train)'}</p>
+        <p><strong>Best Score:</strong> {data.get('best_score', 'N/A')} {'(test)' if best_test_score else '(train)'}</p>{uncertain_note}
         <p><strong>Iterations:</strong> {data.get('iterations_run', 0)} | <strong>Train:</strong> {data.get('train_size', '?')} | <strong>Test:</strong> {data.get('test_size', '?')}</p>
     </div>
 """)
@@ -217,7 +241,7 @@ def generate_html(data: dict, auto_refresh: bool = False, skill_name: str = "") 
         test_total = h.get("test_total")
         description = h.get("description", "")
         train_results = h.get("train_results", h.get("results", []))
-        test_results = h.get("test_results", [])
+        test_results = h.get("test_results") or []  # null when nothing was held out
 
         # Create lookups for results by query
         train_by_query = {r["query"]: r for r in train_results}
@@ -264,27 +288,11 @@ def generate_html(data: dict, auto_refresh: bool = False, skill_name: str = "") 
 
         # Add result for each train query
         for qinfo in train_queries:
-            r = train_by_query.get(qinfo["query"], {})
-            did_pass = r.get("pass", False)
-            triggers = r.get("triggers", 0)
-            runs = r.get("runs", 0)
-
-            icon = "✓" if did_pass else "✗"
-            css_class = "pass" if did_pass else "fail"
-
-            html_parts.append(f'                <td class="result {css_class}">{icon}<span class="rate">{triggers}/{runs}</span></td>\n')
+            html_parts.append(result_cell(train_by_query.get(qinfo["query"], {})))
 
         # Add result for each test query (with different background)
         for qinfo in test_queries:
-            r = test_by_query.get(qinfo["query"], {})
-            did_pass = r.get("pass", False)
-            triggers = r.get("triggers", 0)
-            runs = r.get("runs", 0)
-
-            icon = "✓" if did_pass else "✗"
-            css_class = "pass" if did_pass else "fail"
-
-            html_parts.append(f'                <td class="result test-result {css_class}">{icon}<span class="rate">{triggers}/{runs}</span></td>\n')
+            html_parts.append(result_cell(test_by_query.get(qinfo["query"], {}), "test-result"))
 
         html_parts.append("            </tr>\n")
 

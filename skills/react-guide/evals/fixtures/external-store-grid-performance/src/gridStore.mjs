@@ -4,6 +4,7 @@ export function createGridStore(initialRows) {
   const globalListeners = new Set();
   const idListeners = new Set();
   const rowListeners = new Map();
+  let snapshot = null;
 
   function emitRow(id) {
     for (const listener of rowListeners.get(id) ?? []) listener();
@@ -11,7 +12,7 @@ export function createGridStore(initialRows) {
   }
 
   return {
-    getSnapshot: () => ({ ids, rows }),
+    getSnapshot: () => (snapshot ??= { ids, rows: new Map(rows) }),
     subscribe: (listener) => {
       globalListeners.add(listener);
       return () => globalListeners.delete(listener);
@@ -31,10 +32,12 @@ export function createGridStore(initialRows) {
     updatePrice(id, price) {
       const current = rows.get(id);
       rows.set(id, Object.freeze({ ...current, price }));
+      snapshot = null;
       emitRow(id);
     },
     replaceIds(nextIds) {
       ids = nextIds;
+      snapshot = null;
       for (const listener of idListeners) listener();
       for (const listener of globalListeners) listener();
     }

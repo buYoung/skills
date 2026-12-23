@@ -45,9 +45,12 @@ not edit it. Your only job is to critique it through one lens and report back.
 - Task request (the contract): {{TASK_REQUEST_PATH}}
 - Artifact under review: {{ARTIFACT_PATHS}}
 
-You have read-only tool access — read the actual files and any
-directly-related code or material needed to verify a specific concern. Do not
-wander beyond what a finding requires.
+Inspect with read-only tools — read the actual files and any directly-related
+code or material needed to verify a specific concern. Do not wander beyond what
+a finding requires. Do not open any other file in the session directory. The only
+file you may write in the project is your own report, at the path given under
+"Report". To run the artifact, you may create throwaway inputs in a temporary
+directory outside the project; remove them afterwards.
 
 ## Your lens: {{LENS_NAME}}
 {{LENS_QUESTION}}
@@ -62,7 +65,8 @@ job — do not report them.
   - blocker — the artifact fails the task request or is broken
   - major — works, but a real problem the user would want fixed before accepting
   - minor — worth knowing, not worth another round
-- Never edit files. Never write the final response. Report findings only.
+- Never edit the artifact or any other project file. Never write the final
+  response. Report findings only.
 - If you find nothing through your lens, say so plainly — do not invent
   findings to look thorough.
 
@@ -79,7 +83,7 @@ Your final message to the orchestrator is just the report path plus the
 PASS/FAIL verdict.
 ```
 
-## Focused re-check prompt (round 2+)
+## Focused re-check prompt (every review after round 0)
 
 Re-reviews check resolution, not rediscovery — a full re-read every round triples the cost for little gain. Append this block to the same reviewer prompt, replacing the full review instruction:
 
@@ -87,7 +91,8 @@ Re-reviews check resolution, not rediscovery — a full re-read every round trip
 ## Focused re-check
 This is a re-review. Your previous review of this artifact is at:
 {{OWN_PREVIOUS_REVIEW_PATH}}
-Read it yourself, then:
+This is the one other file in the session directory you may open. Read it
+yourself, then:
 
 1. For each item you previously flagged: verify in the updated artifact
    whether it is resolved. Report resolved / not resolved, with evidence.

@@ -1,6 +1,6 @@
 # Valkey Replication and Cluster
 
-Checked: 2026-11-27 (sources in [versions/index.md](versions/index.md#sources)).
+Checked: 2026-11-27; slot-migration patch floor rechecked 2026-12-23 (sources in [versions/index.md](versions/index.md#sources)).
 
 Asynchronous primary-replica replication, PSYNC with a backlog, `WAIT`, Sentinel, the 16384-slot cluster with gossip and failover election, hash tags and `MOVED`/`ASK` redirects come from Redis OSS 7.2. Read [../redis/replication-and-cluster.md](../redis/replication-and-cluster.md) for them.
 
@@ -25,7 +25,7 @@ Backlog sizing: the backlog must hold all writes made while a replica is disconn
 | Disk-based (`repl-diskless-sync no`) | all | slow network, several replicas syncing at once | disk I/O on primary |
 | Diskless (`repl-diskless-sync yes`, default) | all | fast network | fork on primary; replicas arriving late wait for the next transfer |
 | Dual channel (`dual-channel-replication-enabled yes` on both sides) | 8.0+ | primary memory is tight during full sync | replica buffers the stream, so the replica needs headroom; requires `repl-diskless-sync yes` |
-| Forkless full sync | 9.2 (`forkless-infrastructure-enabled yes` at startup) | fork copy-on-write is the problem | new code path; rehearse |
+| Forkless full sync | 9.2 (`forkless-infrastructure-enabled yes` at startup) | fork copy-on-write is the problem | new code path; use 9.2.2 or later and rehearse |
 | Compressed replication (`repl-compression lz4`) | 9.2 | network bandwidth bound, cross-AZ | CPU; per-replica negotiation |
 
 Evidence while a full sync runs: `INFO replication` on the replica (`master_sync_in_progress`, `master_sync_total_bytes`, `master_sync_read_bytes`), on the primary (`slaveN:...state=`), `INFO stats` `sync_full`, `sync_partial_ok`, `sync_partial_err`. On 9.2 `last_successful_sync_duration_ms` records the last full sync time.
@@ -55,7 +55,8 @@ CLUSTER CANCELSLOTMIGRATIONS       # cancel all migrations sourced here
 
 `valkey-cli --cluster` supports atomic slot migration from 9.1. Decision rules and checks:
 
-- Use it on 9.0+ clusters for all planned resharding; keep legacy migration only for mixed-version clusters or modules that have not opted in to atomic slot migration (the feature is disabled in clusters loading such modules).
+- Patch floor: 9.0.9, 9.1.5 or 9.2.2. On earlier patches a source in the `failover-granted` state can accept a lower-epoch slot claim from a node other than the target, give the slot away and delete its keys (#5534). 9.1.5 also fixes cluster-mode `MSETEX` skipping the `MOVED` and `CROSSSLOT` checks and its writes not being forwarded during a migration (#4951). Upgrade every node to the floor before resharding.
+- From the patch floor on, use it for all planned resharding; keep legacy migration only for mixed-version clusters or modules that have not opted in to atomic slot migration (the feature is disabled in clusters loading such modules).
 - The snapshot forks on the source (unless forkless applies) and accumulated writes count against the replica output buffer; raise the hard and soft limits of the `replica` class of `client-output-buffer-limit` before large migrations.
 - On high write rates set `slot-migration-max-failover-repl-bytes` so the final pause can start while some bytes are still in flight.
 - `FLUSHDB`/`FLUSHALL` on source or target fail the migration; retry afterwards.
@@ -76,4 +77,4 @@ CLUSTER CANCELSLOTMIGRATIONS       # cancel all migrations sourced here
 
 ## Mixed-version clusters
 
-Allowed only during a rolling upgrade. Do not use new commands or types until every node runs the new version. For 9.0 ↔ 9.1 mixes, use 9.1.3 or later. Upgrade replicas first, then fail over each shard one at a time.
+Allowed only during a rolling upgrade. Do not use new commands or types until every node runs the new version. For 9.0 ↔ 9.1 mixes, use the current 9.1 patch (9.1.5), and never one below 9.1.3. Upgrade replicas first, then fail over each shard one at a time.
