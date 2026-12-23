@@ -1,6 +1,6 @@
 # DynamoDB Local and the Service
 
-Checked: 2026-11-27 against the DynamoDB local usage notes and a run of `amazon/dynamodb-local:latest` reporting `Version: 3.3.2`. Release details: [versions/local-3.x.md](versions/local-3.x.md), [versions/local-2.x.md](versions/local-2.x.md).
+Checked: 2026-11-27 against the DynamoDB local usage notes and a run of `amazon/dynamodb-local:latest` reporting `Version: 3.3.2`; ExtendDB 1.0 checked 2026-12-23. Release details: [versions/local-3.x.md](versions/local-3.x.md), [versions/local-2.x.md](versions/local-2.x.md).
 
 DynamoDB local is a downloadable implementation of the DynamoDB API (JAR, Docker image `amazon/dynamodb-local`, Maven artifact, CloudShell alias) for development and tests. It is not a scaled-down service: it has no partitions, no capacity enforcement, no Regions, and no backup or replication features. Use it to test request syntax, data access code, and expression logic; test capacity, throttling, consistency timing, security, and operations on the service.
 
@@ -48,7 +48,7 @@ Credentials must be present but need not be valid; the access key ID may contain
 | Transactions | Can throw `TransactionConflictException` | Never throws it; mock conflicts | Usage notes |
 | Table names | Case-sensitive | Usage notes: case-insensitive. In 3.3.2, `CreateTable orders` while `Orders` exists fails with `InternalFailure` (HTTP 500, retried by the CLI; the log shows SQLite `table "orders" already exists`), but `DescribeTable orders` returns `ResourceNotFoundException` (conflict) | Usage notes vs container output |
 | Item collection metrics | Returned | Null (3.3.2 response body `{}` with `ReturnItemCollectionMetrics=SIZE` on an LSI table) | Usage notes; container output |
-| Streams | Shards follow partitions | No partitions; shard behavior differs | Usage notes |
+| Streams | Shards follow partitions | No partitions; shard behavior differs. In 3.3.2, `GetShardIterator` with `AT_TIMESTAMP` fails with `InternalFailure` (HTTP 500); `TRIM_HORIZON` and `LATEST` work | Usage notes; container output |
 | PartiQL `Limit` on `ExecuteStatement` | Honored | Usage notes: ignored. The release history lists "Support for Limit Operation" for PartiQL in 1.22.0 (2023-06-08), and 3.3.2 honored `Limit=1` on a two-item table: one item and a `NextToken` that returned the second. The usage-notes line looks stale (inference) | Usage notes vs release history and container output |
 | Tagging | Supported | `UnknownOperationException: Tagging is not currently supported in DynamoDB Local.` | Usage notes; container output |
 | PITR and continuous backups | Supported | `UnknownOperationException` | Usage notes; container output |
@@ -81,7 +81,13 @@ Credentials must be present but need not be valid; the access key ID may contain
 
 ## ExtendDB
 
-Since 2026-11-18 the Developer Guide also documents ExtendDB, an open-source adapter that serves the DynamoDB API from SQLite or PostgreSQL. It is managed by AWS but contains no DynamoDB code. The `extenddb/extenddb-dev` image needs no Java, serves plain HTTP, verifies SigV4 signatures, and grants every seeded credential full access; use it for development and CI only. A durable `extenddb-postgres` image adds TLS and access control. Its behavior differences are published in the ExtendDB repository, not in the Developer Guide; check them before switching test suites (not verified in this reference).
+Since 2026-11-18 the Developer Guide also documents ExtendDB, an open-source adapter that serves the DynamoDB API from a database you choose. Version 1.0 (November 2026) supports PostgreSQL, SQLite, Cassandra, and MongoDB, and AWS calls it the first release for production use. It is managed by AWS but contains no DynamoDB code. The `extenddb/extenddb-dev` image runs on SQLite, needs no Java, serves plain HTTP, verifies SigV4 signatures, and grants every seeded credential full access; use it for development and CI only. A durable `extenddb-postgres` image adds TLS and access control. The Developer Guide only links to the list of behavior differences, which is kept in the ExtendDB repository: [Differences from DynamoDB](https://github.com/ExtendDB/extenddb/blob/main/docs/differences-from-dynamodb.md). Read it before switching test suites.
+
+Checked on `extenddb/extenddb-dev:1.3.0` (container output, 2026-12-23):
+
+- It listens on port 18080. Publish it on loopback only (`docker run -p 127.0.0.1:18080:18080 extenddb/extenddb-dev:1.3.0`), because the default key pair is public and has full access. On a shared host or CI runner, set `EXTENDDB_DEV_DISABLE_EXAMPLE_CREDENTIAL=1` with your own `EXTENDDB_DEV_ACCESS_KEY_ID` and `EXTENDDB_DEV_SECRET_ACCESS_KEY`. Sign requests with the AWS documentation example key pair that the image prints at startup; a wrong secret key fails with `InvalidSignatureException`, while DynamoDB local accepts any secret key.
+- `CreateBackup` and `GetShardIterator` with `AT_TIMESTAMP` work, unlike on DynamoDB local 3.3.2. A stream has four fixed shards (DynamoDB local: one), so read every shard. With the default file storage `CreateBackup` returns `CREATING`, as the service does; with `:memory:` it returns `AVAILABLE` at once, so polling code is not exercised.
+- Point-in-time recovery, global tables, resource policies, and Contributor Insights are not implemented (differences list).
 
 ## Common Mistakes
 

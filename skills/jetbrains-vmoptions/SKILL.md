@@ -1,7 +1,7 @@
 ---
 name: jetbrains-vmoptions
 description: >
-  Diagnose and tune JetBrains IDE VM options against the IDE's actual boot runtime, including bundled or custom JetBrains Runtime (JBR) 17, 21, and 25. Use whenever a user asks about JetBrains IDE performance, freezes, startup or indexing speed, memory pressure, garbage collection, heap sizing, `.vmoptions`, or IntelliJ IDEA, WebStorm, PyCharm, GoLand, Rider, CLion, PhpStorm, RubyMine, RustRover, or DataGrip JVM tuning. Distinguish the IDE process from project JDK, Gradle, build, test, and remote-backend processes; propose evidence-based minimal changes, confirm effective flags after restart, and provide rollback and before/after measurement steps.
+  Diagnose and tune JetBrains IDE VM options against the IDE's actual boot runtime, including bundled or custom JetBrains Runtime (JBR) 17, 21, and 25. Use whenever a user asks about JetBrains IDE performance, freezes, startup or indexing speed, memory pressure, garbage collection, heap sizing, `.vmoptions`, or IntelliJ IDEA, WebStorm, PyCharm, GoLand, Rider, CLion, PhpStorm, RubyMine, RustRover, or DataGrip JVM tuning. Distinguish the IDE process from project JDK, Gradle, build, test, and remote-backend processes; propose evidence-based minimal changes, confirm effective flags after restart, and provide rollback and before/after measurement steps. Not for freezes or slowness caused by the code of a plugin the user is developing; use jetbrains-plugin-development for those.
 ---
 
 # JetBrains IDE VM Options
@@ -63,7 +63,16 @@ Default to an add/change/remove list against the confirmed current settings. Pre
 
 Recommend one change purpose at a time. Do not use fixed large heaps, `-Xms = -Xmx`, lower compilation tiers, or forced compiler/GC thread counts as generic optimizations. State the observed condition that justifies them and their costs.
 
-Keep `-XX:-UseBASE64Intrinsics` through cleanup, duplicate removal, A/B comparison, and rollback until JetBrains' Java4Shell (CVE-2026-114938) advisory states that the confirmed IDE build bundles a JBR with the upstream fix. Per the advisory published 2026-11-24, updated IDEs add it to their default options and users without the update add it manually; a manual line that repeats the default is redundant but harmless. Never suggest `-XX:UseAVX=2`: JetBrains warns that it prevents JBR 25 from starting on ARM64. See [security mitigation options](references/prerequisite-check.md#security-mitigation-options).
+Decide on `-XX:-UseBASE64Intrinsics`, the mitigation for Java4Shell (CVE-2026-114938), from the boot runtime version that the process runs, not from the IDE version:
+
+- **JBR 25.0.5.1 or later:** the runtime contains the upstream fix, so the option is not needed. Do not report its absence as a missing mitigation. A manual line is harmless and can be removed.
+- **ARM64, including Apple Silicon:** not affected, whatever the runtime version, because the vulnerable routine exists only on x86-64. A manual line is harmless and can be removed; the IDE may still supply the same option by default. The rules below that keep or add the option are for x86-64.
+- **JBR 25 below 25.0.5.1:** keep the option through cleanup, duplicate removal, A/B comparison, and rollback, and add it manually if the IDE's default options do not supply it. This includes a newer IDE that no longer ships the default but runs on an older custom boot runtime.
+- **JBR 21:** build 21.0.13.1 b1163.136 and later contain the fix. Apply the same keep rule to earlier builds.
+- **JBR 17:** apply the same keep rule until JetBrains states that the confirmed JBR build contains the upstream fix.
+- **Non-JBR boot runtime:** apply the same keep rule until the vendor's advisory lists the confirmed build as fixed.
+
+Never suggest `-XX:UseAVX=2`: JetBrains warns that it prevents JBR 25 from starting on ARM64. See [security mitigation options](references/prerequisite-check.md#security-mitigation-options).
 
 ### 6. Include application, verification, and rollback
 
@@ -79,9 +88,9 @@ Unless the user explicitly requests a full file, return:
 
 1. **Confirmed environment** — IDE, actual boot runtime/build/path, bundled or custom status, OS/architecture, target process, and unknowns.
 2. **Evidence and diagnosis** — observations, likely cause, alternatives, and the provenance of version-sensitive facts.
-3. **Proposed delta** — options to add, change, or remove, with reason, applicability, and trade-off. Say “no VM option change yet” when evidence does not support one. Do not list `-XX:-UseBASE64Intrinsics` under removals while the Java4Shell rule in step 5 applies.
+3. **Proposed delta** — options to add, change, or remove, with reason, applicability, and trade-off. Say “no VM option change yet” when evidence does not support one. Do not list `-XX:-UseBASE64Intrinsics` under removals while step 5 says to keep it.
 4. **Apply and verify** — exact settings location, restart requirement, and effective-value checks.
-5. **Rollback** — how to restore the captured baseline, keeping `-XX:-UseBASE64Intrinsics` if it is present and the step 5 rule applies.
+5. **Rollback** — how to restore the captured baseline, keeping `-XX:-UseBASE64Intrinsics` if it is present and step 5 says to keep it.
 6. **Before/after comparison** — target metric and controlled A/B procedure, or a link to the relevant steps.
 
 When a full configuration is requested, require the current effective/original options first, preserve required IDE options, annotate only the intended changes, and still provide the delta separately.
@@ -93,7 +102,7 @@ When a full configuration is requested, require the current effective/original o
 - Verify platform- and build-dependent flags against the exact runtime binary before recommending them.
 - Distinguish option recognition, option activation, and measured improvement.
 - Report when a collector or diagnostic facility is absent from a particular JBR build.
-- State when only this package's JBR 25.0.4.1 (`b635.79`, macOS aarch64) default-collector check and JBR 25.0.4 source inspection are available and other builds, platforms, or performance outcomes remain unverified.
+- State when only this package's macOS aarch64 default-collector checks (JBR 17.0.14 `b1367.22`, 21.0.9 `b1038.91`, 25.0.4.1 `b635.79`, and 25.0.5.1 `b635.102`) and the source revisions linked in the references are available and other builds, platforms, or performance outcomes remain unverified.
 
 ## Scope
 

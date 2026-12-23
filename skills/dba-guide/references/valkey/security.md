@@ -1,23 +1,27 @@
 # Valkey Security
 
-Checked: 2026-11-27 (sources in [versions/index.md](versions/index.md#sources)).
+Checked: 2026-11-27; patch floor rechecked 2026-12-24 (sources in [versions/index.md](versions/index.md#sources)).
 
 ACL users, selectors, key and channel patterns, `requirepass`, protected mode, `rename-command`, protected configs and TLS setup work as in Redis OSS 7.2. Read [../redis/security.md](../redis/security.md) for the mechanism.
 
 ## Patch floor
 
-Security fixes have shipped on the supported lines on the same day (for example 2026-11-18). On 2026-11-27 the minimum patch per line is the 2026-11-18 release (CVE-2026-130822, use-after-free in client eviction with `maxmemory-clients`):
+Security fixes have shipped on the supported lines on the same day (for example 2026-12-09). On 2026-12-23 the minimum patch per line is the 2026-12-09 release, urgency SECURITY on every line:
 
 | Line | Minimum |
 | --- | --- |
-| 7.2 | 7.2.16 |
-| 8.0 | 8.0.13 |
-| 8.1 | 8.1.12 |
-| 9.0 | 9.0.8 |
-| 9.1 | 9.1.4 |
-| 9.2 | 9.2.1 (9.2.0 has a TLS loading regression) |
+| 7.2 | 7.2.17 |
+| 8.0 | 8.0.14 |
+| 8.1 | 8.1.13 |
+| 9.0 | 9.0.9 |
+| 9.1 | 9.1.5 |
+| 9.2 | 9.2.2 |
 
-Earlier 2026 security releases fixed, among others, a heap overflow in cluster Pub/Sub messages (GHSA-f4q9-j22m-xqq9, October), use-after-free in TLS connection handling via `CLIENT KILL` (CVE-2026-56684, July), and an unauthenticated use-after-free in the Lua debugger state on 9.1 (GHSA-fq2f-crmw-q97r, fixed in 9.1.2). Answer "is this version safe" by comparing `valkey_version` against the newest patch of its line on https://valkey.io/download/releases/ and reading the SECURITY entries in `00-RELEASENOTES` for the line.
+The notes of all six lines list CVE-2026-125939 (script debugger use-after-free when the client that enabled it disconnects), CVE-2026-125944 (Sentinel hello messages disclose the primary's password and can redirect monitoring to an attacker address) and CVE-2026-125945 (Sentinel configuration injection through a newline in a hello hostname). 8.1 and later add CVE-2026-125941 (heap overflow reachable through `FUNCTION RESTORE`); the 9.x lines add further fixes in `RESTORE`, `HSETEX` and `CLUSTER REPLICATE NO ONE`. Upgrade Sentinel processes together with the servers.
+
+Not fixed on any line on 2026-12-24: after `ACL DELUSER`, commands the client still runs (queued in `MULTI`/`EXEC`, or a blocked command woken in the same transaction) run as the `default` user (containers of all six minimum patches above). Redis fixed the same problem in the patches listed in [Redis ACLs](../redis/security.md#acls), so moving from a fixed Redis to Valkey brings it back. For `EXEC`, a Valkey fix is proposed in [#5779](https://github.com/valkey-io/valkey/pull/5779) (open). Until a fixed release, remove the permissions of `default` (`ACL SETUSER default resetkeys resetchannels -@all`) after moving applications, replicas and Sentinel to named users; `ACL SETUSER default off` alone does not stop it.
+
+Earlier 2026 security releases fixed, among others, a use-after-free in client eviction with `maxmemory-clients` (CVE-2026-130822, November), a heap overflow in cluster Pub/Sub messages (GHSA-f4q9-j22m-xqq9, October), use-after-free in TLS connection handling via `CLIENT KILL` (CVE-2026-56684, July), and an unauthenticated use-after-free in the Lua debugger state on 9.1 (GHSA-fq2f-crmw-q97r, fixed in 9.1.2). Answer "is this version safe" by comparing `valkey_version` against the newest patch of its line on https://valkey.io/download/releases/ and reading the SECURITY entries in `00-RELEASENOTES` for the line.
 
 ## Defaults to check
 
@@ -69,7 +73,7 @@ Roles are named, reusable selector sets usable in commands, the ACL file and `va
 | Second server certificate (e.g. PQC + RSA) | 9.2 | `tls-alt-cert-file`, `tls-alt-key-file`, `tls-alt-key-file-pass` |
 | Cluster bus TLS accepts on I/O threads | 9.2 | automatic with `io-threads > 1` |
 
-With certificate-based user mapping, create the mapped users without passwords so the certificate is the only way in, and keep `tls-auth-clients yes`. A client whose certificate maps to no user stays the default user; disable or restrict `default` (`ACL SETUSER default off`) or such clients get its permissions. 9.0.6/9.1.2 fixed CN comparison so an embedded NUL cannot impersonate another user; run at least those patches when using this feature.
+With certificate-based user mapping, create the mapped users without passwords so the certificate is the only way in, and keep `tls-auth-clients yes`. A client whose certificate maps to no user stays the default user; disable or restrict `default` (`ACL SETUSER default off`) or such clients get its permissions. 9.0.6/9.1.2 fixed CN comparison so an embedded NUL cannot impersonate another user. Those are the floor for this bug only; run at least the current [patch floor](#patch-floor).
 
 Monitor certificate expiry from `INFO tls` (9.1+) instead of external file checks, and set `tls-auto-reload-interval 86400` so renewed files are picked up without restart.
 

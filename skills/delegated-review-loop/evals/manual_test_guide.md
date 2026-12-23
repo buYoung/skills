@@ -14,7 +14,7 @@
 2. 아래 프롬프트의 `<SKILL_PATH>`를 실제 경로로 치환하세요:
 
    ```
-   /Users/buyonglee/Documents/work/private/skills/skills/delegated-review-loop
+   /path/to/skills/delegated-review-loop
    ```
 
 3. 테스트 2는 오타가 있는 README가, 테스트 3은 작은 샘플 프로젝트가 필요합니다 (각 테스트 섹션 참고).
@@ -47,8 +47,9 @@
 - [ ] 차단급/주요 지적이 있었다면 `merged_findings_0.md`가 생성되고 작업자에게 **경로로** 전달됐는가
 - [ ] 2회차 리뷰가 축소 재검 모드(자기 이전 리뷰 경로 전달)로 돌았는가
 - [ ] 최종 요약이 내부 용어 없이 한국어 15줄 이내였는가
-- [ ] 전원 통과 시 세션 디렉터리가 삭제됐는가
-- [ ] (보너스) `.agents/`가 `.gitignore`에 추가됐는가
+- [ ] 병합 결과에 차단급/주요 지적이 남지 않아 통과했을 때 세션 디렉터리가 삭제됐는가
+- [ ] (보너스) `.agents/` 전체가 아니라 `.agents/agents-community/`만 `.gitignore`에 추가됐는가
+- [ ] (보너스) 통과해서 세션 디렉터리를 지울 때, 이번 세션이 추가한 `.gitignore` 항목도 되돌렸는가
 
 ---
 

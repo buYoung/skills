@@ -1,6 +1,6 @@
 # DynamoDB Global Tables, Streams, and TTL
 
-Checked: 2026-11-27. Applies to global tables version 2019.11.21; for legacy 2017.11.29 tables see [versions/global-tables-2017.11.29.md](versions/global-tables-2017.11.29.md). MRSC dates are in [versions/2025.md](versions/2025.md); multi-account global tables and replica disassociation in [versions/2026.md](versions/2026.md).
+Checked: 2026-11-27; MRSC conversion, MRSC Regions, and `GetShardIterator` rechecked 2026-12-23. Applies to global tables version 2019.11.21; for legacy 2017.11.29 tables see [versions/global-tables-2017.11.29.md](versions/global-tables-2017.11.29.md). MRSC dates are in [versions/2025.md](versions/2025.md) and, for converting tables that hold data, [versions/2026.md](versions/2026.md); multi-account global tables and replica disassociation in [versions/2026.md](versions/2026.md).
 
 Contents: choosing a consistency mode; creating and changing global tables; settings synchronization; capacity and quotas; failover and testing; DynamoDB Streams; Kinesis Data Streams; TTL; zero-ETL and analytics feeds; common mistakes.
 
@@ -9,13 +9,13 @@ Contents: choosing a consistency mode; creating and changing global tables; sett
 | Property | MREC (default) | MRSC |
 |---|---|---|
 | Replication | Asynchronous, typically within a second | Synchronous to at least one other Region before success |
-| Regions | Any Region, as many as the partition has | Exactly three: three replicas, or two replicas and a witness, from the supported list (15 Regions on 2026-11-27, including us-east-1, us-east-2, us-west-2, eu-west-1, ap-northeast-1) |
+| Regions | Any Region, as many as the partition has | Exactly three: three replicas, or two replicas and a witness, from the supported list (15 Regions on 2026-12-23, including us-east-1, us-east-2, us-west-2, eu-west-1, ap-northeast-1) |
 | Concurrent writes to one item | Last writer wins per item (internal timestamp) | Second writer gets `ReplicatedWriteConflictException`; retry succeeds once the other write finishes |
 | Strong reads | Current only for writes made in the same Region | Latest version in every replica |
 | Conditional writes | Evaluated against the local Region's version | Evaluated against the latest version |
-| RPO on Region loss | Replication delay, usually seconds | Zero |
+| RPO on Region loss | Replication delay, usually seconds | Zero, once every new replica and the witness are `ACTIVE` |
 | Latency | Lower | Higher writes and strong reads; depends on Region distance |
-| Creation | Add a replica to an existing table with data | Convert an empty table; no writes during conversion |
+| Creation | Add a replica to an existing table with data | Convert a single-Region table, empty or (since 2026-12-14) with data; it keeps serving non-transactional reads and writes. See [Converting a Table to MRSC](#converting-a-table-to-mrsc) |
 | Changing membership | Add or remove replicas any time; disassociate a replica to keep it as a standalone table | Cannot add replicas or remove a single replica or witness; removing two members converts the last to a single-Region table |
 | TTL | Supported, synchronized, deletes replicated | Not supported |
 | LSIs | Supported | Not supported (GSIs supported, eventually consistent) |
@@ -24,7 +24,7 @@ Contents: choosing a consistency mode; creating and changing global tables; sett
 | `ReplicationLatency` metric | Published | Not published |
 | Default quota | — | 400 MRSC global tables per account |
 
-The mode is chosen at creation and cannot be changed. All replicas share one mode. Global tables carry a 99.999% availability SLA versus 99.99% for single-Region tables.
+All replicas share one mode, and a global table's mode cannot be changed in place. To move from MREC to MRSC, first return one replica to a single-Region table, then convert that table. Global tables carry a 99.999% availability SLA versus 99.99% for single-Region tables.
 
 Choose MRSC when the application needs strongly consistent reads across Regions or an RPO of zero, and can live without TTL, LSIs, and transactions. Choose MREC otherwise, and design the application for last-writer-wins (for example, route writes for one item to one Region, or make writes commutative).
 
@@ -39,7 +39,7 @@ aws dynamodb describe-table --table-name Orders --region us-east-2 \
   --query 'Table.{Version:GlobalTableVersion,Replicas:Replicas[*].{R:RegionName,S:ReplicaStatus}}'
 ```
 
-MRSC, from an empty table:
+MRSC, from a single-Region table, empty or with data (production safety: check the prerequisites under [Converting a Table to MRSC](#converting-a-table-to-mrsc) and test the application's latency on the same Regions first):
 
 ```bash
 aws dynamodb update-table --table-name Orders \
@@ -61,6 +61,27 @@ Rules and limits:
 - When a Region is disabled, its replicas become single-Region tables permanently after 20 hours.
 - Multi-account global tables require a resource-based policy on each replica allowing the replication service.
 - Remove a replica with `"Delete"` in `--replica-updates` (production safety: this deletes that Region's table and data; for MREC, disassociate instead if you want to keep it).
+
+### Converting a Table to MRSC
+
+Prerequisites, for an empty table as well as one with data:
+
+- `TableStatus` is `ACTIVE`, TTL is disabled, and the table has no LSIs.
+- The application sends no `TransactWriteItems` or `TransactGetItems` to the table. If DynamoDB detects an in-flight transaction when conversion starts, it rolls the conversion back.
+- IAM permissions, KMS key access, and throughput quotas are in place in all three Regions. Creating a witness also needs `dynamodb:CreateGlobalTableWitness`.
+
+During conversion:
+
+- Within a few minutes of the request the original table takes on MRSC's higher write and strongly consistent read latency. That is not a completion signal, and neither is `TableStatus` `ACTIVE` on the original table, which can alternate with `UPDATING`.
+- Conversion is complete when `ReplicaStatus` of every new replica and `WitnessStatus` of the witness are `ACTIVE`. This can take hours, depending on table size and write activity. Until then the new replicas cannot serve requests or act as failover targets, and the RPO of zero does not apply.
+- If the table contains data, you pay restore charges in each new replica Region.
+- You can stop while the new replicas are `CREATING`: delete all new replicas and the witness in one request from the original table's Region. The original table and its data stay. Once a new replica is `ACTIVE`, the same request is no longer a cancellation; it deletes that replica's table and data.
+
+```bash
+aws dynamodb update-table --table-name Orders \
+  --replica-updates '[{"Delete":{"RegionName":"us-east-1"}}]' \
+  --global-table-witness-updates '[{"Delete":{"RegionName":"us-west-2"}}]' --region us-east-2
+```
 
 ## Settings Synchronization
 
@@ -113,7 +134,7 @@ Behavior that drives design:
 - `StreamViewType` cannot be changed. Disable and re-enable to change it; that creates a new stream with a new ARN, and the old stream stays readable for 24 hours. Repoint consumers.
 - A `PutItem` or `UpdateItem` that changes nothing writes no record.
 - Lambda reads each shard with one function instance in sequence-number order; `ParallelizationFactor` up to 10 adds concurrency per shard while keeping per-item order.
-- Read API: `ListStreams`, `DescribeStream` (with `ShardFilter` for child shards, at most 10 calls per second), `GetShardIterator`, `GetRecords`, on the separate Streams endpoint. SDKs now use account-based Streams endpoints; allow them in egress filters ([versions/2026.md](versions/2026.md)).
+- Read API: `ListStreams`, `DescribeStream` (with `ShardFilter` for child shards, at most 10 calls per second), `GetShardIterator`, `GetRecords`, on the separate Streams endpoint. `GetShardIterator` can start from a time with type `AT_TIMESTAMP` and `Timestamp` (Unix epoch, millisecond precision): a time older than the oldest kept record starts at `TRIM_HORIZON`, a future time returns `ValidationException`. SDKs now use account-based Streams endpoints; allow them in egress filters ([versions/2026.md](versions/2026.md)).
 - Stream records are encrypted at rest with the table's key.
 
 Inspect a stream (CLI service name `dynamodbstreams`):

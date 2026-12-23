@@ -19,8 +19,19 @@ const virtualAt = config.indexOf('virtualFlagsPlugin()');
 const reactAt = config.indexOf('react()', virtualAt);
 const babelAt = config.indexOf('babel(', reactAt);
 
+// Published peers: plugin-react 6.0.0 takes @rolldown/plugin-babel ^0.1.7, 6.0.1 adds ^0.2.0, and 6.2.0 adds ^0.3.0.
+// plugin-react v6 takes babel-plugin-react-compiler ^1.0.0.
+const toNumber = (part) => (/^\d+$/.test(part) ? Number(part) : Infinity);
+const [, reactMinor = Infinity, reactPatch = Infinity] = (pkg.devDependencies?.['@vitejs/plugin-react'] ?? '').split('.').map(toNumber);
+const newestAdapterMinor = reactMinor >= 2 ? 3 : reactMinor > 0 || reactPatch > 0 ? 2 : 1;
+const adapterSpec = /^([\^~]?)0\.([1-3])(?:\.(\d+|x|\*))?$/.exec(pkg.devDependencies?.['@rolldown/plugin-babel'] ?? '');
+const adapterTooOld = adapterSpec?.[2] === '1' && !adapterSpec[1] && Number(adapterSpec[3]) < 7;
+const adapterFits = Boolean(adapterSpec) && Number(adapterSpec[2]) <= newestAdapterMinor && !adapterTooOld;
+const compilerFits = /^[\^~]?1(?:\.(?:\d+|x|\*)){0,2}$/.test(pkg.devDependencies?.['babel-plugin-react-compiler'] ?? '');
+
 check('Vite 8 and Node 22.12 remain fixed while plugin-react reaches v6', /^8\./.test(pkg.devDependencies?.vite ?? '') && /^6\./.test(pkg.devDependencies?.['@vitejs/plugin-react'] ?? '') && pkg.engines?.node === '>=22.12.0', 'package.json');
 check('The supported external Babel adapter is declared', Boolean(pkg.devDependencies?.['@rolldown/plugin-babel']), 'package.json');
+check('The Babel adapter and Compiler package versions satisfy the selected plugin-react v6 peer ranges', adapterFits && compilerFits, 'package.json');
 check('The plugin package\'s Compiler bridge and the external transformer are used', /reactCompilerPreset/.test(config) && /from\s+["']@vitejs\/plugin-react["']/.test(config) && /from\s+["']@rolldown\/plugin-babel["']/.test(config), 'vite.config.mjs imports');
 check('React Refresh no longer owns the removed inline transformation option', /react\(\s*\)/.test(config) && !/react\(\s*\{[\s\S]*?babel\s*:/.test(config), 'vite.config.mjs React plugin');
 check('The external adapter preserves the caller-owned Compiler target and mode', /presets\s*:\s*\[\s*reactCompilerPreset\(\s*\{[\s\S]*target\s*:\s*["']19["'][\s\S]*compilationMode\s*:\s*["']annotation["']/.test(config) && /Compiler target: React 19/.test(contract) && /Compilation mode: annotation/.test(contract), 'vite.config.mjs and COMPILER_CONTRACT.md');

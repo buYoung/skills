@@ -72,7 +72,7 @@ The VFS does **not** auto-pick up out-of-IDE changes instantly. The IDE refreshe
 
 ### Listening to changes
 
-Use a declarative `BulkFileListener` (see `02_runtime_services.md`):
+Use a declarative `BulkFileListener` (see `02_runtime_listeners_message_bus.md`):
 
 ```kotlin
 class MyVfsListener : BulkFileListener {

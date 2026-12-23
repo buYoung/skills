@@ -38,9 +38,9 @@ References flow downward (or along allowed same-layer `L3` cells). Zero upward r
     - `Domain → Platform` or `Domain → UI` (keeps domain logic buildable and testable without I/O or UI)
     - `Platform → Domain` (keeps storage/network/OS adapters decoupled from product rules)
     - `UI → Platform` (prevents views from bypassing domain/contracts straight into raw storage or network drivers)
-    - `Platform → Platform` (keeps platform adapters independent unless one is a documented low-level transport primitive)
+    - `Platform → Platform` (keeps platform adapters independent; a documented low-level transport primitive can justify an exception, but the user still has to accept it)
     - `Pure → anything other than Layer 0 or Pure`
-  - Resolve forbidden edges by placing a concise contract in Layer 0, implementing it in the target Layer 1 module, and wiring it in Layer 2 — or record a user-accepted exception with concrete DX rationale.
+  - Resolve forbidden edges by merging a single-consumer module into its consumer when both have the same role; otherwise place a concise contract in Layer 0, implement it in the target Layer 1 module, and wire it in Layer 2 — or record a user-accepted exception with concrete DX rationale.
 
 ### L4 — Execution units reference the minimum
 
@@ -70,7 +70,7 @@ Opening the file tree — at the repository root and inside any sub-project that
     apps/          L2   execution units (Composition Roots)
     tools/         out  scripts, generators, benchmarks
   ```
-- **Single-build-unit small project:** Top-level layer directories (`core/`, `services/`, `apps/`) are the layer containers, and the feature directories inside them are the modules, held by an import rule (`V2`). Promote to separate build units once there are multiple execution units, differing privileges, or reused libraries (`L4`).
+- **Single-build-unit small project:** Top-level layer directories (`core/`, `services/`, `apps/`) are the layer containers, and the feature directories inside them, or single source files not yet split into a directory, are the modules, held by an import rule (`V2`). Promote to separate build units once there are multiple execution units, differing privileges, or reused libraries (`L4`).
 - **Constraints that override physical relocation:**
   1. Framework- or toolchain-fixed paths stay where required, kept thin while delegating logic to the owning layer module.
   2. Publicly published external import paths move only with user approval or a compatibility re-export.

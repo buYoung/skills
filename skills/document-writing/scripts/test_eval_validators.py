@@ -501,7 +501,8 @@ class ValidatorTests(unittest.TestCase):
     def test_primary_fdd_selection_excludes_index_and_prefers_frontmatter(self) -> None:
         workspace = self.root / "fdd-selection"
         write(workspace, "docs/FDD/index.md", "# FDD index\n")
-        write(workspace, "docs/FDD/saved-search-filters.md", "---\ndoc-type: feature-design-doc\n---\n# Saved Search Filters\n")
+        write(workspace, "docs/FDD/notes.md", "# Notes\n")
+        write(workspace, "docs/FDD/saved-search-filters.md", "---\ndoc-type: Feature Design Doc\n---\n# Saved Search Filters\n")
         candidate, error = select_primary_fdd(workspace)
         self.assertIsNone(error)
         self.assertEqual(candidate.name if candidate else None, "saved-search-filters.md")

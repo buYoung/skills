@@ -1,6 +1,6 @@
 # Valkey Persistence and Recovery
 
-Checked: 2026-11-27 (sources in [versions/index.md](versions/index.md#sources)).
+Checked: 2026-11-27; forkless patch floor rechecked 2026-12-23 (sources in [versions/index.md](versions/index.md#sources)).
 
 RDB snapshots, AOF (multi-part AOF with `appenddirname`), `appendfsync` choices, `stop-writes-on-bgsave-error`, restore by file copy and restore verification work as in Redis OSS 7.2. Read [../redis/persistence-and-recovery.md](../redis/persistence-and-recovery.md) for the mechanism.
 
@@ -48,7 +48,8 @@ forkless-policy prefer-forkless         # runtime-changeable; prefer-forkless ne
 - `prefer-forkless` falls back to fork when forkless is not possible; `require-fork` keeps the old behavior. Without the startup line, `CONFIG SET forkless-policy prefer-forkless` fails with `'prefer-forkless' can only be selected when the server was started with 'forkless-infrastructure-enabled yes'`.
 - Full syncs to replicas can also run forkless.
 - Watch the `INFO persistence` fields for the save method and progress (`rdb_last_bgsave_type:forkless` or `fork`, `forkless_estimated_seconds_remaining`); fallback counters (`forkless_fallbacks_*`) are in `INFO debug`.
-- Risk: 9.2.0 and 9.2.1 contain many fixes for forkless saves (corrupted set members under concurrent `ZUNION`, `SWAPDB` during a save, crashes with module threads). Enable it first on a replica, run `valkey-check-rdb` and restore tests on forkless-written files, and keep `forkless-policy require-fork` as the rollback.
+- Use 9.2.2 or later. It fixes a server crash when a command inside `EXEC` writes a key `EXEC` could not predict during a save (#5113), an RDB that may not load after `MOVE` or `COPY` of keys created since the save started (#4941), and a save that fails when `CONFIG SET dir` runs meanwhile (#5106). 9.2.0 and 9.2.1 fixed others (corrupted set members under concurrent `ZUNION`, `SWAPDB` during a save, crashes with module threads).
+- The code path is new: enable it first on a replica, run `valkey-check-rdb` and restore tests on forkless-written files, and keep `forkless-policy require-fork` as the rollback.
 
 ## Compression (9.2)
 

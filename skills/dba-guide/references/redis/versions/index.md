@@ -1,6 +1,6 @@
 # Redis Versions
 
-Checked: 2026-11-27 against the Redis Open Source version management page (https://redis.io/docs/latest/operate/oss_and_stack/install/version-mgmt/).
+Checked: support table, newest patches, and the listpack patch floor on 2026-12-23 against the Redis Open Source version management page (https://redis.io/docs/latest/operate/oss_and_stack/install/version-mgmt/) and the release notes; the other sections on 2026-11-27.
 
 Redis Open Source uses MAJOR.MINOR.PATCH. Within a major version there are two release types:
 
@@ -13,20 +13,22 @@ The lifecycle table on the page is authoritative where it differs from that rule
 
 | Series | Release type | GA | End of support | Newest patch seen | File |
 |---|---|---|---|---|---|
-| 8.12 | Standard | 2026-11-22 | TBD | 8.12.0 (image) | [8.12](8.12.md) |
-| 8.10 | Standard | 2026-07-29 | TBD | 8.10.3 (image) | [8.10](8.10.md) |
-| 8.8 | Standard | 2026-05-25 | 2027-01-29 | 8.8.4 (image) | [8.8](8.8.md) |
-| 8.6 | Standard | 2026-02-10 | 2026-11-25 (ended) | 8.6.8 (image) | [8.6](8.6.md) |
-| 8.4 | Standard | 2025-11-18 | 2026-08-10 (ended) | 8.4.8 (image) | [8.6, 8.4 section](8.6.md#changes-first-shipped-in-84) |
-| 8.2 | Extended | 2025-08-04 | 2030-09-01 | 8.2.11 (image) | [8.2](8.2.md) |
-| 8.0 | Standard | 2025-05-02 | 2026-12-01 | 8.0.6 (image) | [8.0](8.0.md) |
-| 7.4 | Extended | 2024-07-29 | 2029-12-01 | 7.4.12 (image) | [7.4](7.4.md) |
-| 7.2 | Extended | 2023-08-15 | 2029-12-01 | 7.2.17 (image) | [7.2](7.2.md) |
-| 6.2 | Extended | 2021-02-22 | 2027-04-01 | 6.2.24 (image; released 2026-08-17) | [6.2](6.2.md) |
+| 8.12 | Standard | 2026-11-22 | TBD | 8.12.2 (2026-12-08) | [8.12](8.12.md) |
+| 8.10 | Standard | 2026-07-29 | TBD | 8.10.5 (2026-12-08) | [8.10](8.10.md) |
+| 8.8 | Standard | 2026-05-25 | 2027-01-29 | 8.8.6 (2026-12-08) | [8.8](8.8.md) |
+| 8.6 | Standard | 2026-02-10 | 2026-11-25 (ended) | 8.6.10 (2026-12-08) | [8.6](8.6.md) |
+| 8.4 | Standard | 2025-11-18 | 2026-08-10 (ended) | 8.4.10 (2026-12-08) | [8.6, 8.4 section](8.6.md#changes-first-shipped-in-84) |
+| 8.2 | Extended | 2025-08-04 | 2030-09-01 | 8.2.13 (2026-12-08) | [8.2](8.2.md) |
+| 8.0 | Standard | 2025-05-02 | 2026-12-01 (ended) | 8.0.6 (2026-02-23) | [8.0](8.0.md) |
+| 7.4 | Extended | 2024-07-29 | 2029-12-01 | 7.4.12 (2026-10-26) | [7.4](7.4.md) |
+| 7.2 | Extended | 2023-08-15 | 2029-12-01 | 7.2.17 (2026-10-26) | [7.2](7.2.md) |
+| 6.2 | Extended | 2021-02-22 | 2027-04-01 | 6.2.24 (2026-08-17) | [6.2](6.2.md) |
 
-GA dates come from the `00-RELEASENOTES` file at each GA tag; end dates come from the version management page. 8.6 is the most recent series past end of support. 8.4 is also past end of support; its changes are kept in the 8.6 file because every upgrade from 8.2 to 8.6 or later crosses them.
+GA dates come from the `00-RELEASENOTES` file at each GA tag, newest patches from the same file on each release branch; end dates come from the version management page. 8.0 is the most recent series past end of support; 8.6 and 8.4 ended before it. 8.6 and 8.4 still received patches in December 2026, but the policy promises none after the end date. The 8.4 changes are kept in the 8.6 file because every upgrade from 8.2 to 8.6 or later crosses them.
 
-Plan now for: 8.0 ends 2026-12-01 (move to 8.2 for a long-lived line, or to 8.10/8.12); 8.8 ends 2027-01-29; 6.2 ends 2027-04-01.
+The 2026-12-08 patches are security releases on 8.2 to 8.12; run at least the patch in the table (what they fix: [security](../security.md#acls) and the version files).
+
+Plan now for: 8.0 has ended (move to 8.2 for a long-lived line, or to 8.10/8.12); 8.4 and 8.6 have ended (move up to 8.10.5, 8.12.2 or later; 8.2 is a downgrade, and it cannot load 8.6 RDB files or replicate from 8.6); 8.8 ends 2027-01-29; 6.2 ends 2027-04-01.
 
 License by series (details in [licensing](../licensing.md)): 7.2 and earlier BSD-3-Clause; 7.4 RSALv2 or SSPLv1; 8.0 and later RSALv2, SSPLv1, or AGPLv3 at the user's choice.
 
@@ -66,6 +68,8 @@ aws memorydb describe-clusters \
 
 Supported paths, from the 8.0 GA release notes: upgrade to 8.x by replication or by persistence from earlier Redis versions with or without the RediSearch, RedisJSON, RedisTimeSeries, and RedisBloom modules, and from Redis Stack 7.2 or 7.4. No intermediate series is required; the version files list what changes along the way.
 
+Patch floor when 8.8 or 8.10 is the source, the target or a replication peer: 8.8.0 to 8.8.4 and 8.10.0 to 8.10.3 write listpack entries with an encoded length of exactly 16383, 2097151 or 268435455 bytes in a form no other version reads, and cannot read such entries from other versions. This breaks RDB files, `DUMP`/`RESTORE` payloads and full syncs that contain them. The loss can be silent: on the 8.10.3 image, `RESTORE` of a hash with such an entry from 8.6.10 or 8.10.4 returned `OK`, but `HGET` of the field after that entry returned nil. Reading the large entry itself (`HGET`, `HGETALL`, `XRANGE`) crashed the server with a listpack assertion. For a string, 16383 means a value of 16,378 bytes. Hashes are exposed only if `hash-max-listpack-value` was raised to at least that size (default 64); streams are exposed with default settings. In a rolling upgrade, do not let an unpatched node full-sync from a patched one. Go directly to 8.8.6, 8.10.5, 8.12.2 or later; affected data is converted on load from 8.8.5, 8.10.4 and 8.12.0 (#16109, #16110).
+
 Downgrade limits:
 
 - A newer server writes RDB files that an older server cannot load. 7.0 moved to RDB format 10 and 7.2 to format 11, each documented as incompatible with older versions. Observed: the server refuses at startup any RDB with a higher format number than its own, even one holding only a plain string, and exits (`Can't handle RDB format version 12` then `Fatal error loading the DB, check server logs. Exiting.` for a 7.4.12 file on 7.2.17; `... version 17` for an 8.12.0 file on 8.2.11). 7.4 through 8.4 share format 12: 7.4.12 loaded 8.2.11 and 8.4.8 files containing a string and a hash with a field TTL. Files with data types the older server lacks were not tested.
@@ -94,7 +98,9 @@ Every answer about a server outside the covered range must state the version gap
 
 ## Sources
 
-- Redis Open Source version management (support table, release types) — https://redis.io/docs/latest/operate/oss_and_stack/install/version-mgmt/ — checked 2026-11-27
+- Redis Open Source version management (support table, release types) — https://redis.io/docs/latest/operate/oss_and_stack/install/version-mgmt/ — checked 2026-12-23
+- 00-RELEASENOTES on branches 8.12, 8.10, 8.8, 8.6, 8.4, 8.2, 8.0, 7.4, 7.2, 6.2 (newest patches) — https://raw.githubusercontent.com/redis/redis/8.12/00-RELEASENOTES (and the same path on the other branches) — checked 2026-12-23
+- Listpack conversion on load — https://github.com/redis/redis/pull/16110 and https://raw.githubusercontent.com/redis/redis/8.12.0/src/listpack.c — checked 2026-12-23
 - Redis licensing overview — https://redis.io/legal/licenses/ — checked 2026-11-27
 - 00-RELEASENOTES at tag 8.12.0 (GA 2026-11-22) — https://raw.githubusercontent.com/redis/redis/8.12.0/00-RELEASENOTES — checked 2026-11-27
 - 00-RELEASENOTES at tag 8.10.0 (GA 2026-07-29) — https://raw.githubusercontent.com/redis/redis/8.10.0/00-RELEASENOTES — checked 2026-11-27

@@ -6,6 +6,9 @@ and returning the best description found. Supports train/test split to prevent
 overfitting.
 """
 
+# Local modification: keep queries without a verdict apart from failed ones, and
+# stop when they leave nothing to improve from.
+
 import argparse
 import json
 import random
@@ -17,8 +20,8 @@ from pathlib import Path
 
 from scripts.generate_report import generate_html
 from scripts.improve_description import improve_description
-from scripts.run_eval import find_project_root, run_eval
-from scripts.utils import parse_skill_md
+from scripts.run_eval import run_eval
+from scripts.utils import format_score, outcome_label, parse_skill_md, summarize_results
 
 
 def split_eval_set(eval_set: list[dict], holdout: float, seed: int = 42) -> tuple[list[dict], list[dict]]:
@@ -60,7 +63,6 @@ def run_loop(
     log_dir: Path | None = None,
 ) -> dict:
     """Run the eval + improvement loop."""
-    project_root = find_project_root()
     name, original_description, content = parse_skill_md(skill_path)
     current_description = description_override or original_description
 
@@ -92,7 +94,6 @@ def run_loop(
             description=current_description,
             num_workers=num_workers,
             timeout=timeout,
-            project_root=project_root,
             runs_per_query=runs_per_query,
             trigger_threshold=trigger_threshold,
             model=model,
@@ -104,15 +105,11 @@ def run_loop(
         train_result_list = [r for r in all_results["results"] if r["query"] in train_queries_set]
         test_result_list = [r for r in all_results["results"] if r["query"] not in train_queries_set]
 
-        train_passed = sum(1 for r in train_result_list if r["pass"])
-        train_total = len(train_result_list)
-        train_summary = {"passed": train_passed, "failed": train_total - train_passed, "total": train_total}
+        train_summary = summarize_results(train_result_list)
         train_results = {"results": train_result_list, "summary": train_summary}
 
         if test_set:
-            test_passed = sum(1 for r in test_result_list if r["pass"])
-            test_total = len(test_result_list)
-            test_summary = {"passed": test_passed, "failed": test_total - test_passed, "total": test_total}
+            test_summary = summarize_results(test_result_list)
             test_results = {"results": test_result_list, "summary": test_summary}
         else:
             test_results = None
@@ -124,10 +121,14 @@ def run_loop(
             "train_passed": train_summary["passed"],
             "train_failed": train_summary["failed"],
             "train_total": train_summary["total"],
+            "train_inconclusive": train_summary["inconclusive"],
+            "train_errors": train_summary["errors"],
             "train_results": train_results["results"],
             "test_passed": test_summary["passed"] if test_summary else None,
             "test_failed": test_summary["failed"] if test_summary else None,
             "test_total": test_summary["total"] if test_summary else None,
+            "test_inconclusive": test_summary["inconclusive"] if test_summary else None,
+            "test_errors": test_summary["errors"] if test_summary else None,
             "test_results": test_results["results"] if test_results else None,
             # For backward compat with report generator
             "passed": train_summary["passed"],
@@ -164,15 +165,20 @@ def run_loop(
                 precision = tp / (tp + fp) if (tp + fp) > 0 else 1.0
                 recall = tp / (tp + fn) if (tp + fn) > 0 else 1.0
                 accuracy = (tp + tn) / total if total > 0 else 0.0
-                print(f"{label}: {tp+tn}/{total} correct, precision={precision:.0%} recall={recall:.0%} accuracy={accuracy:.0%} ({elapsed:.1f}s)", file=sys.stderr)
+                errors = sum(r["errors"] for r in results)
+                print(f"{label}: {tp+tn}/{total} correct, precision={precision:.0%} recall={recall:.0%} accuracy={accuracy:.0%} errors={errors} ({elapsed:.1f}s)", file=sys.stderr)
                 for r in results:
-                    status = "PASS" if r["pass"] else "FAIL"
                     rate_str = f"{r['triggers']}/{r['runs']}"
-                    print(f"  [{status}] rate={rate_str} expected={r['should_trigger']}: {r['query'][:60]}", file=sys.stderr)
+                    print(f"  [{outcome_label(r)}] rate={rate_str} errors={r['errors']} expected={r['should_trigger']}: {r['query'][:60]}", file=sys.stderr)
 
             print_eval_stats("Train", train_results["results"], eval_elapsed)
             if test_summary:
                 print_eval_stats("Test ", test_results["results"], 0)
+
+        if train_summary["failed"] == 0 and train_summary["inconclusive"] > 0:
+            exit_reason = f"inconclusive (iteration {iteration})"
+            print(f"Warning: stopping, {train_summary['inconclusive']} train queries have no verdict and none failed", file=sys.stderr)
+            break
 
         if train_summary["failed"] == 0:
             exit_reason = f"all_passed (iteration {iteration})"
@@ -214,12 +220,24 @@ def run_loop(
         current_description = new_description
 
     # Find the best iteration by TEST score (or train if no test set)
-    if test_set:
-        best = max(history, key=lambda h: h["test_passed"] or 0)
-        best_score = f"{best['test_passed']}/{best['test_total']}"
-    else:
-        best = max(history, key=lambda h: h["train_passed"])
-        best_score = f"{best['train_passed']}/{best['train_total']}"
+    split = "test" if test_set else "train"
+    best = max(history, key=lambda h: h[f"{split}_passed"])
+    best_score = format_score(best[f"{split}_passed"], best[f"{split}_failed"])
+
+    # A query's outcome could differ if its failed runs had finished. Compare the
+    # fewest passes the best iteration could have with the most the others could.
+    def count_unsettled(h, passed):
+        return sum(1 for r in h[f"{split}_results"] if r["errors"] and r["pass"] == passed)
+
+    best_minimum = best[f"{split}_passed"] - count_unsettled(best, passed=True)
+    # max() keeps the first of equal scores, so an earlier iteration wins a tie.
+    best_is_uncertain = any(
+        h[f"{split}_passed"] + count_unsettled(h, passed=False)
+        + (h["iteration"] < best["iteration"]) > best_minimum
+        for h in history if h is not best
+    )
+    if best_is_uncertain:
+        print("Warning: failed runs could have changed which description scored best", file=sys.stderr)
 
     if verbose:
         print(f"\nExit reason: {exit_reason}", file=sys.stderr)
@@ -230,8 +248,9 @@ def run_loop(
         "original_description": original_description,
         "best_description": best["description"],
         "best_score": best_score,
-        "best_train_score": f"{best['train_passed']}/{best['train_total']}",
-        "best_test_score": f"{best['test_passed']}/{best['test_total']}" if test_set else None,
+        "best_train_score": format_score(best["train_passed"], best["train_failed"]),
+        "best_test_score": format_score(best["test_passed"], best["test_failed"]) if test_set else None,
+        "best_is_uncertain": best_is_uncertain,
         "final_description": current_description,
         "iterations_run": len(history),
         "holdout": holdout,

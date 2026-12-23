@@ -3,7 +3,7 @@
 This file specifies how the brief body is rewritten in caveman **full** mode and exactly which substrings stay in normal prose.
 It applies to the saved Markdown only — chat / questions / status messages stay in full natural prose at all times.
 
-The rules here are derived from the standalone `caveman` skill (full intensity level) and adapted for an executable work-instruction artifact rather than conversational replies.
+The rules here are derived from the standalone `caveman` skill (the `full` intensity level of its earlier releases) and adapted for an executable work-instruction artifact rather than conversational replies.
 Where caveman's defaults would risk technical ambiguity in a brief, this document tightens the rule.
 
 **Caveman is a register transform, not a content reduction.** Every rule below applies to *how* prose is written (articles, fillers, phrasing, sentence shape).
@@ -280,5 +280,5 @@ The comparison is about preserved meaning and identifiers; no word-count target 
   Keep the conjunctions.
 - **Caveman of execution structure.** `Stage 1 build, Stage 2 check` → wrong; drops required fields, deliverables, nested completion checks, handoffs, and replan boundaries.
   Preserve full stage grammar and apply caveman only to field values.
-- **Switching to `ultra` or `wenyan`.** Out of scope for this skill.
+- **Switching to `ultra` or `wenyan` (`ultracave` and `megacave` since version 3.1.0).** Out of scope for this skill.
   Stay in `full`.

@@ -24,7 +24,7 @@ Defines the strategy for generating AGENTS.md files in a monorepo environment.
   sections: 2-3
   character_limit: Dynamic based on LOC
 - document: Package
-  location: Per-package directories discovered via workspace config (see monorepo_detection.md)
+  location: Per-package directories discovered via workspace config (see monorepo_detection.md), except a package at the repository root, which the Root document covers
   sections: 4-5 (Standard)
   character_limit: Dynamic based on LOC
 ```

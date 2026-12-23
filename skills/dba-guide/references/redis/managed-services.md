@@ -1,6 +1,6 @@
 # Redis on Managed Services: ElastiCache and MemoryDB
 
-Checked: 2026-11-27 (sources at the end). Redis Cloud and Redis Software (Redis Ltd. products) are out of scope.
+Checked: 2026-11-27; Valkey engine versions rechecked 2026-12-23 (sources at the end). Redis Cloud and Redis Software (Redis Ltd. products) are out of scope.
 
 ## Engine Availability
 
@@ -8,7 +8,7 @@ Neither service runs Redis Open Source 7.2, 7.4, or 8.x. Their Redis OSS engines
 
 | Service | Redis OSS engines offered | Compatible with | Newer line |
 |---|---|---|---|
-| ElastiCache (node-based and Serverless) | 7.1, 7.0, 6.2, 6.0, 5.0.6, 4.0.10 (3.x and 2.x are past EOL) | 7.1 is compatible with Redis OSS 7.0 | Valkey 7.2.6, 8.0, 8.1, 8.2, 9.0, 9.1 |
+| ElastiCache (node-based and Serverless) | 7.1, 7.0, 6.2, 6.0, 5.0.6, 4.0.10 (3.x and 2.x are past EOL) | 7.1 is compatible with Redis OSS 7.0 | Valkey 7.2.6, 8.0, 8.1, 8.2, 9.0, 9.1; 9.2 on node-based clusters |
 | MemoryDB | 7.1, 7.0, 6.2 | 7.1 is compatible with Redis OSS 7.0 | Valkey 7.2.6, MemoryDB 7.3 (Multi-Region) |
 
 Consequences:
@@ -84,4 +84,4 @@ What replaces the self-hosted tasks:
 - Need full control of configuration, persistence files, and backups: self-host.
 - Running Redis OSS v6 on ElastiCache: standard support ends 2027-01-31; after that it is billed as Extended Support. Plan the move to Redis OSS 7.x or Valkey.
 
-Sources: https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/engine-versions.html, https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/extended-support-versions.html, https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/SupportedCommands.html, https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/ClientConfig.RestrictedCommands.html, https://docs.aws.amazon.com/memorydb/latest/devguide/engine-versions.html, https://docs.aws.amazon.com/memorydb/latest/devguide/restrictedcommands.html, https://docs.aws.amazon.com/memorydb/latest/devguide/consistency.html, https://docs.aws.amazon.com/cli/latest/reference/memorydb/describe-clusters.html, https://docs.aws.amazon.com/cli/latest/reference/elasticache/describe-serverless-caches.html (checked 2026-11-27).
+Sources: https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/engine-versions.html (checked 2026-12-23); https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/extended-support-versions.html, https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/SupportedCommands.html, https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/ClientConfig.RestrictedCommands.html, https://docs.aws.amazon.com/memorydb/latest/devguide/engine-versions.html, https://docs.aws.amazon.com/memorydb/latest/devguide/restrictedcommands.html, https://docs.aws.amazon.com/memorydb/latest/devguide/consistency.html, https://docs.aws.amazon.com/cli/latest/reference/memorydb/describe-clusters.html, https://docs.aws.amazon.com/cli/latest/reference/elasticache/describe-serverless-caches.html (checked 2026-11-27).

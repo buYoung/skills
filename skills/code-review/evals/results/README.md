@@ -2,6 +2,8 @@
 
 [Open the comparison viewer](review.html). The Outputs tab contains six review reports and their individual grades. The Benchmark tab compares the revised `with_skill` configuration with the previous `old_skill` configuration. [Structured results](benchmark.json) retain the evidence for each assessment.
 
+These results were recorded on 2026-09-08. The skill has changed since then, so they describe the version evaluated on that date, not the current package.
+
 Both configurations used independent `gpt-5.6-sol` agents with `high` reasoning and no shared conversation history. Agents received their assigned skill, an isolated repository copy, and the same case prompt. They were instructed not to read answer keys, evaluation assertions, or counterpart results. The main agent graded the reports against the fixtures and executor-authored investigation records; the grader was not blind to configuration.
 
 | Dimension | Revised | Previous | Interpretation |

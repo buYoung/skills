@@ -18,14 +18,14 @@ Use **IntelliJ Platform Gradle Plugin 2.x** (`org.jetbrains.intellij.platform`) 
 
 Before copying a build file, record three values: the exact IDE distribution to compile against, the lowest branch in `sinceBuild` that has actually been verified, and the exact IntelliJ Platform Gradle Plugin version. This reference uses IntelliJ IDEA `2026.3` as its current target, retains separate guidance for `2024.1`, and shows Gradle plugin `2.20.1` (the release documented by the [Gradle Plugin Portal](https://plugins.gradle.org/plugin/org.jetbrains.intellij.platform/2.20.1)). Re-check those values when creating a real project; a marketing version alone is not evidence that a particular API or product module exists.
 
-The [documented 2.20.1 setup requirements](https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin.html#requirements) include Gradle 9.0+ and Java 17+ for the build tooling. The selected IDE can impose a higher Java requirement, such as Java 25 for 2026.2 and 2026.3; keep the Gradle runtime, compiler toolchain, plugin bytecode target, and sandbox runtime compatible with their respective requirements.
+The [documented 2.20.1 setup requirements](https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin.html#requirements) include Gradle 9.0+ and Java 17+ for the build tooling. The selected IDE can impose a higher Java requirement, such as Java 25 for 2026.2 and 2026.3. Gradle supports Java 25, both as a toolchain and for running Gradle, only from 9.1.0 ([compatibility matrix](https://docs.gradle.org/current/userguide/compatibility.html)), so use Gradle 9.1+ for those targets. Keep the Gradle runtime, compiler toolchain, plugin bytecode target, and sandbox runtime compatible with their respective requirements.
 
 Minimum `build.gradle.kts` (current shape, targeting 2026.3):
 
 ```kotlin
 plugins {
   id("org.jetbrains.intellij.platform") version "2.20.1"
-  kotlin("jvm") version "..."
+  kotlin("jvm") version "..."               // see the Kotlin version conditions below
 }
 
 repositories {
@@ -35,7 +35,8 @@ repositories {
 
 dependencies {
   intellijPlatform {
-    // Unified IDE helper for 2025.3+; this example is pinned to the 2026.3 installer.
+    // Unified IDE helper for 2025.3+; this example is pinned to the initial 2026.3 installer.
+    // For a real build, use the latest 2026.3.x bugfix release.
     // The default is the OS-specific installer. Use the configure block only when you
     // deliberately need the multi-OS archive instead.
     intellijIdea("2026.3")
@@ -47,7 +48,7 @@ dependencies {
 
 intellijPlatform {
   pluginConfiguration {
-    name = "My Plugin"
+    name = "Example Tools"
     version = "1.0.0"                      // <version>; defaults to project.version
     ideaVersion {
       sinceBuild = "263"                   // this example targets 2026.3
@@ -63,9 +64,11 @@ intellijPlatform {
 }
 ```
 
-The `2026.2+` platform, including 2026.3, requires Java 25. Configure the Gradle JVM and the project toolchain accordingly before compiling this example. The `sinceBuild` value is a claim about the plugin's tested minimum, not a synonym for the version used to compile it; choose the lowest branch you have actually verified.
+The `2026.2+` platform, including 2026.3, requires Java 25, and therefore Gradle 9.1+. Configure the Gradle JVM and the project toolchain accordingly before compiling this example. The `sinceBuild` value is a claim about the plugin's tested minimum, not a synonym for the version used to compile it; choose the lowest branch you have actually verified.
 
-`buildPlugin` still produces an archive when the descriptor has no `<version>` or `<description>`, but `verifyPlugin` rejects that archive as an invalid plugin. Set the version here or as `project.version`, and keep a `<description>` in `plugin.xml` or `pluginConfiguration`.
+`buildPlugin` still produces an archive when the descriptor has no `<version>` or `<description>`, but `verifyPlugin` rejects that archive as an invalid plugin. Set the version here or as `project.version`, and keep a `<description>` in `plugin.xml` or `pluginConfiguration`. It also rejects a plugin name that contains the word "plugin", such as `My Plugin`.
+
+Choose the Kotlin version from the supported IDE range, not from the latest Kotlin release. Kotlin 2.x is required for plugins targeting 2025.1 or later and recommended from 2024.3. A plugin that supports several platform versions must either target the lowest bundled stdlib version or ship the stdlib version it needs. The bundled version is 1.9.22 in 2024.1 and 2.4.21-RC in 2026.3; see the [bundled stdlib table](https://plugins.jetbrains.com/docs/intellij/using-kotlin.html#bundled-stdlib-versions) for the others.
 
 The platform bundles the Kotlin standard library. Add `kotlin.stdlib.default.dependency=false` to `gradle.properties` unless the plugin must ship its own stdlib; without the property, `verifyPluginProjectConfiguration` reports a stdlib dependency conflict (see [Kotlin Standard Library](https://plugins.jetbrains.com/docs/intellij/using-kotlin.html#kotlin-standard-library)).
 
@@ -91,7 +94,7 @@ When raising an existing build from 2.18.x, check these changes from the [plugin
 - 2.20.0 removed the `org.jetbrains.intellij.platform.testIdeBundledPluginsClasspathEnabled` property. All bundled plugins are now on the `test` and `testIde` classpath; exclude specific ones with `org.jetbrains.intellij.platform.testIdeBundledPluginsClasspathExcludes`.
 - 2.20.1 returns Gradle's public `TaskDependency` from `intellijPlatformTesting` parameters. Build logic compiled against the previous return type must be recompiled.
 
-`useInstaller` is a dependency-helper option, not a product selector. It defaults to `true` and resolves the OS-specific installer (including its bundled JetBrains Runtime). Set it in the helper's configuration block only when you intentionally need a multi-OS archive, and then add the required `jetbrainsRuntime()` dependency because that archive does not contain the runtime:
+`useInstaller` is a dependency-helper option, not a product selector. It defaults to `true` and resolves the OS-specific installer (including its bundled JetBrains Runtime). Set it in the helper's configuration block only when you intentionally need a multi-OS archive, and then add the required `jetbrainsRuntime()` dependency because that archive does not contain the runtime. JCEF does not load with `useInstaller = false`, a [known issue](https://plugins.jetbrains.com/docs/intellij/embedded-browser-jcef.html#plugin-dependency), because the archive has no native components:
 
 ```kotlin
 intellijIdea("2026.3") {

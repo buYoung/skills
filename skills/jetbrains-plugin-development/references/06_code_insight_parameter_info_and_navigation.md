@@ -22,7 +22,7 @@ EP: `<codeInsight.parameterInfo language="..." implementationClass="..."/>`.
 
 ## Smaller navigation surfaces
 
-These APIs add structure, breadcrumbs, choose-by-name lookup, and spellchecking support:
+These APIs add choose-by-name lookup and spellchecking support:
 
 - **Use `ChooseByNameContributorEx`** (not the old `ChooseByNameContributor`); it streams
   results via `Processor` instead of returning a full array.

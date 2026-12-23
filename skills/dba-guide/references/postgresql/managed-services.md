@@ -1,6 +1,6 @@
 # Managed PostgreSQL: Amazon RDS and Aurora
 
-Checked: 2026-11-27 against AWS documentation and release calendars for Amazon RDS for PostgreSQL and Aurora PostgreSQL-Compatible (sources in [versions/index.md](versions/index.md#sources)).
+Checked: 2026-11-27 against AWS documentation and release calendars for Amazon RDS for PostgreSQL and Aurora PostgreSQL-Compatible; version availability and support dates 2026-12-23 (sources in [versions/index.md](versions/index.md#sources)).
 
 ## Deployment options
 
@@ -32,8 +32,8 @@ Restricted:
 | New major available | within 30 days of community `<major>.1` | within 8 months of community `<major>.1` |
 | New minor available | within 7 days of community release | within 3 months; generally quarterly |
 | Long-term minors | — | Aurora LTS minors (14.6, 15.10, 16.8, 17.7) supported to the major's end of standard support |
-| Version numbers | community `major.minor`; Extended Support builds such as `13.23-rds.20260819` | `aurora_version()` returns `major.minor.patch`; from 13.3, 12.8, 11.13 the first two parts match community `major.minor` |
-| 19 on 2026-11-27 | not available | not available |
+| Version numbers | community `major.minor`; Extended Support builds such as `13.23-rds.20261112` | `aurora_version()` returns `major.minor.patch`; from 13.3, 12.8, 11.13 the first two parts match community `major.minor` |
+| 19 on 2026-12-23 | Database Preview environment only (19.0, since 2026-11-23) | Database Preview environment only (19.0, since 2026-12-08) |
 
 End of standard support and Extended Support:
 

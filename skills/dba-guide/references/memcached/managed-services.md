@@ -1,6 +1,6 @@
 # Memcached Managed Services
 
-Amazon ElastiCache for Memcached, node-based clusters and ElastiCache Serverless. No pricing. Checked 2026-11-27 against the ElastiCache engine versions, parameters, upgrade considerations and supported-commands pages (sources in [versions/index.md](versions/index.md)).
+Amazon ElastiCache for Memcached, node-based clusters and ElastiCache Serverless. No pricing. Checked 2026-11-27 against the ElastiCache engine versions, parameters, upgrade considerations and supported-commands pages (sources in [versions/index.md](versions/index.md)); upstream and ElastiCache versions rechecked 2026-12-23.
 
 ## Version availability
 
@@ -12,7 +12,7 @@ Amazon ElastiCache for Memcached, node-based clusters and ElastiCache Serverless
 | 1.6.6 | parameter family `memcached1.6`; extstore not supported |
 | 1.5.16, 1.5.10, 1.4.34, 1.4.33, 1.4.24, 1.4.14, 1.4.5 | older versions still listed |
 
-Upstream is at 1.6.45. Every ElastiCache version predates the 2026 upstream security releases (1.6.42–1.6.45); the engine versions page says nothing about back-porting those fixes. Ask AWS Support, or check the AWS security bulletins for the CVE, before relying on an ElastiCache node being patched. State the gap when answering version-sensitive questions and do not assume upstream features newer than 1.6.22 exist on ElastiCache (for example the 1.6.23 built-in proxy, the post-1.6.27 `E` CAS override, or the 1.6.40 `mg ... C<cas>` behavior).
+Upstream is at 1.6.47. Every ElastiCache version predates the 2026 upstream releases that carry security fixes (1.6.42–1.6.47); the engine versions page says nothing about back-porting those fixes. Ask AWS Support, or check the AWS security bulletins for the CVE, before relying on an ElastiCache node being patched. State the gap when answering version-sensitive questions and do not assume upstream features newer than 1.6.22 exist on ElastiCache (for example the 1.6.23 built-in proxy, the post-1.6.27 `E` CAS override, or the 1.6.40 `mg ... C<cas>` behavior).
 
 ## What the service takes over and what it removes
 

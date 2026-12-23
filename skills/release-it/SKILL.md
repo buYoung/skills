@@ -17,7 +17,7 @@ Start with the requested operation and the project's existing release entry poin
 - **Version source or custom plugin:** use [plugins.md](references/plugins.md) and [custom-plugin-development.md](references/custom-plugin-development.md). Tooling manifests do not determine the application's version source.
 - **Dirty state, cancellation, or recovery:** use [git-integration.md](references/git-integration.md) to distinguish write paths, staging scope, the shared index, and recoverable state.
 
-The concrete adapter and source-level behavior in this skill are checked against release-it **21.1.3**. Match configuration schemas, runtime requirements, and plugin interfaces to the applying project's version; an example's dependency pin is not an instruction to upgrade it.
+The concrete adapter and source-level behavior in this skill are checked against release-it **21.3.0**. Match configuration schemas, runtime requirements, and plugin interfaces to the applying project's version; an example's dependency pin is not an instruction to upgrade it.
 
 ## Default Interactive Contract
 
@@ -75,7 +75,7 @@ release-it supports 6 config file formats. Pick one:
 | TOML | `.release-it.toml` | Table-based config |
 | package.json | `"release-it": {}` property | Zero extra files |
 
-Example schema for the checked version: `"$schema": "https://unpkg.com/release-it@21.1.3/schema/release-it.json"`. Use the applying project's release-it version when generating its configuration.
+Example schema for the checked version: `"$schema": "https://unpkg.com/release-it@21.3.0/schema/release-it.json"`. Use the applying project's release-it version when generating its configuration.
 
 Only override options that differ from defaults. See [configuration.md](references/configuration.md) for common defaults, config file lookup, and the `extends` mechanism.
 
@@ -93,7 +93,7 @@ Only override options that differ from defaults. See [configuration.md](referenc
 
 **Monorepo service app**: [monorepo.md](references/monorepo.md) + [interactive-workflow.md](references/interactive-workflow.md)
 
-**Explicit multi-package publishing**: [npm-publishing.md](references/npm-publishing.md) → monorepo section + [plugins.md](references/plugins.md) → workspaces/bumper
+**Explicit multi-package publishing**: [npm-publishing.md](references/npm-publishing.md) → monorepo section + [plugins.md](references/plugins.md) → bumper (the workspaces plugins support release-it 17–19 only)
 
 **Something broke**: [troubleshooting.md](references/troubleshooting.md)
 
@@ -102,7 +102,7 @@ Only override options that differ from defaults. See [configuration.md](referenc
 ## Key Concepts
 
 - **Increment types** (UX order, most-used first): `patch` → `minor` → `prepatch` (alpha) → `preminor` (beta) → `prerelease` (rc counter) → `major` → `premajor`. semver bumps plus pre-release variants, ordered by typical usage frequency
-- **Dry-run** (`--dry-run`): Skips writes routed through release-it's shell layer. `$` = read-only (runs), `!` = write (skipped). Plugins must guard direct filesystem/network effects themselves
+- **Dry-run** (`--dry-run`): Skips writes routed through release-it's shell layer. `$` = read-only (runs), `!` = write (skipped). From 21.3.0 it still runs `git push --dry-run` against the remote, as do `--changelog` and `--release-version`; add `--no-git.push` for diagnosis without push access. Plugins must guard direct filesystem/network effects themselves
 - **CI mode** (`--ci`): Non-interactive, auto-detected in CI environments. No prompts, uses spinners instead
 - **npm dist-tags**: `latest` (default), `next`, `beta`, `alpha` -- controls what `npm install` resolves to
 - **Plugin lifecycle**: `init` → `getName` → `getLatestVersion` → `beforeBump` → `bump` → `beforeRelease` → `release` → `afterRelease`

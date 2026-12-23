@@ -27,7 +27,7 @@ Multi-target references implement `PsiPolyVariantReference`:
 val results = (ref as? PsiPolyVariantReference)?.multiResolve(/* incompleteCode = */ false)
 ```
 
-Contributing references for a custom language is covered in `07_language_pipeline.md`.
+Contributing references for a custom language is covered in `07_language_references_resolution.md`.
 
 ### `PsiNamedElement` / `PsiNameIdentifierOwner`
 

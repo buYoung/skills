@@ -6,9 +6,10 @@ Read this before selecting APIs or applying a version migration. The public API 
 
 - Repository: [JetBrains/intellij-community](https://github.com/JetBrains/intellij-community).
 - Fixed source tag: [`idea/2026.3`](https://github.com/JetBrains/intellij-community/tree/idea/2026.3).
-- Resolved commit: [`c91871ae2864649d952825cff72569e3db0e7ac6`](https://github.com/JetBrains/intellij-community/commit/c91871ae2864649d952825cff72569e3db0e7ac6). The build tag `idea/263.7307.200` points to the same commit; SDK documentation source links for 2026.3 use that build tag.
-- Tag identity checked through the [GitHub ref API](https://api.github.com/repos/JetBrains/intellij-community/git/ref/tags/idea/2026.3) on 2026-11-27.
+- Resolved commit: [`c91871ae2864649d952825cff72569e3db0e7ac6`](https://github.com/JetBrains/intellij-community/commit/c91871ae2864649d952825cff72569e3db0e7ac6). The build tag `idea/263.7307.200` points to the same commit.
+- Tag identity checked through the [GitHub ref API](https://api.github.com/repos/JetBrains/intellij-community/git/ref/tags/idea/2026.3) on 2026-12-23.
 - The 2026.3.0.1 bugfix build (263.7307.353) has no `idea/2026.3.0.1` tag; its build tag shares a commit with `idea/2026.3.1-rc`, so it is not used as the baseline.
+- The later tags `idea/2026.3.1` and `idea/2026.3.2` exist, but the pinned links in this package stay on the baseline commit and were not rechecked against them. On 2026-12-23 the SDK documentation linked its sources to `idea/263.8311.190`, the same commit as `idea/2026.3.1` (`4b617a2f46d20008637576a9ca9a26481d68fd7e`), so a file opened from there can differ from the baseline.
 - SDK and Gradle documentation are live sources, not snapshots of this commit. Record their applicable versions separately; a current page can describe changes newer than 2026.3.
 
 The repository name does not establish availability in a particular IDE product or edition. Resolve the target product/build, dependencies, minimum IDE version, Gradle plugin version, and Java/Kotlin toolchain before adapting an example. Keep 2024.1-era guidance only where its documented contract still applies; do not project current dispatcher, LSP, or Kotlin frontend behavior onto that branch.

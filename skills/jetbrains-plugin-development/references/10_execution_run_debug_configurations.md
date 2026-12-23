@@ -106,11 +106,14 @@ public class MyRunProfileState implements RunProfileState {
 Listening:
 
 ```kotlin
-processHandler.addProcessListener(object : ProcessAdapter() {
+processHandler.addProcessListener(object : ProcessListener {
   override fun onTextAvailable(event: ProcessEvent, outputType: Key<*>) { /* ... */ }
   override fun processTerminated(event: ProcessEvent) { /* exit code event.exitCode */ }
 })
 ```
+
+Implement `ProcessListener` directly; its methods have default bodies on 2024.1 as well, and
+`ProcessAdapter` is deprecated.
 
 ### `Executor` / `ProgramRunner`
 

@@ -1,6 +1,6 @@
 # Valkey Data Modeling
 
-Checked: 2026-11-27 (sources in [versions/index.md](versions/index.md#sources)).
+Checked: 2026-11-27; ElastiCache `cluster-databases` rechecked 2026-12-23 (sources in [versions/index.md](versions/index.md#sources)).
 
 Key design, data type choice, small-encoding thresholds, expiration semantics, transactions and scripting behave as in Redis OSS 7.2, from which Valkey forked. Read [../redis/data-modeling.md](../redis/data-modeling.md) for those mechanisms.
 
@@ -65,7 +65,7 @@ DELEX lock:job7 IFEQ owner-a        # 9.2+: same, also IFNE
 - `FLUSHDB`, `SCAN`, `DBSIZE` act on the current database of the connected node only.
 - Databases share memory and CPU with no isolation or per-database metrics; noisy-neighbor risk is the same as on a standalone instance.
 - Restrict access per database with ACL `db=` rules on 9.1+ only; on 9.0 any user that can `SELECT` reaches all databases.
-- Changing `cluster-databases` on ElastiCache is not possible after creation.
+- On node-based ElastiCache set `cluster-databases` in a custom `valkey9` parameter group (default 1, so only database 0). AWS lists it as modifiable but does not say when a change applies to a running cluster; set it before creating the cluster, or test the change first.
 
 Prefer key prefixes plus ACL key patterns (`~tenant1:*`) for tenant separation; use numbered databases mainly to lift standalone applications that already use `SELECT` into a cluster.
 

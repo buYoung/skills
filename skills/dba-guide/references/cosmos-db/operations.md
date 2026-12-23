@@ -1,6 +1,6 @@
 # Operations: Backup, Restore, Security, Monitoring
 
-Checked: 2026-11-27. Read when configuring or testing backups, restoring after data loss, hardening access, or diagnosing throttling, latency, and errors on an Azure Cosmos DB account. Cosmos DB is a managed service only; there is no self-hosted server, no superuser, no configuration file, and no maintenance window to schedule. For Azure DocumentDB operations see [mongodb-compatibility.md](mongodb-compatibility.md#azure-documentdb-operations).
+Checked: 2026-11-27; the partition merge condition on 2026-12-23. Read when configuring or testing backups, restoring after data loss, hardening access, or diagnosing throttling, latency, and errors on an Azure Cosmos DB account. Cosmos DB is a managed service only; there is no self-hosted server, no superuser, no configuration file, and no maintenance window to schedule. For Azure DocumentDB operations see [mongodb-compatibility.md](mongodb-compatibility.md#azure-documentdb-operations).
 
 ## Contents
 
@@ -46,7 +46,7 @@ Changing periodic backup storage redundancy applies only to future backups, can 
 
 Decision rules:
 
-- Use continuous backup for production NoSQL, MongoDB, Gremlin, and Table accounts. It is required for the all versions and deletes change feed, for global secondary indexes, and for Azure Backup vaulted backup.
+- Use continuous backup for production NoSQL, MongoDB, Gremlin, and Table accounts. It is required for the all versions and deletes change feed, for global secondary indexes, and for Azure Backup vaulted backup. It rules out partition merge (preview), and the change to continuous is one-way; see [merge conditions](request-units-and-indexing.md#workload-isolation-features).
 - Choose 7 days when restores are for quickly noticed mistakes and cost matters; 30 or 35 days when detecting bad writes can take weeks. Switching to a shorter tier drops backups beyond the new window.
 - Cassandra accounts stay on periodic; keep enough retention and practice the support-ticket restore.
 - Continuous backups are stored per region with LRS or ZRS and aren't geo-disaster resistant on their own; add another region to the account for resilience (continuous-backup limitations). Periodic backups are geo-redundant by default.

@@ -1,6 +1,6 @@
 # MongoDB Configuration
 
-Checked: 2026-11-27 (sources in [versions/index.md](versions/index.md#sources)).
+Checked: 2026-11-27 (sources in [versions/index.md](versions/index.md#sources)); the `configString` allowlist on 2026-12-23.
 
 ## Contents
 
@@ -64,6 +64,11 @@ Sustained use near the maximum, a high dirty share, and application threads doin
 - Indexes use prefix compression (`storage.wiredTiger.indexConfig.prefixCompression`). The journal uses snappy (`journalCompressor`).
 - Checkpoints run every 60 s. The previous checkpoint stays valid until the new one completes. After a crash, recovery replays the journal from the last checkpoint.
 - Journaling is always on (7.0+). No option turns it off. Durability of acknowledged writes depends on write concern: `w: "majority"` journals by default.
+- `storage.wiredTiger.engineConfig.configString` passes raw options to WiredTiger. From 9.0.9, 8.3.18, 8.0.40, and 7.0.50 the server accepts only allowlisted keys there, in the `wiredTigerEngineRuntimeConfig` parameter, and in the `configString` options of new collections and indexes. Existing collections are not affected (SERVER-131772; source). Before you patch to these versions or later:
+  - See what is set with `db.adminCommand({ getCmdLineOpts: 1 }).parsed.storage`. The manual does not list the accepted keys. Compare yours with `wiredtiger_config_string_allowlist.cpp` at the target's release tag (for example [8.0.40](https://github.com/mongodb/mongo/blob/r8.0.40/src/mongo/db/storage/wiredtiger/wiredtiger_config_string_allowlist.cpp)): `kConnectionKeys` for startup options, `kTableKeys` for collections and indexes. Keys in the `...TestOnlyKeys` arrays are rejected on a normal server. A rejected key stops startup with `Invalid value for storage.wiredTiger.engineConfig.configString ... Configuring the following WiredTiger options is not supported: <key>` (containers).
+  - `checkpoint_cleanup` is missing from the allowlist. With `checkpoint_cleanup=(method=none)`, the official 7.0.50, 8.0.40, 8.3.18, and 9.0.9 images all failed to start, while 7.0.48 started (run 2026-12-23). The release notes list this only as a 7.0.50 known issue, with the status "Fix targeted for a future 7.0 patch release".
+  - 7.0.51, 8.0.41, 8.3.19, and 9.0.10 could not be run: on 2026-12-23 they were only in the release notes, with no binaries, images, or source tags. The 7.0.51 notes and changelog list no fix. Start the target patch with your own configuration on a test host before the rollout.
+  - The documented workaround is `wiredTigerDisableSecureConfigStringHandling: true` under `setParameter:` at startup. All four failing images started with it. Add it together with the new binary: 7.0.48 does not know the parameter and exits with `Unknown --setParameter`. It turns off the allowlist security checks for every key. Remove the rejected key instead if you can run without it: `checkpoint_cleanup=(method=none)` only repeats the WiredTiger default (source). Otherwise drop the workaround once a fixed patch is installed.
 
 ## Concurrency and admission control
 

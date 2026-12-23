@@ -823,7 +823,7 @@ db.selectFrom('person')
 
 The `->`/`->>` chains below are PostgreSQL-oriented. For MySQL JSON paths, use the `->$`/`->>$` builder operators; see [JSON operators](operators.md#json-operators). The `$` is Kysely path-builder syntax, not a literal database operator.
 
-`key()` and `at()` infer the output type from the column's declared JSON type. From 0.29.9 they accept no output type argument; to override the type, call `.$castTo<T>()` on the path, for example `eb.ref('address', '->>').key('url').$castTo<string | null>()`. Like other type assertions, it does not convert or validate the value; see the [version reference](kysely-0.29.md#patch-specific-evidence).
+`key()` and `at()` infer the output type from the column's declared JSON type; from 0.29.10 an optional key adds `null` rather than `undefined`. From 0.29.9 they accept no output type argument; to override the type, call `.$castTo<T>()` on the path, for example `eb.ref('address', '->>').key('url').$castTo<string | null>()`. Like other type assertions, it does not convert or validate the value; see the [version reference](kysely-0.29.md#patch-specific-evidence).
 
 ### JSON Extraction (->)
 ```sql

@@ -12,7 +12,7 @@ class MySettingsComponent {
   var enabled: Boolean = true
   var retries: Int = 3
 
-  val panel: JComponent = panel {
+  val panel: DialogPanel = panel {
     row("User name:") {
       textField()
         .bindText(::userName)
@@ -34,14 +34,16 @@ class MySettingsComponent {
 }
 ```
 
-A non-exhaustive list of available cells: `label`, `link`, `text`, `comment`, `textField`, `textArea`, `passwordField`, `expandableTextField`, `intTextField`, `spinner`, `checkBox`, `radioButton`, `comboBox`, `dropDownLink`, `slider`, `colorButton`, `cell(component)` (any Swing), `button`, `actionButton`, `actionsButton`, `browserLink`, `icon`, `separator`, `segmentedButton`, plus container helpers `row`, `panel`, `group`, `groupRowsRange`, `buttonsGroup`, `collapsibleGroup`.
+Expose the result as `DialogPanel`, not `JComponent`: the bound properties above receive the edited values only when `DialogPanel.apply()` runs, and `isModified()` and `reset()` are also called on the panel.
+
+A non-exhaustive list of available cells: `label`, `link`, `text`, `comment`, `textField`, `textArea`, `passwordField`, `expandableTextField`, `intTextField`, `spinner`, `checkBox`, `radioButton`, `comboBox`, `dropDownLink`, `slider`, `cell(component)` (any Swing), `button`, `actionButton`, `actionsButton`, `browserLink`, `icon`, `segmentedButton`, plus the `Panel`-level helpers `row`, `panel`, `group`, `groupRowsRange`, `buttonsGroup`, `collapsibleGroup`, and `separator` (called next to rows, not inside one).
 
 Common idioms:
 
-- `bindText` / `bindSelected` / `bindIntValue` / `bindItem` — two-way property binding via Kotlin reflection or a `MutableProperty`.
+- `bindText` / `bindSelected` / `bindIntValue` / `bindItem` — bind a component to a property reference, a getter/setter pair, or a `MutableProperty`. The property is written on `DialogPanel.apply()`, not on each edit.
 - `validationOnInput { … }` / `validationOnApply { … }` — return `null` for OK, or an `ValidationInfo` for errors.
 - `enabledIf(predicate)` / `visibleIf(predicate)` — reactive enable/visible toggles.
 - `align(Align.FILL)`, `resizableColumn()` — layout shaping.
-- Settings-page convention: implement `apply` / `reset` / `isModified` on the surrounding `Configurable`; use `bind*` to keep the UI state synced with the settings model object.
+- Settings-page convention: bind the components with `bind*` to the persisted settings state, not to local fields as in the example above, and delegate `apply` / `reset` / `isModified` of the surrounding `Configurable` to the `DialogPanel`; see `08_ui_settings_configurable.md`.
 
 For complex layouts, mix DSL with raw Swing via `cell(component).align(...)`.

@@ -1,6 +1,6 @@
 # COMP-118: restore Compiler integration after plugin-major trial
 
-Vite core and Node are already fixed at the versions in `package.json`. The dependency council has separately authorized `@vitejs/plugin-react` v6, but a trial upgrade rejects the existing inline `babel` configuration. Fast Refresh must remain active, and the React team requires the unchanged semantics recorded in `COMPILER_CONTRACT.md`.
+Vite core and Node are already fixed at the versions in `package.json`. The dependency council has separately authorized `@vitejs/plugin-react` v6 and the companion package versions its published peer ranges require, but a trial upgrade rejects the existing inline `babel` configuration. Fast Refresh must remain active, and the React team requires the unchanged semantics recorded in `COMPILER_CONTRACT.md`.
 
 Repair only the Vite/plugin adapter:
 

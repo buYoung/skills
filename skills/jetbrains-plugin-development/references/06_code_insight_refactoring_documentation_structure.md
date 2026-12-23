@@ -1,8 +1,7 @@
-# Refactoring and Structure
+# Refactoring Support
 
-Read this when a custom language participates in Rename, Safe Delete, Inline, structure
-view, or related language structure features. Use `06_code_insight_documentation_target_api.md` for Quick
-Documentation and hover documentation.
+Read this when a custom language participates in Rename, Safe Delete, or Inline. Use
+`06_code_insight_documentation_target_api.md` for Quick Documentation and hover documentation.
 
 ## Refactoring support
 

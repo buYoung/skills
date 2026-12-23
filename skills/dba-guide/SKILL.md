@@ -19,12 +19,12 @@ Give engine-specific judgment for designing, operating, and diagnosing databases
    - Newer than the covered range: read the official release notes for the newer series before stating version-specific facts, and say that the references stop at the covered range. If the notes cannot be read, answer from the newest covered file and mark which statements are unverified for the user's version.
    - Unknown: answer the version-independent part, mark which conclusions depend on the version, and give the command that settles it.
 
-   On a managed service, offered versions and support dates follow the provider's calendar. Take them from the index or `managed-services.md`, and give both dates when they differ from the vendor's. Support dates, newest patches, and offerings in the references are as of 2026-11-27; when the user's date or reported release is later, say so and name the lifecycle page from the index's Sources.
+   On a managed service, offered versions and support dates follow the provider's calendar. Take them from the index or `managed-services.md`, and give both dates when they differ from the vendor's. Support dates, newest patches, and offerings in the references are as of the check date in each file (2026-11-27 or later); when the user's date or reported release is later, say so and name the lifecycle page from the index's Sources.
 4. Collect the workload facts the decision depends on: data size and growth, read/write mix, latency and consistency requirements, RPO/RTO, change windows, and replication topology.
 
 | Product | Version evidence | Directory |
 |---|---|---|
-| MySQL | `SELECT VERSION(), @@version_comment;` Aurora: `SELECT AURORA_VERSION();` | [mysql](references/mysql/versions/index.md) |
+| MySQL | `SELECT VERSION(), @@version_comment;` RDS patch version: `SELECT mysql.rds_version();` Aurora: `SELECT AURORA_VERSION();` | [mysql](references/mysql/versions/index.md) |
 | MariaDB | `SELECT VERSION();` (the string contains `MariaDB`) | [mariadb](references/mariadb/versions/index.md) |
 | PostgreSQL | `SHOW server_version_num;` or `SELECT version();` Aurora: `SELECT aurora_version();` | [postgresql](references/postgresql/versions/index.md) |
 | MongoDB | `db.version()` and `db.adminCommand({getParameter: 1, featureCompatibilityVersion: 1})` on every member | [mongodb](references/mongodb/versions/index.md) |
@@ -84,4 +84,4 @@ For Amazon DocumentDB, Cosmos DB for MongoDB (RU), and Azure DocumentDB, start f
 
 ## Coverage Record
 
-Reference facts were checked against official sources on 2026-11-27; each `versions/index.md` ends with its sources, and many topic files list their own. [The coverage record](updates/2026-11-27-initial-coverage.md) lists the official images that were run, with digests, and what rests on documentation only: Amazon DocumentDB, Cosmos DB and DynamoDB service behavior, the managed services, and multi-node behavior such as elections, rebalancing, and failover.
+Reference facts were checked against official sources on 2026-11-27, and items marked with a later date were checked again on that date; each `versions/index.md` ends with its sources, and many topic files list their own. [The coverage record](updates/2026-11-27-initial-coverage.md) lists the official images that were run, with digests, and what rests on documentation only: Amazon DocumentDB, Cosmos DB and DynamoDB service behavior, the managed services, and multi-node behavior such as elections, rebalancing, and failover. [The refresh record](updates/2026-12-23-refresh.md) lists the sources re-read and the images run on 2026-12-23.

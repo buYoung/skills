@@ -121,6 +121,33 @@ class PythonWorkspaceDetectionTests(unittest.TestCase):
         )
 
 
+class CargoDetectionTests(unittest.TestCase):
+    def test_path_dependencies_are_members_without_a_members_list(self):
+        package = '[package]\nname = "root"\n[workspace]\n'
+        members = [
+            '[dependencies]\ncore = { version = "1", path = "crates/core" }\n',
+            '[dependencies]\ncore.path = "crates/core"\n',
+            '[dependencies.core]\npath = "crates/core"\n',
+            "[target.'cfg(unix)'.dependencies]\ncore = { path = \"crates/core\" }\n",
+            '[workspace.dependencies]\ncore = { path = "crates/core" }\n'
+            '[dependencies]\ncore.workspace = true\n',
+        ]
+        for text in members:
+            with self.subTest(text=text):
+                self.assertEqual(detect_files({"Cargo.toml": package + text})["markers"], [
+                    {"marker": "Cargo.toml", "type": "cargo-workspaces"},
+                ])
+        detached = [
+            '',
+            '[dependencies]\nserde = "1"\n',
+            '[dependencies.parent]\npath = ".."\n',
+            '[dev-dependencies]\nroot = { path = ".", features = ["test"] }\n',
+        ]
+        for text in detached:
+            with self.subTest(text=text):
+                self.assertEqual(detect_files({"Cargo.toml": package + text}), NOT_MONOREPO)
+
+
 class MavenDetectionTests(unittest.TestCase):
     def test_modules_and_subprojects(self):
         for pom in ('<project><modules><module>core</module></modules></project>',

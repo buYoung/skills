@@ -37,7 +37,7 @@ Connect the same source through current-version reading, candidate calculation, 
 
 Choose the writer that fits the project's format: the npm plugin, a configured bumper, or a custom plugin. Preserve version semantics such as pre-release identifiers and build metadata; the packaged semver menu is not a parser for every versioning scheme. External getter precedence does not automatically stop other plugins from writing.
 
-In 21.1.3, `npm.publish: false` disables publishing but retains npm version writes. `npm.ignoreVersion: true` changes getter selection, not npm's bump method. Use `npm: false` or an appropriate `disablePlugin()` when that plugin must not touch a tooling manifest; if npm publication is also required, design its version inputs and writes together. See the [npm source](https://github.com/release-it/release-it/blob/21.1.3/lib/plugin/npm/npm.js).
+In 21.3.0, `npm.publish: false` disables publishing but retains npm version writes. `npm.ignoreVersion: true` changes getter selection, not npm's bump method. Use `npm: false` or an appropriate `disablePlugin()` when that plugin must not touch a tooling manifest; if npm publication is also required, design its version inputs and writes together. See the [npm source](https://github.com/release-it/release-it/blob/21.3.0/lib/plugin/npm/npm.js).
 
 For a generated interactive command, adapt all consumers listed in [interactive-workflow.md](interactive-workflow.md#copyable-project-example). A custom plugin must also respect dry-run and the actual prompt API in [custom-plugin-development.md](custom-plugin-development.md).
 
@@ -267,6 +267,8 @@ With `year`, `day`, or the `-` separator, use `npm: false` or move the version w
 
 Release multiple packages in a monorepo workspace when bulk publishing is explicitly requested. For the default one-service-app command, use [monorepo.md](monorepo.md); do not add workspace-wide release plugins.
 
+Version 6.0.0, the latest as of 2026-12-23, has the peer range `release-it ^17.0.0 || ^18.0.0 || ^19.0.0`. Installing it with release-it 21 fails with `ERESOLVE`. Use it only in a project on release-it 17–19; with release-it 21, see the [monorepo strategies](npm-publishing.md#monorepo-strategies).
+
 ### Install
 
 ```bash
@@ -290,7 +292,7 @@ npm install -D @release-it-plugins/workspaces
 
 ## release-it-pnpm
 
-pnpm workspace support for releasing.
+pnpm workspace support for releasing. Version 4.6.6, the latest as of 2026-12-23, has the peer range `release-it ^17.0.0 || ^18.0.0 || ^19.0.0`, which excludes release-it 21.
 
 ### Install
 

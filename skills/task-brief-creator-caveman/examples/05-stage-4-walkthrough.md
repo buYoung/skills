@@ -55,7 +55,7 @@ Tagged technical uncertainties from review (resolve by probe; do not save as `Op
 
 ## Stage 4 — User Decision Table
 
-The skill probes codebase-answerable nodes first. It does not ask about the 3 internal helpers after `rg "_validateToken\|_normalizeRole\|_decodeJwt"` shows they are only referenced inside `useAuth.ts`.
+The skill probes codebase-answerable nodes first. It does not ask about the 3 internal helpers after `rg "_validateToken|_normalizeRole|_decodeJwt"` shows they are only referenced inside `useAuth.ts`.
 
 | 순번 | 내용 | 수정 추천안 | 근거 |
 |---|---|---|---|
@@ -81,7 +81,7 @@ refactor
 - [confirmed] As of `8d3e7b0` on `main`, `src/hooks/useAuth.ts` export 7 named values; 14 component files depend on surface — Evidence: exports plus repo import search.
 - [confirmed] 3 internal helpers have no reach outside `useAuth.ts` — Evidence: repo-wide symbol search.
 - [confirmed] `useAuthSelector` imported in 4 dashboard components — Evidence: named-import search.
-- [confirmed] `src/hooks/__tests__/useAuth.test.ts` carry 23 behavior cases — Evidence: existing test declarations.
+- [confirmed] `src/hooks/__tests__/useAuth.test.ts` carry 23 behavior cases — Evidence: existing test declarations covering login, logout, refresh, and selector memoization.
 - [confirmed] `src/contexts/AuthContext.tsx` coupled to `useAuth.ts` through reducer state and dispatch — Evidence: provider reducer and dispatch wiring into `useAuth`.
 
 ## Behavior Contract

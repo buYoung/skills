@@ -75,7 +75,7 @@ mariadb-dump --dump-history --single-transaction app versioned_table > history.s
 - `--master-data`/`--gtid` record the position for PITR or replica seeding (the option names follow MariaDB's client; `--source-data` is MySQL's name and is absent from `mariadb-dump --help` on 10.6-13.0).
 - 11.8+: `--no-autocommit` is on by default in dumps, making reloads faster (one undo log per table).
 - Dumping the `mysql` schema across major versions is not a reliable way to move users; prefer `SHOW CREATE USER` and `SHOW GRANTS` output, or `mariadb-dump --system=users,...` (`--system` accepts `all`, `users`, `plugins`, `udfs`, `servers`, `stats`, `timezones` in the 10.6-13.0 images).
-- 13.1: generated columns are dumped as `DEFAULT` (or omitted with `--complete-insert`), and DEFINER clauses are no longer wrapped in version comments. Restore 13.1 dumps into older servers only after a rehearsal.
+- 13.1: generated columns are dumped as `DEFAULT` (or omitted with `--complete-insert`), and DEFINER clauses are no longer wrapped in version comments. Restore 13.1 dumps into older servers only after a rehearsal; see [13.1](versions/13.1.md#upgrading-into-this-series) for the errors seen on 10.6 and MySQL 8.4.
 - Reload speed: `mariadb-import --innodb-optimize-keys` (11.8+, on by default) creates secondary indexes after loading.
 
 ## Point-in-Time Recovery

@@ -1,6 +1,6 @@
 # Redis Security
 
-Checked: 2026-11-27 (sources at the end). Applies to Redis Open Source 6.2 to 8.12.
+Checked: 2026-11-27; patch floors for revoked users and TLS connections rechecked 2026-12-23 (sources at the end). Applies to Redis Open Source 6.2 to 8.12.
 
 ## Baseline
 
@@ -63,6 +63,7 @@ Decisions and pitfalls:
 - Since 7.0, new users get no channel access (`acl-pubsub-default resetchannels`). On 6.2 they get all channels.
 - Sentinel-monitored nodes: Sentinel's `auth-user` needs only `&__sentinel__:hello`; no other user should be able to publish or subscribe to it, because forged hello messages can redirect Sentinels and leak credentials. Avoid `&*` for any user on those nodes, including the legacy `default` user.
 - Search indexes: a user can create or read an index only over key prefixes inside its own key patterns.
+- Deleting a user or revoking its authentication: before 8.12.2, 8.10.5, 8.8.6, 8.6.10, 8.4.10 and 8.2.13, commands the client still ran (queued in `MULTI`/`EXEC`, or a blocked command) ran as the `default` user. Run at least those patches. No fixed patch exists for 8.0, 7.4, 7.2 and 6.2 on 2026-12-24: containers of 8.0.6, 7.4.12, 7.2.17 and 6.2.24 still applied a `SET` queued after `ACL DELUSER` of the client's own user. There, remove the permissions of `default` (`ACL SETUSER default resetkeys resetchannels -@all`) after moving applications, replicas and Sentinel to named users; `off` alone does not stop the queued command. On 6.2.24 a blocked command still completes even then.
 - `rename-command` is deprecated; use ACLs instead.
 
 Persist users: define them in `aclfile` and use `ACL SAVE`/`ACL LOAD`, or put `user` lines in `redis.conf` and `CONFIG REWRITE`. `ACL LOAD` keeps existing connections since [7.4](versions/7.4.md). Duplicate user declarations at startup are an error (7.0+).
@@ -100,6 +101,7 @@ tls-protocols "TLSv1.2 TLSv1.3"
 - `tls-groups` ([8.12](versions/8.12.md)) sets key exchange groups, for example `X25519:prime256v1`; both sides must share one. Changeable at runtime; an invalid name leaves the old value in effect.
 - Sentinel uses `tls-replication` to decide whether to talk TLS to data nodes and on its own port.
 - Since 8.0, TLS and I/O threads work together.
+- With more than 1024 connections, clients could hang in the TLS handshake and stay in `CLIENT LIST` (#16307). Fixed in 8.12.1, 8.10.4, 8.8.5, 8.6.9, 8.4.9 and 8.2.12. Those are the floor for this bug only; the security floor under [ACLs](#acls) is one patch higher.
 - TLS lowers per-instance throughput; benchmark with `redis-benchmark --tls` before sizing.
 - Certificate-check fixes: 8.10.1 fixed a client-certificate bypass where a Common Name with an embedded NUL byte let a client authenticate as another ACL user, and a use-after-free in the TLS pending-data list (also fixed in 6.2.24); 8.12.0 fixed TLS session resumption across listeners and after changes to `tls-auth-clients` or `tls-expected-peer-name`. If you rely on certificate authentication, run a patch that includes these fixes; check the release notes of your series.
 
@@ -131,4 +133,4 @@ openssl s_client -connect host:6379 -CAfile ca.crt </dev/null | head
 - Forgetting `masteruser`/`masterauth` on replicas after enabling ACLs; replication breaks with authentication errors.
 - ACL rules defined only with `ACL SETUSER` and never saved; they vanish on restart.
 
-Sources: https://redis.io/docs/latest/operate/oss_and_stack/management/security/, https://redis.io/docs/latest/operate/oss_and_stack/management/security/acl/, https://redis.io/docs/latest/operate/oss_and_stack/management/security/encryption/, https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/, https://redis.io/docs/latest/commands/flushall/, https://raw.githubusercontent.com/redis/redis/7.0.0/00-RELEASENOTES, https://raw.githubusercontent.com/redis/redis/7.4.0/00-RELEASENOTES, https://raw.githubusercontent.com/redis/redis/6.2/00-RELEASENOTES, https://redis.io/docs/latest/develop/whats-new/8-6/, https://redis.io/docs/latest/operate/oss_and_stack/stack-with-enterprise/release-notes/redisce/redisos-8.10-release-notes/, https://redis.io/docs/latest/develop/whats-new/8-12/ (checked 2026-11-27); images `redis:7.2` to `redis:8.12`, statement runs and `CONFIG GET` output (2026-11-27).
+Sources: https://redis.io/docs/latest/operate/oss_and_stack/management/security/, https://redis.io/docs/latest/operate/oss_and_stack/management/security/acl/, https://redis.io/docs/latest/operate/oss_and_stack/management/security/encryption/, https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/, https://redis.io/docs/latest/commands/flushall/, https://raw.githubusercontent.com/redis/redis/7.0.0/00-RELEASENOTES, https://raw.githubusercontent.com/redis/redis/7.4.0/00-RELEASENOTES, https://raw.githubusercontent.com/redis/redis/6.2/00-RELEASENOTES, https://redis.io/docs/latest/develop/whats-new/8-6/, https://redis.io/docs/latest/operate/oss_and_stack/stack-with-enterprise/release-notes/redisce/redisos-8.10-release-notes/, https://redis.io/docs/latest/develop/whats-new/8-12/ (checked 2026-11-27); `00-RELEASENOTES` on branches 8.2 to 8.12, linked from [versions](versions/index.md#sources) (checked 2026-12-23); images `redis:7.2` to `redis:8.12`, statement runs and `CONFIG GET` output (2026-11-27).

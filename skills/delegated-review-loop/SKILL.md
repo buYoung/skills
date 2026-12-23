@@ -20,9 +20,9 @@ If the user already has a finished artifact and only wants it verified — not r
 | Role | Holds | Never does |
 |------|-------|-----------|
 | **Main agent (orchestrator)** | Session lifecycle, task classification, panel selection, finding merge, loop control, final summary | Write or edit the artifact; review it itself; inline document content into sub-agent prompts |
-| **Scout sub-agent** (optional) | Read-only context gathering before the build | Edit anything; make implementation decisions |
+| **Scout sub-agent** (optional) | Read-only context gathering before the build | Edit anything except its own `research/context.md`; make implementation decisions |
 | **Worker sub-agent** | Full task context; produces and improves the artifact | Grade its own work; talk to the user |
-| **Reviewer sub-agents** | Clean context: task request + current artifact only | Edit anything; see the scout's notes, other reviewers' findings, or the worker's reasoning |
+| **Reviewer sub-agents** | Clean context: task request + current artifact only | Edit anything except its own review file; see the scout's notes, other reviewers' findings, or the worker's reasoning |
 
 ## Session directory and path-passing rule
 
@@ -30,6 +30,7 @@ All inter-agent content travels as documents inside one per-session directory un
 
 - The main agent hands sub-agents **file paths only** — it never pastes document content into a prompt.
 - Each sub-agent reads its inputs from the files itself and writes its output as a new document in the session directory, returning only the path.
+- Every sub-agent starts without this conversation. Inherited history would carry the panel choice, the scout's framing, and earlier findings past the path rule. How to spawn that way is in [session_protocol.md](references/session_protocol.md).
 - **Which paths the main agent hands to whom *is* the isolation contract.** A reviewer that receives the scout's notes or the worker's report path is no longer blind. The full layout and read-access matrix live in [session_protocol.md](references/session_protocol.md) — follow it exactly.
 
 The deliverable itself (code, the actual document) lives at its real repository path; the session directory holds coordination documents only.
@@ -38,7 +39,7 @@ The deliverable itself (code, the actual document) lives at its real repository 
 
 ### Step 1 — Frame the task and open the session
 
-Extract the substantive task request from the user's own words. If the invocation message itself is contentless (e.g., just the skill name), reconstruct the request from the user's earlier utterances — verbatim quotes only. Create the session directory per [session_protocol.md](references/session_protocol.md) and write the request to `task_request.md`. This file is immutable for the rest of the loop and is the one document every agent may read.
+Extract the substantive task request from the user's own words. If the invocation message itself is contentless (e.g., just the skill name), reconstruct the request from the user's earlier utterances — verbatim quotes only. Also quote any constraint the user stated earlier in the conversation that still applies; sub-agents cannot see that conversation. Create the session directory per [session_protocol.md](references/session_protocol.md) and write the request to `task_request.md`. This file is immutable for the rest of the loop and is the one document every agent may read.
 
 ### Step 2 — Select the reviewer panel
 
@@ -65,18 +66,18 @@ Spawn the worker sub-agent with the prompt in [worker_prompt.md](references/work
 
 ### Step 5 — Panel reviews in parallel
 
-Spawn all reviewers in the same turn, one per selected lens, using the reviewer prompt in [reviewer_panel.md](references/reviewer_panel.md). Each reviewer receives exactly two paths — `task_request.md` and the artifact's real location — plus read-only tool access to inspect reality. No scout notes, no worker report, no other reviewers' output, no prior-round findings. Each writes its report to `reviews/<lens>_<round>.md` and returns the path.
+Spawn all reviewers in the same turn, one per selected lens, using the reviewer prompt in [reviewer_panel.md](references/reviewer_panel.md). Each reviewer receives exactly two paths — `task_request.md` and the artifact's real location — plus read-only tool access to inspect reality and permission to write one file, its own report. No scout notes, no worker report, no other reviewers' output, no prior-round findings. Each writes its report to `reviews/<lens>_<round>.md` and returns the path.
 
 ### Step 6 — Merge and route
 
-Read the panel's reports and merge them per [loop_rules.md](references/loop_rules.md): deduplicate overlapping findings, resolve contradictions, drop findings without evidence, classify each as blocker / major / minor. Write the merged result to `merged_findings_<round>.md`.
+Read the panel's reports and merge them per [loop_rules.md](references/loop_rules.md): deduplicate overlapping findings, resolve contradictions, drop findings without evidence, classify each as blocker / major / minor. Write only the merged blockers and majors to `merged_findings_<round>.md`; keep the minors for the final summary.
 
 - Any blocker or major remains → continue to Step 7.
 - Only minors remain (or nothing) → the panel passes; go to Step 8.
 
 ### Step 7 — Worker improves, panel re-checks
 
-Hand the `merged_findings_<round>.md` path back to the **same** worker (continue it with SendMessage so it keeps its build context; if the original worker is unavailable, spawn a fresh one and additionally hand it the previous `worker_report_<n>.md` path so it inherits the prior decisions). The worker fixes or, with stated reasons, rebuts, and writes `worker_report_<n+1>.md`.
+Hand the `merged_findings_<round>.md` path back to the **same** worker (resume that agent in a new turn so it keeps its build context; if the original worker is gone or cannot be resumed, spawn a fresh one and additionally hand it the previous `worker_report_<n>.md` path so it inherits the prior decisions). The worker fixes or, with stated reasons, rebuts, and writes `worker_report_<n+1>.md`.
 
 Then re-review in **focused mode**: each reviewer receives the path to its own previous review file and re-checks only its previously-flagged items plus a quick scan for newly-introduced breakage — not a full re-read. This keeps round 2+ cheap.
 

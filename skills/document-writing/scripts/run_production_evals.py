@@ -559,7 +559,7 @@ def select_primary_fdd(workspace: Path) -> tuple[Path | None, str | None]:
     marked = [
         path
         for path in candidates
-        if re.search(r"(?m)^doc-type:\s*(?:feature-design-doc|fdd)\s*$", path.read_text(encoding="utf-8"), re.IGNORECASE)
+        if re.search(r"""(?m)^doc-type\s*:\s*["']?(?:feature design doc|feature-design-doc|fdd)["']?\s*$""", path.read_text(encoding="utf-8"), re.IGNORECASE)
     ]
     if len(marked) == 1:
         return marked[0], None
@@ -1175,6 +1175,7 @@ def review_generator_path() -> Path:
     if codex_home:
         candidates.append(Path(codex_home) / "skills" / "skill-creator" / "eval-viewer" / "generate_review.py")
     candidates.append(Path.home() / ".codex" / "skills" / "skill-creator" / "eval-viewer" / "generate_review.py")
+    candidates.append(REPOSITORY_ROOT / "skills" / "skill-creator" / "eval-viewer" / "generate_review.py")
     for candidate in candidates:
         if candidate.is_file():
             return candidate

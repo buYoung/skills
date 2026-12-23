@@ -9,7 +9,7 @@ compliance with the upstream license terms.
 ## 1. grill-me (from `mattpocock/skills`)
 
 - **Upstream project:** [`mattpocock/skills`](https://github.com/mattpocock/skills)
-- **Specific component:** [`skills/grill-me`](https://github.com/mattpocock/skills/tree/main/skills/grill-me)
+- **Specific component:** [`skills/productivity/grill-me`](https://github.com/mattpocock/skills/tree/62f43a18177be6ec82da242e59ffbc490a4c22ea/skills/productivity/grill-me)
 - **Author:** Matt Pocock
 - **License:** MIT
 - **Adapted in:** the Stage 4 user decision workflow inherited from
@@ -47,7 +47,7 @@ SOFTWARE.
 
 - **Upstream project:** [`juliusbrussee/caveman`](https://github.com/juliusbrussee/caveman)
 - **Author:** Julius Brussee
-- **License:** MIT
+- **License:** MIT (the terms of the pre-3.0.0 releases this skill adapts; 3.0.0 and later are Apache-2.0)
 - **Adapted in:** the caveman full-mode prose-compression rules
   (article and filler removal, fragment-friendly patterns, Auto-Clarity
   carve-outs) in `references/caveman-style.md`.

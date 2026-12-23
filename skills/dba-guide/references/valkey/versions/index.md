@@ -1,26 +1,26 @@
 # Valkey Versions
 
-Checked: 2026-11-27 against the Valkey support table at https://valkey.io/topics/releases/ (section "List of supported versions").
+Checked: support table and latest patches on 2026-12-23 against the Valkey support table at https://valkey.io/topics/releases/ (section "List of supported versions") and the download page; the other sections on 2026-11-27.
 
 ## Support Status
 
-Valkey uses `major.minor.patch` semantic versioning. Each minor version gets maintenance support (bug and security fixes) for 3 years from its first release. The minor version the project picks as the last minor of each major gets extended security support for 5 years from first release; the project decides which minor that is once the next major ships. On 2026-11-27 every series ever released is still supported, so no "most recent end-of-support series" exists to cover.
+Valkey uses `major.minor.patch` semantic versioning. Each minor version gets maintenance support (bug and security fixes) for 3 years from its first release. The minor version the project picks as the last minor of each major gets extended security support for 5 years from first release; the project decides which minor that is once the next major ships. On 2026-12-23 every series ever released is still supported, so no "most recent end-of-support series" exists to cover.
 
-| Series | Release type | First release | Maintenance support ends | Security support ends | Latest patch (2026-11-27) | File |
+| Series | Release type | First release | Maintenance support ends | Security support ends | Latest patch (2026-12-23) | File |
 | --- | --- | --- | --- | --- | --- | --- |
-| 9.2 | minor, latest stable | 2026-11-19 | 2029-11-19 | 2031-11-19 | 9.2.1 (2026-11-25) | [9.2](9.2.md) |
-| 9.1 | minor | 2026-05-19 | 2029-05-19 | 2031-05-19 | 9.1.4 (2026-11-18) | [9.1](9.1.md) |
-| 9.0 | major | 2025-10-21 | 2028-10-21 | 2028-10-21 | 9.0.8 (2026-11-18) | [9.0](9.0.md) |
-| 8.1 | minor (last minor of 8.x) | 2025-03-31 | 2028-03-31 | 2030-03-31 | 8.1.12 (2026-11-18) | [8.1](8.1.md) |
-| 8.0 | major | 2024-09-15 | 2027-09-15 | 2027-09-15 | 8.0.13 (2026-11-18) | [8.0](8.0.md) |
-| 7.2 | first Valkey series (fork of Redis OSS 7.2.4) | 2024-04-16 | 2027-04-16 | 2029-04-16 | 7.2.16 (2026-11-18) | [7.2](7.2.md) |
+| 9.2 | minor, latest stable | 2026-11-19 | 2029-11-19 | 2031-11-19 | 9.2.2 (2026-12-09) | [9.2](9.2.md) |
+| 9.1 | minor | 2026-05-19 | 2029-05-19 | 2031-05-19 | 9.1.5 (2026-12-09) | [9.1](9.1.md) |
+| 9.0 | major | 2025-10-21 | 2028-10-21 | 2028-10-21 | 9.0.9 (2026-12-09) | [9.0](9.0.md) |
+| 8.1 | minor (last minor of 8.x) | 2025-03-31 | 2028-03-31 | 2030-03-31 | 8.1.13 (2026-12-09) | [8.1](8.1.md) |
+| 8.0 | major | 2024-09-15 | 2027-09-15 | 2027-09-15 | 8.0.14 (2026-12-09) | [8.0](8.0.md) |
+| 7.2 | first Valkey series (fork of Redis OSS 7.2.4) | 2024-04-16 | 2027-04-16 | 2029-04-16 | 7.2.17 (2026-12-09) | [7.2](7.2.md) |
 
 Reading the table:
 
 - 8.0 and 9.0 have no security-only tail. Plan to leave 8.0 before 2027-09-15 and 9.0 before 2028-10-21.
 - 7.2 and 8.1 carry the extended security window for their major. After the maintenance end date only security fixes the project considers exploitable ship.
-- Security patches have shipped on the supported lines on the same day (2026-11-18 for CVE-2026-130822: 7.2.16, 8.0.13, 9.0.8, 9.1.4 and the other lines). Other patches do not: 9.2.1 (2026-11-25) shipped alone. When a CVE is announced, look for a patch on your line and upgrade within the line.
-- Do not use 8.0.8: the project revoked it (tag on a commit outside the 8.0 branch); go from 8.0.7 directly to 8.0.9 or later.
+- Security patches have shipped on the supported lines on the same day (all six patches in the table on 2026-12-09, with urgency SECURITY; see [security.md](../security.md#patch-floor)). Other patches do not: 9.2.1 (2026-11-25) shipped alone. When a CVE is announced, look for a patch on your line and upgrade within the line.
+- Do not use 8.0.8: the project revoked it (tag on a commit outside the 8.0 branch); go from 8.0.7 directly to the current patch (8.0.14).
 - 9.2.0 GA is dated 2026-11-18 in the release notes and 2026-11-19 in the support table; the table date is used here.
 
 ## Identify the Running Version
@@ -86,7 +86,7 @@ Direct paths:
 - Any Valkey version can move directly to any later Valkey version; the release notes name no mandatory intermediate step. Read the notes of each skipped series.
 - Redis OSS 2.x to 7.2.x can move to any Valkey version: the RDB/AOF formats and protocol are compatible (Valkey 7.2.4 forked from Redis OSS 7.2.4).
 - Redis Community Edition 7.4 and later cannot move to Valkey through RDB/AOF files: the official migration guide states its data files are not compatible. Use a logical copy (a migration tool, or application dual writes) and rehearse it. See [persistence-and-recovery.md](../persistence-and-recovery.md).
-- Mixed 9.0 and 9.1 nodes: use 9.1.3 or later on the 9.1 side (9.2.0 includes the same fix); earlier 9.1 patches had a listpack encoding incompatibility that broke RDB load and replication for some entry lengths.
+- Mixed 9.0 and 9.1 nodes: use the current patch (9.1.5) on the 9.1 side, and never one below 9.1.3 (9.2.0 includes the same fix): earlier 9.1 patches had a listpack encoding incompatibility that broke RDB load and replication for some entry lengths.
 
 Downgrade and rollback limits:
 
@@ -115,14 +115,14 @@ Generic upgrade procedure:
 
 ## Sources
 
-- Valkey releases and versioning schema, support table — https://valkey.io/topics/releases/ — checked 2026-11-27
-- Valkey download page, latest patch per line — https://valkey.io/download/ — checked 2026-11-27
-- Valkey 9.2 release notes — https://raw.githubusercontent.com/valkey-io/valkey/9.2/00-RELEASENOTES — checked 2026-11-27
-- Valkey 9.1 release notes — https://raw.githubusercontent.com/valkey-io/valkey/9.1/00-RELEASENOTES — checked 2026-11-27
-- Valkey 9.0 release notes — https://raw.githubusercontent.com/valkey-io/valkey/9.0/00-RELEASENOTES — checked 2026-11-27
-- Valkey 8.1 release notes — https://raw.githubusercontent.com/valkey-io/valkey/8.1/00-RELEASENOTES — checked 2026-11-27
-- Valkey 8.0 release notes — https://raw.githubusercontent.com/valkey-io/valkey/8.0/00-RELEASENOTES — checked 2026-11-27
-- Valkey 7.2 release notes — https://raw.githubusercontent.com/valkey-io/valkey/7.2/00-RELEASENOTES — checked 2026-11-27
+- Valkey releases and versioning schema, support table — https://valkey.io/topics/releases/ — checked 2026-12-23
+- Valkey download page, latest patch per line — https://valkey.io/download/ — checked 2026-12-23
+- Valkey 9.2 release notes — https://raw.githubusercontent.com/valkey-io/valkey/9.2/00-RELEASENOTES — checked 2026-12-23
+- Valkey 9.1 release notes — https://raw.githubusercontent.com/valkey-io/valkey/9.1/00-RELEASENOTES — checked 2026-12-23
+- Valkey 9.0 release notes — https://raw.githubusercontent.com/valkey-io/valkey/9.0/00-RELEASENOTES — checked 2026-12-23
+- Valkey 8.1 release notes — https://raw.githubusercontent.com/valkey-io/valkey/8.1/00-RELEASENOTES — checked 2026-12-23
+- Valkey 8.0 release notes — https://raw.githubusercontent.com/valkey-io/valkey/8.0/00-RELEASENOTES — checked 2026-12-23
+- Valkey 7.2 release notes — https://raw.githubusercontent.com/valkey-io/valkey/7.2/00-RELEASENOTES — checked 2026-12-23
 - `src/rdb.h` at tag 9.2.1 (RDB version map) — https://raw.githubusercontent.com/valkey-io/valkey/9.2.1/src/rdb.h — checked 2026-11-27
 - `valkey.conf` at branch 9.2 — https://raw.githubusercontent.com/valkey-io/valkey/9.2/valkey.conf — checked 2026-11-27
 - `valkey.conf` at branch 8.0 — https://raw.githubusercontent.com/valkey-io/valkey/8.0/valkey.conf — checked 2026-11-27
@@ -132,13 +132,16 @@ Generic upgrade procedure:
 - Cluster specification — https://valkey.io/topics/cluster-spec/ — checked 2026-11-27
 - Numbered databases in Valkey 9.0 (project blog) — https://valkey.io/blog/numbered-databases/ — checked 2026-11-27
 - Valkey Bundle — https://valkey.io/topics/valkey-bundle/ — checked 2026-11-27
-- ElastiCache engine versions — https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/engine-versions.html — checked 2026-11-27
-- ElastiCache major version behavior differences for Valkey — https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/VersionManagementConsiderations-valkey.html — checked 2026-11-27
+- ElastiCache engine versions — https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/engine-versions.html — checked 2026-12-23
+- ElastiCache support for Valkey 9.2 — https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-elasticache-valkey-9-2/ — checked 2026-12-23
+- ElastiCache search features and limits (Valkey versions on Serverless) — https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/search-features-limits.html — checked 2026-12-23
+- ElastiCache hot key detection — https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/hot-keys.html — checked 2026-12-23
+- ElastiCache major version behavior differences for Valkey — https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/VersionManagementConsiderations-valkey.html — checked 2026-12-23
 - ElastiCache cross-engine upgrades — https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/VersionManagement.HowTo.html — checked 2026-11-27
 - ElastiCache upgrade considerations — https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/VersionManagement-upgrade-considerations.html — checked 2026-11-27
-- ElastiCache engine parameters — https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/ParameterGroups.Engine.html — checked 2026-11-27
+- ElastiCache engine parameters — https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/ParameterGroups.Engine.html — checked 2026-12-23
 - ElastiCache supported and restricted commands — https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/SupportedCommands.html — checked 2026-11-27
-- MemoryDB engine versions — https://docs.aws.amazon.com/memorydb/latest/devguide/engine-versions.html — checked 2026-11-27
+- MemoryDB engine versions — https://docs.aws.amazon.com/memorydb/latest/devguide/engine-versions.html — checked 2026-12-23
 - ElastiCache API reference, `ServerlessCache` data type (`MajorEngineVersion`, `FullEngineVersion`) — https://docs.aws.amazon.com/AmazonElastiCache/latest/APIReference/API_ServerlessCache.html — checked 2026-11-27
 - MemoryDB Multi-Region prerequisites (Valkey engine version 7.3 and above) — https://docs.aws.amazon.com/memorydb/latest/devguide/multi-region.prereq.html — checked 2026-11-27
 - Official images `valkey/valkey:7.2, 8.0, 8.1, 9.0, 9.1, 9.2` (image digests in the coverage record, `updates/2026-11-27-initial-coverage.md`): `CONFIG GET *`, `INFO`, and statement runs — run 2026-11-27

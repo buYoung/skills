@@ -9,7 +9,7 @@ verdict: clean | issues_found
 artifact_inspections:
   - artifact: <file path, directory path, symbol, identifier, command, script, or URL>
     status: inspected | missing | access_denied | not_applicable
-    method: read | glob | grep | serena | webfetch | none
+    method: read | glob | grep | serena | shell | webfetch | none
     claim_checked: "<direct quote or short label of the claim this inspection checked>"
 skipped_artifacts:
   - artifact: <file path, directory path, symbol, identifier, command, script, URL, or area>
@@ -41,6 +41,7 @@ unverified_assertions:
 - Every cited file, directory, symbol, identifier, command, script, or URL must have an inspection record.
 - If a cited directory or package is the subject of the response, include the directory manifest inspection and the child files inspected to verify claims about that subject.
 - `status: inspected` is allowed only for artifacts actually read or searched during the current review.
+- `method: shell` covers read-only shell commands, including git inspection.
 - A report with `verdict: clean` is invalid when inspectable artifacts are cited but `artifact_inspections` is empty or incomplete.
 - The main agent must re-call the sub-agent when required inspection records are missing; do not treat the report as a clean pass.
 
@@ -48,10 +49,11 @@ unverified_assertions:
 
 - `issues[*]` and `missing[*]` must include `evidence`.
 - `evidence` must be a **direct quote** — paraphrase and summary are forbidden.
-- Items without valid evidence are **downgraded** by the main agent:
+- Items without valid evidence are **downgraded** by the main agent. The report stays valid, so do not re-call the sub-agent for this:
   - `blocker` → `minor`
   - `major` → auxiliary signal only (not accepted on its own)
   - `minor` → ignored
+- Downgraded `blocker` and `major` findings stay visible in `residual_issues` of the termination block (see `termination_triggers.md`).
 
 ## `unverified_assertions` three-way classification
 
@@ -88,6 +90,7 @@ When the sub-agent cannot verify an assertion, classify the cause as one of:
 
 ## Cross-field enforcement
 
-- `verdict: clean` is invalid unless `issues=[]`, `missing=[]`, `unverified_assertions=[]`, and the inspection manifest is complete.
+- `verdict: clean` counts as clean only when `issues=[]`, `missing=[]`, `unverified_assertions=[]`, and the inspection manifest is complete.
 - `verdict: issues_found` is required when any `issues`, `missing`, or `unverified_assertions` item is present.
+- When a report says `verdict: clean` but lists such items and is otherwise valid, read it as `issues_found` and route the items. Do not re-call the sub-agent for this mismatch alone: the listed items already carry the result.
 - `artifact_inspections` and `skipped_artifacts` must both be present, even when empty.

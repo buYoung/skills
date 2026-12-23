@@ -77,7 +77,7 @@ Do not re-open every reference by habit. The goal is to keep the live context fo
 
 ## Caveman Output Style (full mode, file-only)
 
-This skill is the caveman variant of `task-brief-creator`. The saved brief is written in caveman **full** mode — fragments, dropped articles, short synonyms — as a **register transform** of the plan's content inventory. Other intensity levels (`lite`, `ultra`, `wenyan-*`) are out of scope; do not switch.
+This skill is the caveman variant of `task-brief-creator`. The saved brief is written in caveman **full** mode — fragments, dropped articles, short synonyms — as a **register transform** of the plan's content inventory. `full` is an intensity level from `caveman` releases before 3.1.0; since then the modes are `caveman`, `ultracave`, and `megacave`, and upstream maps `full` to `caveman`. This skill always uses its own `full` rules. Every other level or mode (`lite`, `ultra`, `wenyan-*`, `ultracave`, `megacave`) is out of scope; do not switch.
 
 **Caveman compresses *register*, not *content*.** The pre-conversion content inventory and the caveman plan must carry **the same facts, bullets, section depth, execution stages, required fields, and nested checklist depth**. Sentence fragments, omitted articles, and familiar synonyms change phrasing only; restore normal prose whenever brevity obscures meaning. If conversion merges distinct inventory items, removes a condition, or drops a stage, restore those items; do not justify lost content as a register change. There is no token-count target; the goal is a concise, readable register over a fully enumerated work instruction, not a smaller document. Readability takes priority over dropping articles or using fragments.
 

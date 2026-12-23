@@ -91,14 +91,14 @@ Projects that need a shared lockfile update need an explicitly scoped preparatio
 
 The selected app supplies `tagName`, `tagMatch`, and changelog `tagPrefix` together. The
 normal Git push is still a branch push, and default `--follow-tags` can include other
-reachable annotated tags. If only the selected tag may be transferred, use the explicit
-refspec recipe in [git-integration.md](git-integration.md) while keeping the built-in push
-step and confirmation enabled; do not claim `--follow-tags` isolates one app.
+reachable annotated tags. If only the selected tag may be transferred, use the
+[single-tag recipe](git-integration.md#transfer-only-the-selected-tag-through-the-built-in-push)
+while keeping the built-in push step and confirmation enabled; do not claim `--follow-tags` isolates one app.
 
 ## Other Monorepo Workflows
 
 Keep synchronized package versions, bulk workspace publishing, and npm distribution as
 explicit alternative workflows. The examples in [npm-publishing.md](npm-publishing.md)
-and workspace plugins in [plugins.md](plugins.md) remain available when requested, but
-they are not the default one-service-app path. Do not set `git: false` on the selected
+remain available when requested, but they are not the default one-service-app path. The
+workspace plugins in [plugins.md](plugins.md) support release-it 17–19 only. Do not set `git: false` on the selected
 service config, because that removes the required commit/tag/push stages.

@@ -173,7 +173,7 @@ V6_authentication:
   anti_patterns: [plaintext password, md5, sha1 for passwords, hardcoded secrets, "alg":"none"]
 
 V8_authorization:
-  search_terms: [authorize, permission, role, guard, policy, canActivate, @Roles, isAdmin, hasPermission]
+  search_terms: [authorize, permission, role, guard, policy, canActivate, "@Roles", isAdmin, hasPermission]
   anti_patterns: [missing auth checks on routes, client-side-only auth, direct object reference without check]
 
 V11_cryptography:
@@ -185,7 +185,7 @@ V4_api:
   anti_patterns: ["cors: { origin: '*' }", missing rate limit, no input size limit, verbose error response]
 
 V2_validation:
-  search_terms: [validate, validator, schema, Joi, Zod, yup, class-validator, @IsString, @IsInt]
+  search_terms: [validate, validator, schema, Joi, Zod, yup, class-validator, "@IsString", "@IsInt"]
   anti_patterns: [missing server-side validation, client-side-only validation, unchecked req.body fields]
 
 V3_frontend:
@@ -202,7 +202,15 @@ V7_session:
 
 V9_tokens:
   search_terms: [jwt, jsonwebtoken, jose, JWT_SECRET, token.verify, algorithms, exp, aud, iss, nbf]
-  anti_patterns: ["algorithms: ['none']", missing exp check, hardcoded JWT secret, jwt.decode without verify]
+  anti_patterns: ["algorithms: ['none']", missing exp check, hardcoded JWT secret, "claims trusted after options={'verify_signature': False} (PyJWT)", "jwt.decode() trusted without jwt.verify() (Node jsonwebtoken)"]
+
+V10_oauth_oidc:
+  search_terms: [oauth, oidc, openid, redirect_uri, client_secret, code_verifier, code_challenge, state, nonce, id_token, scope]
+  anti_patterns: [redirect_uri matched by prefix or wildcard, no PKCE or state check, implicit or password grant, "code_challenge_method=plain", missing aud or nonce check on ID token]
+
+V12_secure_communication:
+  search_terms: [https, tls, ssl, certificate, minVersion, ssl_protocols, ciphers, Strict-Transport-Security, mTLS, verify=False, rejectUnauthorized, InsecureSkipVerify]
+  anti_patterns: [certificate validation disabled, TLS 1.0 or 1.1 enabled, "http:// URL for external or internal services", fallback to unencrypted connection]
 
 V13_configuration:
   search_terms: [.env, dotenv, config, DEBUG, NODE_ENV, X-Powered-By, server header, actuator, swagger]
@@ -219,6 +227,10 @@ V15_secure_coding:
 V16_logging:
   search_terms: [logger, winston, pino, log4j, logging, error handler, global exception, try catch]
   anti_patterns: [stack trace in response, res.status(500).send(err), console.log(password), missing error handler]
+
+V17_webrtc:
+  search_terms: [RTCPeerConnection, iceServers, turn, stun, coturn, DTLS, SRTP, SDP, fingerprint, signaling, media server]
+  anti_patterns: [TURN relay to internal or loopback addresses, no rate limit on signaling, unvalidated signaling messages, SRTP authentication not checked, DTLS key in source code]
 ```
 
 ## Phase 4: Finding Synthesis

@@ -48,6 +48,12 @@ def record(path, event):
         stream.write(json.dumps(event) + "\n")
 
 
+def has_push_check(dependencies):
+    """From 21.3.0, release-it dry-runs the push while initializing its Git plugin."""
+    version = json.loads((dependencies / "release-it/package.json").read_text())["version"]
+    return tuple(int(part) for part in version.split("-")[0].split(".")[:2]) >= (21, 3)
+
+
 def git(root, *args):
     return subprocess.check_output(
         [shutil.which("git"), "-C", str(root), *args],
@@ -167,6 +173,10 @@ if command == 'fetch':
 if command == 'show-ref' and '--tags' not in args and os.environ.get('RELEASE_EVAL_REF_FAILURE'):
     print('fixture ref lookup failed', file=sys.stderr)
     sys.exit(2)
+if command == 'push' and '--dry-run' in args:
+    emit('push-check')
+    print('push check recorded by fixture; no remote contacted')
+    sys.exit(0)
 is_action = command == 'commit' or (command == 'tag' and '--annotate' in args) or command == 'push'
 if is_action:
     emit('action')
@@ -297,14 +307,20 @@ def run_case(case, output, dependencies):
     stages = [stage for stage, _ in responses]
     actual = [(event["kind"], event.get("stage", event.get("action"))) for event in events
               if event["kind"] != "fetch-stub"]
+    is_release_called = (not case.get("mode") and not case.get("arguments") and not case.get("preflight_message")
+                         and stop not in {"app", "version", "custom"})
+    is_push_checked = is_release_called and has_push_check(dependencies)
     expected = []
     for stage in stages:
+        if stage == "commit" and is_push_checked:
+            expected.append(("push-check", "push"))
         expected.append(("validation", "custom") if stage == "validation" else ("question", stage))
         if stage in {"commit", "tag", "push"} and stage != stop:
             expected.extend([("action", stage), ("action-complete", stage)])
+    if is_push_checked and "commit" not in stages:
+        expected.append(("push-check", "push"))
     assert actual == expected, f"Question/action ordering differs: {actual} != {expected}"
-    should_bump = (not case.get("mode") and not case.get("arguments") and not case.get("guard_mismatch")
-                   and not case.get("preflight_message") and stop not in {"app", "version", "custom"})
+    should_bump = is_release_called and not case.get("guard_mismatch")
     expected_version = next_version if should_bump else current
     assert json.loads((selected / "package.json").read_text())["version"] == expected_version
     should_commit = should_bump and stop != "commit" and not case.get("preparation_error")
@@ -335,6 +351,10 @@ def run_case(case, output, dependencies):
         if should_bump and Path(relative).parent == Path(path):
             continue
         assert (root / relative).read_bytes() == content, f"Unexpected write to {relative}"
+    push_checks = [event for event in events if event["kind"] == "push-check"]
+    for check in push_checks:
+        assert check["args"] == ["push", "--dry-run", "--no-verify", "--follow-tags"]
+        assert Path(check["cwd"]).resolve() == selected.resolve()
     pushes = [event for event in events if event.get("action") == "push" and event["kind"] == "action"]
     assert len(pushes) == (0 if stopped else 1)
     if pushes:
@@ -373,7 +393,7 @@ def run_case(case, output, dependencies):
         if not case.get("mono"):
             assert MARKERS["app"] not in transcript
     return {"name": case["name"], "passed": True, "questions": [stage for stage in stages if stage != "validation"],
-            "push_calls": pushes, "version": expected_version, "exit_code": code}
+            "push_checks": push_checks, "push_calls": pushes, "version": expected_version, "exit_code": code}
 
 
 def main():

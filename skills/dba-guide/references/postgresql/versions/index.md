@@ -1,14 +1,14 @@
 # PostgreSQL Versions
 
-Checked: 2026-11-27 against the PostgreSQL versioning policy page (https://www.postgresql.org/support/versioning/).
+Checked: support status on 2026-12-23 against the PostgreSQL versioning policy page (https://www.postgresql.org/support/versioning/); the other sections on 2026-11-27.
 
-The community supports each major version for 5 years after its first release, then ships one final minor release and stops. Minor releases come at least every three months and contain only bug, security, and data-corruption fixes; the project recommends always running the current minor of your major. Since version 10 the first number is the major (`17`), the second is the minor (`17.12`).
+The community supports each major version for 5 years after its first release, then ships one final minor release and stops. Minor releases come at least every two months: from February 2027 on the second Thursday of each even-numbered month, next on 2027-02-11, with extra releases for urgent fixes. They contain only bug, security, and data-corruption fixes; the project recommends always running the current minor of your major. Since version 10 the first number is the major (`17`), the second is the minor (`17.12`).
 
 ## Support Status
 
-| Series | Release type | First release (GA) | Current minor (2026-11-27) | End of community support (final release) | Amazon RDS end of standard support | RDS / Aurora Extended Support ends | File |
+| Series | Release type | First release (GA) | Current minor (2026-12-23) | End of community support (final release) | Amazon RDS end of standard support | RDS / Aurora Extended Support ends | File |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 19 | Major, 5-year support | 2026-11-19 | 19.0 | 2031-11-19 | Not yet offered on RDS or Aurora | — | [19](19.md) |
+| 19 | Major, 5-year support | 2026-11-19 | 19.0 | 2031-11-19 | No production release on RDS or Aurora; Database Preview environment only | — | [19](19.md) |
 | 18 | Major, 5-year support | 2025-09-25 | 18.7 | 2030-11-14 | 2031-02-28 | 2034-02-28 | [18](18.md) |
 | 17 | Major, 5-year support | 2024-09-26 | 17.12 | 2029-11-08 | 2030-02-28 | 2033-02-28 | [17](17.md) |
 | 16 | Major, 5-year support | 2023-09-14 | 16.16 | 2028-11-09 | 2029-02-28 | RDS 2032-02-29; Aurora 2032-02-28 | [16](16.md) |
@@ -17,7 +17,7 @@ The community supports each major version for 5 years after its first release, t
 
 The community has no LTS or innovation tracks: every major gets the same 5-year window. 14 is listed because it is the most recent series to reach end of life; use it only as an upgrade source. 13 reached end of life on 2025-11-13 and is outside the covered range.
 
-RDS and Aurora dates come from the AWS release calendars (see [managed-services.md](../managed-services.md)). Aurora uses the same end-of-standard-support and Extended Support end dates as RDS for 14 through 18 on the 2026-11-27 calendars, except that the Aurora calendar ends 16's Extended Support on 2032-02-28 and the RDS calendar on 2032-02-29 (see [16](16.md)). RDS and Aurora do not offer 19 yet: RDS states it adds a new major within 30 days of the community `<major>.1` release, Aurora within 8 months of `<major>.1`, and 19.1 had not been released on the check date.
+RDS and Aurora dates come from the AWS release calendars (see [managed-services.md](../managed-services.md)). Aurora uses the same end-of-standard-support and Extended Support end dates as RDS for 14 through 18 on the 2026-12-23 calendars, except that the Aurora calendar ends 16's Extended Support on 2032-02-28 and the RDS calendar on 2032-02-29 (see [16](16.md)). RDS and Aurora have no production release of 19 yet; both offer 19.0 only in the RDS Database Preview environment (see [19](19.md#managed-service-notes)). RDS states it adds a new major within 30 days of the community `<major>.1` release, Aurora within 8 months of `<major>.1`. 19.1 had not been released on 2026-12-23; the next scheduled minor releases are on 2027-02-11.
 
 Container evidence: the official `postgres` images for tags 14, 15, 16, 17, 18, 19 reported 14.25, 15.20, 16.16, 17.12, 18.7, and 19.0 on 2026-11-27, matching the versioning page.
 
@@ -88,7 +88,9 @@ Generic procedure for a major upgrade:
 
 ## Sources
 
-- PostgreSQL versioning policy and release table: https://www.postgresql.org/support/versioning/ — checked 2026-11-27
+- PostgreSQL versioning policy and release table: https://www.postgresql.org/support/versioning/ — checked 2026-12-23
+- Changes to the PostgreSQL minor release schedule (2026-12-11): https://www.postgresql.org/about/news/changes-to-the-postgresql-minor-release-schedule-3482/ — checked 2026-12-23
+- Roadmap, upcoming minor releases: https://www.postgresql.org/developer/roadmap/ — checked 2026-12-23
 - Release notes index: https://www.postgresql.org/docs/release/ — checked 2026-11-27
 - PostgreSQL 19.0 release notes: https://www.postgresql.org/docs/release/19.0/ — checked 2026-11-27
 - PostgreSQL 18.0 release notes: https://www.postgresql.org/docs/release/18.0/ — checked 2026-11-27
@@ -101,8 +103,9 @@ Generic procedure for a major upgrade:
 - Logical decoding concepts, slot synchronization (19): https://www.postgresql.org/docs/19/logicaldecoding-explanation.html — checked 2026-11-27
 - REPACK (19): https://www.postgresql.org/docs/19/sql-repack.html — checked 2026-11-27
 - WAIT (19): https://www.postgresql.org/docs/19/sql-wait.html — checked 2026-11-27
-- Amazon RDS for PostgreSQL release calendar: https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html — checked 2026-11-27
-- Aurora PostgreSQL release calendar: https://docs.aws.amazon.com/AmazonRDS/latest/AuroraPostgreSQLReleaseNotes/aurorapostgresql-release-calendar.html — checked 2026-11-27
+- Amazon RDS for PostgreSQL release calendar: https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html — checked 2026-12-23
+- Aurora PostgreSQL release calendar: https://docs.aws.amazon.com/AmazonRDS/latest/AuroraPostgreSQLReleaseNotes/aurorapostgresql-release-calendar.html — checked 2026-12-23
+- PostgreSQL 19.0 in the RDS Database Preview environment: https://aws.amazon.com/about-aws/whats-new/2026/11/postgresql-19-amazon-rds-database-preview-environment/ (RDS, 2026-11-23), https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-aurora-postgresql-19-rds-database-preview/ (Aurora, 2026-12-08), https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/working-with-the-apg-database-preview-environment.html (limits, endpoint) — checked 2026-12-23
 - Amazon RDS Extended Support: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support.html — checked 2026-11-27
 - RDS for PostgreSQL major version upgrade process: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.PostgreSQL.MajorVersion.Process.html — checked 2026-11-27
 - RDS for PostgreSQL upgrade targets: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.PostgreSQL.MajorVersion.html — checked 2026-11-27

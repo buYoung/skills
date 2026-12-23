@@ -6,6 +6,7 @@ Select only checks relevant to the changed behavior and follow evidence through 
 |---|---|
 | Boundaries and defaults | What happens at zero, empty, absent, null, negative, maximum, and just-outside values? Are units, rounding, overflow, timezone, and default precedence preserved through the final consumer? |
 | Authorization and trust | Is the authenticated identity authorized for the specific object/action/tenant? Can an alternate entrypoint bypass the check? Are untrusted values validated at the actual trust boundary? |
+| Injection and secrets | Do untrusted values reach SQL, shell, template, path, or deserialization sinks without binding or escaping? Are credentials or personal data committed, logged, or returned? |
 | State transitions | Which states permit the operation? Can failure leave a partially updated record/cache/UI? Do transactions and recovery preserve the intended invariant? |
 | Concurrency | What interleaving makes reads stale or duplicates writes? Inspect locks, uniqueness, atomic operations, task lifetime, and cancellation propagation; do not assert a race without a reachable interleaving. |
 | Resource lifetime | On success, error, timeout, and cancellation, who releases files, connections, locks, listeners, timers, and subscriptions? Can cleanup override the original failure or leak work? |

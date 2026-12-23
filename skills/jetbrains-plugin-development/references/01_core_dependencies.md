@@ -11,7 +11,9 @@ You must depend on at least `com.intellij.modules.platform`. Common module depen
 | `com.intellij.modules.vcs` | VCS API |
 | `com.intellij.modules.xml` | XML support |
 | `com.intellij.modules.xdebugger` | Debugger API |
-| `com.intellij.modules.python` / `.ruby` / `.go` / `.cidr.lang` / etc. | Language-specific APIs |
+| `com.intellij.modules.python` / `.ruby` / etc. | Language-specific APIs |
+| `org.jetbrains.plugins.go` | Go API (plugin id). [`com.intellij.modules.goland`](https://plugins.jetbrains.com/docs/intellij/goland.html) only restricts a plugin to GoLand; `com.intellij.modules.go` is its pre-2020.2 name, not the Go API dependency |
+| `com.intellij.modules.cidr.lang` | Classic C/C++ engine API (`com.jetbrains.cidr.lang`). CLion no longer bundles this engine [since 2026.2](https://plugins.jetbrains.com/docs/intellij/clion.html), so also add the Marketplace plugin in Gradle: `plugin("com.intellij.cidr.lang", "<version>")` |
 | `com.intellij.java` | Java PSI / JDK / etc. (bundled plugin id) |
 | `org.jetbrains.kotlin` | Kotlin plugin id |
 
@@ -36,6 +38,25 @@ The [2026.3 incompatible changes](https://plugins.jetbrains.com/docs/intellij/ap
 | Problems View | `bundledPlugin("com.intellij.problemsView")` | |
 
 JNA is no longer visible through the core classloader either. A plugin that uses `com.sun.jna.*` or `com.intellij.jna.JnaLoader` without shipping its own JNA declares `<dependencies><module name="intellij.libraries.jna"/></dependencies>` in `plugin.xml` and `bundledModule("intellij.libraries.jna")` in Gradle; otherwise it fails at runtime with `NoClassDefFoundError`. The same notes recommend the Java 25 Foreign Function and Memory API as the replacement.
+
+### Modules and plugins split out in 2026.2
+
+The [2026.2 section of the same list](https://plugins.jetbrains.com/docs/intellij/api-changes-list-2026.html) asks for an explicit Gradle dependency for these APIs. JCEF also requires a `plugin.xml` dependency; see `08_ui_jcef_embedded_browser.md`.
+
+| API area | Gradle dependency (2026.3 ID) |
+|---|---|
+| Bookmarks Manager | `bundledPlugin("com.intellij.bookmarks")` |
+| Services View | `bundledPlugin("com.intellij.platform.serviceView")` |
+| Web Browser (JCEF) | `bundledPlugin("com.intellij.modules.jcef")` |
+| Navbar | `bundledPlugin("com.intellij.navbar")` |
+| SSH | `bundledPlugin("com.intellij.platform.ssh")` |
+| Structural Search | `bundledPlugin("com.intellij.structuralSearch")` |
+| Structure View | `bundledPlugin("com.intellij.structureView")` |
+| Test Runner | `bundledPlugin("com.intellij.platform.testRunner")` |
+| TODO Comments | `bundledPlugin("com.intellij.todo")` |
+| XML Emmet, XML structure view | `bundledModule("intellij.xml.emmet")`, `bundledModule("intellij.xml.structureView")`; part of the `com.intellij.xml` plugin from 2026.3 |
+
+In 2026.2 the plugins shipped with `intellij.<name>.plugin` IDs, such as `intellij.bookmarks.plugin`; 2026.3 uses the IDs above and keeps the old ones as aliases. JCEF is the exception: its ID is `com.intellij.modules.jcef` in both.
 
 ### Picking `sinceBuild` / `untilBuild`
 

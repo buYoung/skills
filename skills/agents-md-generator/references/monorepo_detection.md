@@ -31,7 +31,7 @@ For Gradle, count distinct literal project paths across complete `include(...)` 
 
 ### Rust
 
-- **`Cargo.toml`** with a `[workspace]` table that declares `members`: Cargo workspaces. An empty `[workspace]` table (the idiom for detaching a crate from a parent workspace) is **not** a monorepo
+- **`Cargo.toml`** with a `[workspace]` table and either a `members` list or a `path` dependency inside the workspace directory: Cargo workspaces. Cargo makes such path dependencies members even without a `members` list. A `[workspace]` table with neither (the idiom for detaching a crate from a parent workspace) is **not** a monorepo
 
 ### Python
 
@@ -40,7 +40,7 @@ For Gradle, count distinct literal project paths across complete `include(...)` 
 - **`pyproject.toml`** with `[tool.rye.workspace]`: Rye workspaces. Rye is no longer developed (its GitHub repository was archived on 2026-02-05), but existing repositories may still use this table
 - Multiple `pyproject.toml` or `setup.py` under a shared root with a top-level orchestration config
 
-TOML matching is line-level static detection, like the Gradle check. It reads table headers, dotted keys, and Hatch's `workspace = { members = … }` inline form, and skips comments and multiline strings. Other TOML spellings are not evaluated.
+TOML matching is line-level static detection, like the Gradle check. It reads table headers, dotted keys, and Hatch's `workspace = { members = … }` inline form, and skips comments and multiline strings. Other TOML spellings are not evaluated: for example, a Cargo inline table that spans lines is missed. If `Cargo.toml` has a `[workspace]` table but the detector returns `false`, read its path dependencies before treating the repository as a single document.
 
 ### Build Systems (Language-Agnostic)
 
@@ -57,7 +57,7 @@ After identifying a monorepo, discover packages from the relevant configuration:
 - **`pnpm-workspace.yaml`**: `packages` field
 - **`package.json`**: `workspaces` field
 - **`lerna.json`**: `packages` field
-- **`nx.json`**: `projects` field or scan directories
+- **`nx.json`**: Lists no projects in current Nx (Nx 12 still had a `projects` map). Nx infers them, so scan for directories with a `project.json`, and for `package.json` files covered by the package manager's workspace configuration
 - **`.moon/workspace.*`**: `projects` field — a map of project names to paths, a list of globs, or an object with `globs`, `sources`, and `globFormat`. A glob that matches a file (for example `crates/*/Cargo.toml`) makes the file's parent directory a project; before moon v2.5, only moon configuration files could be matched this way
 
 ### JVM (Gradle / Maven)
@@ -71,7 +71,7 @@ After identifying a monorepo, discover packages from the relevant configuration:
 
 ### Rust
 
-- **`Cargo.toml`**: Parse `[workspace] members` field
+- **`Cargo.toml`**: Parse the `[workspace] members` globs, add the root package if the manifest has a `[package]` table, and add `path` dependencies that reside in the workspace directory, including those of other members. Count a `[workspace.dependencies]` path only when a member inherits it. Apply `[workspace] exclude`, except to paths listed literally in `members`. The root package counts toward the package total but shares its directory with the root document: do not generate a separate package document for it. Write only the `monorepo_root` document there, and describe the root package's entry point, contracts, and verification surface as a boundary in its Ownership Map
 
 ### Python
 
@@ -81,7 +81,7 @@ After identifying a monorepo, discover packages from the relevant configuration:
 ### Build Systems
 
 - **Bazel**: Scan directories containing `BUILD` or `BUILD.bazel` files
-- **Buck2**: Scan directories containing build files — `BUCK.v2` or `BUCK` by default. In `.buckconfig`, `[buildfile] name_v2` replaces that list; otherwise `[buildfile] name` sets it, with `<name>.v2` tried before each `<name>` (some projects use `TARGETS`). Each cell reads its own `[buildfile]` section
+- **Buck2**: Scan directories containing build files. `[buildfile] name` in `.buckconfig` lists the accepted names in priority order (some projects use `TARGETS`); without it the name is `BUCK`. Each cell reads its own `[buildfile]` section. Buck2 releases through 2026-12-01 also accepted `BUCK.v2` by default, tried `<name>.v2` before each name in `[buildfile] name`, and read `[buildfile] name_v2` before `name`
 - **Pants**: Scan directories containing `BUILD` files
 
 ## Fallback Discovery

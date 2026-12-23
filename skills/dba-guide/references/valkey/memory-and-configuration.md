@@ -60,7 +60,7 @@ Single-sample evidence from the images (`HSET h f1 a f2 b`, then `MEMORY USAGE h
 ## Script and client memory limits
 
 - `maxmemory-scripts` (9.2): limit memory used by cached `EVAL` scripts, absolute (`100mb`) or percent of `maxmemory` (`5%`). Default 0 (off). The count-based limit still applies: at most 500 `EVAL` scripts stay cached, oldest evicted first (`LRU_LIST_LENGTH 500` in `src/eval.c`, 9.2 branch). A non-zero value below 128 KB is raised to 128 KB. `SCRIPT LOAD` scripts are not evicted by this limit but now fail with OOM under `maxmemory`.
-- `maxmemory-clients` (Redis 7 feature, default 0): cap total client memory and evict the largest clients. A use-after-free in client eviction was fixed in the 2026-11-18 patches (CVE-2026-130822): if you use `maxmemory-clients`, run 7.2.16, 8.0.13, 8.1.12, 9.0.8, 9.1.4 or 9.2.x.
+- `maxmemory-clients` (Redis 7 feature, default 0): cap total client memory and evict the largest clients. A use-after-free in client eviction was fixed in the 2026-11-18 patches (CVE-2026-130822): if you use `maxmemory-clients`, run at least the current [patch floor](security.md#patch-floor) of your line, which includes the fix.
 - 9.2 counts watched keys and pubsub channel names in client memory (`CLIENT INFO` `tot-mem`), so `maxmemory-clients` may start evicting clients that were under the limit before.
 
 ## Connection limits (9.2)

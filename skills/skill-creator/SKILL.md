@@ -6,7 +6,7 @@ license: Apache-2.0
 
 # Skill Creator
 
-<!-- Adapted from anthropics/skills under Apache-2.0. Modified here to add one post-draft independent-candidate refinement pass and its integration criteria. -->
+<!-- Adapted from anthropics/skills under Apache-2.0. Modified here to add one post-draft independent-candidate refinement pass and its integration criteria, to isolate trigger eval runs and count runs without a verdict separately, and to escape output data embedded in the eval viewer. Changed scripts note their modifications at the top. -->
 
 A skill for creating new skills and iteratively improving them.
 
@@ -388,7 +388,7 @@ This step matters — bad eval queries lead to bad descriptions.
 
 Tell the user: "This will take some time — I'll run the optimization loop in the background and check on it periodically."
 
-Save the eval set to the workspace, then run in the background:
+Save the eval set to the workspace, then run in the background from the skill-creator directory:
 
 ```bash
 python -m scripts.run_loop \
@@ -396,16 +396,27 @@ python -m scripts.run_loop \
   --skill-path <path-to-skill> \
   --model <model-id-powering-this-session> \
   --max-iterations 5 \
+  --timeout 300 \
   --verbose
 ```
 
 Use the model ID from your system prompt (the one powering the current session) so the triggering test matches what the user actually experiences.
 
-The script exposes the description through a temporary command file, `.claude/commands/<skill-name>-skill-<id>.md`, that carries only the description (not the skill body or its resources), and counts a trigger only when Claude calls that command. If the same skill is already installed, Claude may call the installed skill instead, which is recorded as not triggering. Turn the installed skill off for the run: set it to `"off"` in `skillOverrides` for a personal or project skill, or disable its plugin through `/plugin`. Turn it back on when the run is done.
+Each run gets its own temporary project folder, so the current project's CLAUDE.md, settings, and skills aren't loaded. The script exposes the description there through a command file, `.claude/commands/<skill-name>-skill-<id>.md`, that carries only the description (not the skill body or its resources), and counts a trigger only when Claude calls that command. Because the queries read like real requests, every tool call Claude makes is denied, except any that a Claude Code mod you installed approves.
+
+If the same skill is already installed, Claude may call the installed skill instead, which is recorded as not triggering. Turn the installed skill off for the run, and back on when the run is done:
+
+- **Personal skill**: set it to `"off"` in `skillOverrides` in `~/.claude/settings.json`. The `/skills` menu saves to the current project's `.claude/settings.local.json`, which these runs don't read.
+- **Plugin skill**: disable its plugin through `/plugin`.
+- **Skill synced from claude.ai** (terminal sessions sync since Claude Code v2.1.273, and `/skills` lists these skills under `claude.ai sync`): turn it off in the skills settings on claude.ai, or stop syncing on this machine with `"syncClaudeAiSkills": false` in `~/.claude/settings.json`. Then restart Claude Code and check that `/skills` no longer lists it; if it does, wait 10 minutes and restart again. Deleting the downloaded files isn't enough, because the next sync downloads them again.
+
+A run that times out, exits early, or ends in an error such as a usage limit has no verdict. It is left out of the query's `runs` and trigger rate and counted in `errors` and `error_types` instead. A query where every run ended that way counts as `inconclusive`, neither passed nor failed, and scores such as `best_score` leave it out. `best_is_uncertain` is true when failed runs could have changed which description won. When these counts aren't zero, fix the cause and rerun before relying on the scores.
+
+Timeouts skew the scores even when only some of a query's runs hit them. A run ends as soon as the skill triggers, but one that doesn't trigger continues until Claude finishes its answer, so the runs lost are mostly the ones that didn't trigger. The trigger rate then comes out too high, which flatters should-trigger queries and penalizes should-not-trigger ones. The command above allows 300 seconds per run because the scripts' default of 30 can be too short for detailed queries: in one check, two everyday requests took about 17 seconds per run and a request for a long migration plan took about 210. Raise it further if `error_types` still shows `timeout`.
 
 While it runs, periodically tail the output to give the user updates on which iteration it's on and what the scores look like.
 
-This handles the full optimization loop automatically. It splits the eval set into 60% train and 40% held-out test, evaluates the current description (running each query 3 times to get a reliable trigger rate), then calls Claude to propose improvements based on what failed. It re-evaluates each new description on both train and test. With `--max-iterations 5` it evaluates at most five descriptions (the original and up to four rewrites) and stops early once every train query passes. At startup it opens an HTML report in the browser that refreshes as iterations finish; pass `--report none` where there's no display, and `--results-dir <dir>` to keep `results.json` and the improvement logs (plus `report.html` when a report is generated). When it's done, it prints JSON with `best_description` — selected by test score rather than train score to avoid overfitting.
+This handles the full optimization loop automatically. It splits the eval set into 60% train and 40% held-out test, evaluates the current description (running each query 3 times to get a reliable trigger rate), then calls Claude to propose improvements based on what failed. It re-evaluates each new description on both train and test. With `--max-iterations 5` it evaluates at most five descriptions (the original and up to four rewrites) and stops early once every train query passes, or once none fails but some are inconclusive, since that leaves nothing to improve from. At startup it opens an HTML report in the browser that refreshes as iterations finish; pass `--report none` where there's no display, and `--results-dir <dir>` to keep `results.json` and the improvement logs (plus `report.html` when a report is generated). When it's done, it prints JSON with `best_description` — selected by test score rather than train score to avoid overfitting.
 
 ### How skill triggering works
 

@@ -1,6 +1,6 @@
 # MariaDB Managed Services
 
-Checked: 2026-11-27 (sources at the end). Amazon RDS for MariaDB is the main hyperscaler offering covered here.
+Checked: 2026-11-27; RDS versions and lifecycle 2026-12-23 (sources at the end). Amazon RDS for MariaDB is the main hyperscaler offering covered here.
 
 ## Offerings
 
@@ -15,14 +15,14 @@ Checked: 2026-11-27 (sources at the end). Amazon RDS for MariaDB is the main hyp
 
 ### Versions and Lifecycle
 
-| Major | RDS release | RDS end of standard support | Minor versions offered (2026-11-27) |
+| Major | RDS release | RDS end of standard support | Minor versions offered (2026-12-23) |
 | --- | --- | --- | --- |
-| 12.3 | 2026-08-07 | June 2029 | 12.3.2, 12.3.3 (12.3.1 in the Database Preview environment) |
-| 11.8 | 2025-08-25 | June 2028 | 11.8.3-11.8.9 (selected patches) |
-| 11.4 | 2024-10-15 | May 2029 | 11.4.4-11.4.13 (selected patches) |
-| 10.11 | 2023-08-21 | February 2028 | 10.11.10-10.11.19 (selected patches) |
-| 10.6 | 2022-02-03 | 2026-12-31 | 10.6.20-10.6.28 (selected patches) |
-| 10.5 | 2021-01-21 | 2026-08-31 (passed) | listed 10.5.27-10.5.29 |
+| 12.3 | 2026-08-07 | June 2029 | 12.3.2, 12.3.3, 12.3.4 (12.3.1 in the Database Preview environment) |
+| 11.8 | 2025-08-25 | June 2028 | 11.8.3-11.8.10 (selected patches) |
+| 11.4 | 2024-10-15 | May 2029 | 11.4.7-11.4.14 (selected patches) |
+| 10.11 | 2023-08-21 | February 2028 | 10.11.13-10.11.20 (selected patches) |
+| 10.6 | 2022-02-03 | 2026-12-31 | 10.6.22-10.6.28 (selected patches) |
+| 10.5 | 2021-01-21 | 2026-08-31 (passed) | listed 10.5.28, 10.5.29 |
 
 - RDS commits to new majors within 3 months of the first community patch release, and minors within 30 days.
 - Each minor version has its own end of standard support. Auto minor version upgrade moves instances forward in the maintenance window.
@@ -82,7 +82,7 @@ From the RDS feature-support and users-and-privileges pages:
 
 ## Sources
 
-- Amazon RDS, MariaDB on Amazon RDS versions (calendar, minor versions, PITR revert note, 11.8.3 `require_secure_transport`): https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MariaDB.Concepts.VersionMgmt.html, checked 2026-11-27
+- Amazon RDS, MariaDB on Amazon RDS versions (calendar, minor versions, PITR revert note, 11.8.3 `require_secure_transport`): https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MariaDB.Concepts.VersionMgmt.html, checked 2026-12-23
 - Amazon RDS, MariaDB feature support (unsupported features): https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MariaDB.Concepts.FeatureNonSupport.html, checked 2026-11-27
 - Amazon RDS, MariaDB users and privileges (master user privileges, reserved users, `rds_kill`): https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MariaDB.Concepts.UsersAndPrivileges.html, checked 2026-11-27
 - Amazon RDS Extended Support versions (MySQL and PostgreSQL only): https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-versions.html, checked 2026-11-27

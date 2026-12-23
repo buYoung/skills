@@ -8,8 +8,8 @@ Located at `src/main/resources/META-INF/plugin.xml`. The IDE reads this file to 
 
 ```xml
 <idea-plugin>
-  <id>com.example.myplugin</id>                <!-- never change after first release -->
-  <name>My Plugin</name>
+  <id>com.example.myplugin</id>                <!-- use your own prefix: verifyPlugin rejects com.example; never change after first release -->
+  <name>Example Tools</name>                   <!-- verifyPlugin rejects names containing "plugin" -->
   <version>1.2.3</version>                     <!-- Gradle plugin can inject this -->
   <vendor url="https://example.com" email="dev@example.com">Example Inc.</vendor>
 

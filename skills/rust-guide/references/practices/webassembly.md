@@ -24,6 +24,7 @@ A useful cost model is host preparation + boundary conversion + Rust computation
 | Browser/JS host | wasm32-unknown-unknown and wasm-bindgen where bindings are needed | JS APIs, event loop, glue generation, worker and shared-memory policy |
 | WASIp1 host | wasm32-wasip1 core module | Host-provided WASI imports, preopened resources and runtime configuration |
 | WASIp2 host | wasm32-wasip2 component | Component interfaces and host support; not a browser core module |
+| WASIp3 host | wasm32-wasip3 component (stable since 1.100) | A runtime that supports WASI 0.3.0 and component-model async; as of 2026-09-03 spawning a std thread returns an error |
 | Freestanding engine | A target and feature baseline matching the engine | Explicit imports, memory, allocator, and supported instructions |
 
 Wasm is not synonymous with browser execution or no_std. wasm32-unknown-unknown has partial std support but ordinary std filesystem calls fail and std thread spawning is unavailable. WASI adds capabilities through the host, not unrestricted access to the host machine.

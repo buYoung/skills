@@ -1,6 +1,6 @@
 # Evidence and compatibility boundaries
 
-Read this to find the Pi revision these contracts describe, the release boundaries from `1.3.0` through `1.7.0`, the common assumptions the contracts correct, and the limits of what the bundled checks prove. The [revision history](#revision-history-for-maintainers) at the end records how the bundle was checked; you do not need it to build a package.
+Read this to find the Pi revision these contracts describe, the release boundaries from `1.3.0` through `1.11.0`, the common assumptions the contracts correct, and the limits of what the bundled checks prove. The [revision history](#revision-history-for-maintainers) at the end records how the bundle was checked; you do not need it to build a package.
 
 ## Supported Pi revision
 
@@ -8,19 +8,19 @@ These values were checked directly against the repository:
 
 ```text
 repository: earendil-works/pi
-commit: fb0fe823539f6d04850f6e34748c01f01f212e1f
-commit date: 2026-11-27 (UTC)
+commit: 968e93846beaa5c881d32ed95dd8b7be072e323f
+commit date: 2026-12-21 (UTC)
 package: @earendil-works/pi-coding-agent
-package.json version: 1.7.0
-relationship to release: exact v1.7.0 tag
+package.json version: 1.11.0
+relationship to release: exact v1.11.0 tag
 Node engine: >=22.19.0
 ```
 
 The bundle's source contracts were rechecked against this commit, including unchanged contracts carried forward from the earlier baseline. Use this revision when a generated package's README states the supported Pi version or commit; list release compatibility separately when it was actually checked.
 
-### Release boundaries from `1.5.0` through `1.7.0`
+### Release boundaries from `1.5.0` through `1.11.0`
 
-All behaviors in this table are included in `v1.7.0`. The middle column names the oldest release tag that contains the change, so a target older than that release lacks it:
+All behaviors in this table are included in `v1.11.0`. The middle column names the oldest release tag that contains the change, so a target older than that release lacks it:
 
 | Behavior | First release | Relevant change |
 |---|---|---|
@@ -46,10 +46,17 @@ All behaviors in this table are included in `v1.7.0`. The middle column names th
 | Accept `--agent-dir <dir>` as the command-line form of `PI_CODING_AGENT_DIR` | `v1.7.0` | `dd71a6fc7` |
 | Accept `aspectRatio` and `size` in `ImagesOptions` and as the third argument of codemode `models.generateImages()` | `v1.7.0` | `c863bdf19` |
 | Report `usage.imageOutput` and price it at `cost.imageOutput` | `v1.7.0` | `a512c3fe2`, `ccda1f74b` |
+| Speak MCP `2026-07-28` with servers that reject `initialize`, and accept the `protocol` server field | `v1.8.0` | `981a5ee96` |
+| Rename the OpenRouter chat-completions image API to `openrouter-chat-images`, and use `openrouter-images` for `POST /images` | `v1.8.0` | `9a8156376` |
+| Add `pi.registerPendingNamespace()` and `pi.getPendingNamespaces()`, and return `[]` from codemode's `reachesTools` | `v1.10.0` | `d3a56cf94` |
+| Declare classifier and image models in `models.json`, adjust them with `classifierModelOverrides` and `imageModelOverrides`, use built-in image and classifier APIs without an implementation, and reject a built-in API of another model type | `v1.11.0` | `dbbee5c8d` |
+| Add Clef 2, and limit classifier images by the model's `inputLimits.images.maxPerRequest` | `v1.11.0` | `b5e9aa67f` |
+| Accept `client` in `ClientIdentity` | `v1.11.0` | `ad224e730` |
+| Try other spellings of a path only when custom file operations report it missing | `v1.11.0` | `0eff2eb14` |
 
 ### Release boundaries through `1.4.0`
 
-All behaviors in the following table are included in `v1.4.0` and the later releases through `v1.7.0`; the middle column records whether they were already present in the older `v1.3.0` release. Tag ancestry establishes these boundaries:
+All behaviors in the following table are included in `v1.4.0` and the later releases through `v1.11.0`; the middle column records whether they were already present in the older `v1.3.0` release. Tag ancestry establishes these boundaries:
 
 | Behavior | In `v1.3.0`? | Relevant change |
 |---|---|---|
@@ -70,7 +77,7 @@ The 2026-10-21 record below established starter compatibility with installed Pi 
 
 ### Provenance
 
-The original user-supplied analysis `pi-packages-analysis.md` (dated 2026-10-15) and its linked references target `b06c1f2cf1dea6af8748ddeee18c23587d2cb7c6`. The 2026-10-21 update compared the following 91 commits through `cae9fd28a` directly with that baseline. The 2026-10-22 update compares 7 further commits through the `v1.4.0` tag, the 2026-11-27 update the following 1186 commits through the `v1.6.1` tag, and the 2026-11-28 update the following 781 commits through the `v1.7.0` tag. The analysis is historical provenance, not a runtime dependency or evidence for later changes; the current source decides any disagreement.
+The original user-supplied analysis `pi-packages-analysis.md` (dated 2026-10-15) and its linked references target `b06c1f2cf1dea6af8748ddeee18c23587d2cb7c6`. The 2026-10-21 update compared the following 91 commits through `cae9fd28a` directly with that baseline. The 2026-10-22 update compares 7 further commits through the `v1.4.0` tag, the 2026-11-27 update the following 1186 commits through the `v1.6.1` tag, the 2026-11-28 update the following 781 commits through the `v1.7.0` tag, and the 2026-12-23 update the following 6576 commits through the `v1.11.0` tag. The analysis is historical provenance, not a runtime dependency or evidence for later changes; the current source decides any disagreement.
 
 The contracts were derived from the package manifest, discovery, and CLI implementation; the extension types, loader, and runner; agent tool execution; the skill and prompt loaders; theme schema, tokens, and color resolution; provider contracts; and MCP configuration at that commit. These names record how the contracts were established; they are not additional reading tasks.
 
@@ -381,3 +388,31 @@ node --test test/container.test.ts
 **Release build, recorded separately:** the published npm release `@earendil-works/pi-coding-agent@1.7.0`, installed into a disposable directory with `--ignore-scripts`, also passed the starter validator with `--runtime --pack` (77 passed, 2 skipped), the extracted-artifact run (55 passed, 2 not applicable, 1 skipped), and the starter tool cases on both copies (3 of 3 each).
 
 The validator still marks semantic import and bundle inspection as `skipped`. A package's own `images` implementation receiving `aspectRatio` and `size` was established from `ModelRuntime.generateImages()` and the upstream codemode tests, not from a packaged provider. No live image, classifier, or provider service was called. The package lifecycle flows from the 2026-11-27 release checks were not rerun because the package manager did not change. Physical terminal rendering, OSC 7577 reporting, other operating systems, independent model review, and model-based skill effectiveness remain unverified for this update.
+
+### Released `v1.11.0` update (2026-12-23)
+
+The `v1.11.0` tag is a lightweight tag for `968e93846beaa5c881d32ed95dd8b7be072e323f`, committed 2026-12-21 (UTC), 6576 commits after the previous `v1.7.0` reference. The mapped source files were compared between the two tags through the source map in the maintainer notes. No later `main` changes were included.
+
+Manifest reading, project trust, host module mapping, `pi.exec`, truncation helpers, prompt and frontmatter parsing, the changelog reader, tool argument validation, MCP OAuth client registration, and the theme schema, tokens, and colors were unchanged. The package manager, extension runner, resource loader, skill loader, TUI container, and interactive mode changed without affecting a rule in this bundle. Those contracts and the embedded theme checker were carried forward. The changed files added these author-facing contracts, each listed with its first release in the boundary table above:
+
+- MCP: the stateless `2026-07-28` revision and the `protocol` server field.
+- Models: classifier and image entries and overrides in `models.json`, built-in image and classifier APIs without an implementation, rejection of a built-in API of another model type, the renamed OpenRouter image API, and per-model classifier image limits.
+- Tools: pending namespaces, codemode's empty `reachesTools`, and missing-path reporting in custom file operations.
+- Request identity: `ClientIdentity.client`.
+
+Other changes in this range do not contradict a rule in this bundle and were not added: `pi.appendUsage()`, model `label` and `rank`, `directCallError`, `getDefaultModelId()`, `getShellConfig()` command transport, `SessionManager.open()` session directories, `pi update` skipping project entries that only filter a personal package, noninteractive ssh for captured git commands, Unicode spaces in resource paths, and MCP tools with `direct` exposure that Pi reaches only from codemode because providers reject their parameter names.
+
+**Validation environment:** Node `v26.13.0` and npm `11.20.0`, with the installed npm release `@earendil-works/pi-coding-agent@1.11.0`, not a source build. The registration probes ran `pi -p` with a cleared environment and disposable `HOME` and agent directories, without model access.
+
+| Check | Result |
+|---|---|
+| Starter package validator with `--expect`, `--runtime`, and `--pack` | 77 assertions passed, 2 skipped |
+| Runtime validation of the actual extracted npm artifact | 55 assertions passed, 2 not applicable, 1 skipped |
+| Existing starter tool cases on source and extracted artifact | Both runs passed all 3 cases |
+| Extension that registers a classifier on `typesafe-system-one` without a `classifiers` entry, an MCP server with `protocol: "2026-07-28"`, and a pending namespace whose `ready` rejects | Loaded without an extension error; Pi then stopped with `No models available` |
+| Model without `type` on `typesafe-system-one` | Rejected with `Provider acme, model m: "typesafe-system-one" is a classifier API. Set "type": "classifier".` |
+| MCP server with `protocol: "2025-11-25"` | Rejected with `protocol must be "auto" or "2026-07-28"` |
+| Internal links and script syntax | 89 relative links and anchors resolved; all 4 `.mjs` files passed `node --check` |
+| Patch whitespace | `git diff --check` passed |
+
+No SDK was built from the `v1.11.0` checkout, and no upstream regression ran. The probes cover registration only; the other new contracts were established from the source. Waiting for a pending namespace, `models.json` classifier and image entries, classifier image limits, missing-path reporting in custom file operations, package installation, update, and removal, deliberately broken packages, live MCP, classifier, image, and provider services, physical terminal rendering, other operating systems, and model-based skill effectiveness remain unverified for this update.

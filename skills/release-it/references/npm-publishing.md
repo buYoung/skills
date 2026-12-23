@@ -9,22 +9,23 @@ With a `package.json` in the current directory, release-it:
 
 Disable publishing only: `npm.publish: false` Ignore package.json entirely: `"npm": false` or `--no-npm`
 
-`npm.ignoreVersion: true` only changes the current-version getter; it does not disable npm's bump writes in 21.1.3. When another plugin owns the version, connect its reader, writes, and publishing inputs using the [version source contract](plugins.md#version-source-contract). Publication can precede the Git commit in the [core lifecycle](hooks-and-lifecycle.md#plugin-order-and-side-effects), so unchanged HEAD is not proof that no external release occurred.
+`npm.ignoreVersion: true` only changes the current-version getter; it does not disable npm's bump writes in 21.3.0. When another plugin owns the version, connect its reader, writes, and publishing inputs using the [version source contract](plugins.md#version-source-contract). Publication can precede the Git commit in the [core lifecycle](hooks-and-lifecycle.md#plugin-order-and-side-effects), so unchanged HEAD is not proof that no external release occurred.
 
 ## Authentication
 
 ### Local development
 
-Typically handled by `npm login`, which has issued two-hour session tokens since 2025-12-09. With publishing enabled, release-it 21.1.x runs `npm login` itself when the `npm whoami` check fails with `ENEEDAUTH` or `E401`, then checks again. It does not do this in CI, in a dry run, or without a terminal.
+Typically handled by `npm login`, which has issued two-hour session tokens since 2025-12-09. With publishing enabled, release-it 21.3.0 runs `npm login` itself when the `npm whoami` check fails with `ENEEDAUTH` or `E401`, then checks again. It does not do this in CI, in a dry run, or without a terminal.
 
 ### CI/CD environments
 
-Prefer [OIDC Trusted Publishing](#oidc-trusted-publishing) when the CI provider supports it. npm token rules as of 2026-11-27 ([access tokens](https://docs.npmjs.com/about-access-tokens/)):
+Prefer [OIDC Trusted Publishing](#oidc-trusted-publishing) when the CI provider supports it. npm token rules as of 2026-12-23 ([access tokens](https://docs.npmjs.com/about-access-tokens/)):
 
 - Only granular access tokens remain; classic tokens were revoked on 2025-12-09.
-- New write tokens expire after 7 days by default and after at most 90 days.
+- New write tokens expire after [7 days by default and after at most 90 days](https://github.blog/changelog/2025-09-29-strengthening-npm-security-important-changes-to-authentication-and-token-management/).
 - Bypass 2FA is off by default. Without it, a publish that requires 2FA asks for an OTP, which a CI job cannot supply.
-- Direct publishing with a granular token is scheduled for removal in January 2027. A "Read and write (stage only)" token works with [staged publishing](#staged-publishing); `npm publish` with that token fails with `E_STAGE_REQUIRED`.
+- npm is targeting [2027-02-28](https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/) to end direct publishing with granular tokens that bypass 2FA, and will expire those tokens automatically when the change takes effect. The access-token page still shows the earlier January 2027 date. Move such CI jobs to trusted publishing, or to a new bypass-2FA token with [staged publishing](#staged-publishing). Direct publishing with 2FA remains available.
+- A "Read and write (stage only)" token works with staged publishing; `npm publish` with that token fails with `E_STAGE_REQUIRED`.
 
 Set the token in the CI environment, then configure `.npmrc`:
 
@@ -57,7 +58,7 @@ steps:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-Without `registry-url`, write the `.npmrc` line above and pass the secret as `NPM_TOKEN`. See [cli-and-workflow.md](cli-and-workflow.md#github-actions-example) for the complete job.
+This token-based job publishes directly, so it is affected by the 2027-02-28 change above. Without `registry-url`, write the `.npmrc` line above and pass the secret as `NPM_TOKEN`. See [cli-and-workflow.md](cli-and-workflow.md#github-actions-example) for the complete job.
 
 ## Two-Factor Authentication (2FA / OTP)
 
@@ -188,8 +189,10 @@ Trusted publishing requires npm CLI 11.5.1 or later and Node 22.14.0 or later ([
 
 ### Step 1: Configure npmjs.com
 
+Have Steps 2 and 3 ready first. A new publisher configuration must complete its first successful publish within 2 days; otherwise it expires, and you must delete it and create a new one.
+
 1. Go to package settings on npmjs.com
-2. Under "Select your publisher", configure your GitHub repository
+2. Under "Select your publisher", choose GitHub Actions and enter the organization or user, the repository, and the workflow filename. The filename is required: enter only the name with its extension, such as `release.yml`, for a file in `.github/workflows/`
 3. Check "Allowed actions". Publisher configurations created after 2026-09-03 allow only `npm stage publish` by default. Either also allow direct `npm publish`, or set `npm.stage: true` so release-it stages the version
 
 ### Step 2: Configure release-it
@@ -284,7 +287,7 @@ Use the root-based approach with `@release-it/bumper`:
 }
 ```
 
-**Each workspace package.json**:
+**package.json of each workspace that depends on `package-a`** (the others need only `"git": false`):
 
 ```json
 {
@@ -305,10 +308,12 @@ Use the root-based approach with `@release-it/bumper`:
 
 ### Dedicated workspace plugins
 
+These plugins declare support for release-it 17–19 only. With release-it 21, use the root-based approach above instead.
+
 - **@release-it-plugins/workspaces** — release all workspace packages
 - **release-it-pnpm** — pnpm workspace support
 
-See [plugins.md](plugins.md) for plugin configuration.
+See [plugins.md](plugins.md#release-it-pluginsworkspaces) for plugin configuration.
 
 ## Miscellaneous
 

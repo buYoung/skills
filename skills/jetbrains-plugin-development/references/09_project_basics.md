@@ -42,4 +42,4 @@ pm.addProjectManagerListener(listener, parentDisposable)
 project. Many APIs reject it.
 
 Project open/close events come from `ProjectManagerListener` (declarative listener
-preferred — see `02_runtime_services.md`).
+preferred — see `02_runtime_listeners_message_bus.md`).

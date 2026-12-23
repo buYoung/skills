@@ -41,7 +41,7 @@ The method is discussed in @knuth1984.
 #bibliography("assets/references.bib", style: "ieee")
 ```
 
-Keep the requested citation style. Built-in style identifiers and custom CSL files are alternatives; a custom CSL path must resolve within the project. Do not fabricate missing publication metadata or references. Missing keys and unresolved destinations are errors to resolve, not warnings to conceal.
+Keep the requested citation style. Built-in style identifiers and custom CSL files are alternatives; a custom CSL path must resolve within the project. Typst 0.15 renamed some built-in identifiers, such as `vancouver`, and its built-in NLM/Vancouver styles omit authors; see the [0.15 reference](versions/0.15.md#deprecated-or-removed-apis). In a document with another `lang`, a style can print localized terms in every entry, such as `2024년` for Korean; to keep English entries, scope `#set text(lang: "en")` to the bibliography and set its `title` yourself. Do not fabricate missing publication metadata or references. Missing keys and unresolved destinations are errors to resolve, not warnings to conceal.
 
 A complete example with a real bibliographic record is [long-document.typ](../evals/fixtures/long-document.typ); its assets live beside the fixture.
 

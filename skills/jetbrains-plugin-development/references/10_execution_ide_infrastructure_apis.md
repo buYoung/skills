@@ -37,21 +37,23 @@ RunOnceUtil.runOnceForProject(project, "my-key", Runnable { /* once per project 
 
 Useful for one-time migrations or onboarding messages. The suspending top-level `runOnceForProject` overload is `@ApiStatus.Internal` in `idea/2026.3`; use the public `RunOnceUtil` methods shown above. The source is fixed at [`RunOnceUtil.kt`](https://github.com/JetBrains/intellij-community/blob/c91871ae2864649d952825cff72569e3db0e7ac6/platform/ide-core/src/com/intellij/ide/util/RunOnceUtil.kt).
 
-### `ApplicationInfo` / `SystemInfo` / `PathManager`
+### `ApplicationInfo` / `OS` / `PathManager`
 
 ```kotlin
 ApplicationInfo.getInstance().fullVersion       // "2024.1.4"
 ApplicationInfo.getInstance().build             // BuildNumber("241.…")
 
-SystemInfo.isMac
-SystemInfo.isWindows
-SystemInfo.OS_VERSION
+OS.CURRENT == OS.macOS           // com.intellij.util.system.OS
+OS.CURRENT == OS.Windows
+OS.CURRENT.version()             // 2025.3+; SystemInfo.OS_VERSION on older targets
 
 PathManager.getConfigPath()      // user IDE config directory
 PathManager.getPluginsPath()     // user-installed plugins
 PathManager.getSystemPath()      // caches
 PathManager.getLogPath()         // idea.log directory
 ```
+
+`SystemInfo.isMac`, `isWindows`, and `OS_VERSION` are `@ApiStatus.Obsolete` in 2026.3 in favor of `OS`. In 2026.3 Kotlin reports an opt-in warning on `OS.CURRENT`, because it describes the machine that runs the IDE, not necessarily the one that holds the project files.
 
 ### `BrowserLauncher`
 

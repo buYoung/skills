@@ -199,7 +199,7 @@ The 52 KiB and 2003-line budgets allow the helper's 50 KiB and 2000-line body pl
 
 ### What the tool runner does not test
 
-The tool runner calls `session.agent.prompt`, not `session.prompt`. It does not test user input expansion, `before_agent_start`, `agent_settled`, normal model choice and authentication, commands, terminal rendering, RPC transport, live session replacement, or provider and MCP integration.
+The tool runner calls `session.agent.prompt`, not `session.prompt`. It does not test user input expansion, `before_agent_start`, `agent_settled`, normal model choice and authentication, commands, terminal rendering, RPC transport, live session replacement, built-in tools such as `codemode`, or provider and MCP integration. Check a pending namespace in a real Pi session: call one of its tools from a codemode script before `ready` settles.
 
 - It marks cases that need provider, virtual-model, or MCP registrations as `skipped`, and records unsupported lifecycle and authentication operations instead of accepting inert stubs.
 - A factory can start connections before that classification happens, so the faux model is not a network sandbox.
@@ -246,7 +246,7 @@ Apply these checks only when the package includes the feature. [Integrations](in
 - Exercise a small streamed success, a server error, malformed data, cancellation mid-stream, and the optional-callback path with no callback supplied.
 - Assert the request URL, headers, and body; the order of stream events; the final stop reason; usage and cost values where provided; and correct termination on error and abort.
 - For a custom adapter or model-service wrapper, check forwarding of `identity` and `telemetry`, per-request identity overrides, disabled attribution, and explicit header suppression. Inspect final wire headers, not only `before_provider_headers`.
-- If the provider supports classifier images, check the selected model's `input`, the actual `compat.imageInput` payload, opt-in header behavior, unsupported MIME types, and the four-image limit for Clef's `"images"` format. For `models.json` overrides, verify provider-level settings reach the classifier; a successful OpenRouter response alone does not prove it received images.
+- If the provider supports classifier images, check the selected model's `input`, the actual `compat.imageInput` payload, opt-in header behavior, unsupported MIME types, and the image limit in the model's `inputLimits.images.maxPerRequest`, which is 32 for Clef 2 and four for the other Clef models. For `models.json`, verify that provider-level settings reach the classifier, and on `v1.11.0` or later also its `models` entry or `classifierModelOverrides`; a successful OpenRouter response alone does not prove it received images.
 - If the package implements image generation, check on `v1.7.0` or later that `aspectRatio` and `size` reach the request in the service's format, and that reported `usage.imageOutput` and the resulting cost match the model's `cost.imageOutput`.
 - Check the exact authentication result shape and its expiry and refresh behavior separately.
 - A successful resource load proves registration only, not authentication or streaming.

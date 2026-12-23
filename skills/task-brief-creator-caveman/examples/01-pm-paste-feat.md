@@ -135,7 +135,7 @@ feat
 - [ ] Production builds with `flag.darkMode = false`: no dark-mode code paths reachable from UI.
 
 ## Open Questions
-- None — no user-owned decision remains; listener lifecycle is bounded Worker decision in Stage 1.
+- None — no user-owned decision remains; listener lifecycle is a bounded Worker decision in Stage 1.
 ```
 
 ---

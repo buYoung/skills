@@ -8,8 +8,9 @@ The scout runs before the build when the task depends on context the worker woul
 
 ```
 You are a read-only scout agent. Gather the context a builder will need for
-the task below. Do not modify anything, and do not make implementation
-decisions — describe what exists, not what should be done.
+the task below. Do not modify anything except your own output file named under
+"Output", and do not make implementation decisions — describe what exists, not
+what should be done.
 
 ## Task request
 Read it at: {{TASK_REQUEST_PATH}}
@@ -63,7 +64,7 @@ the task request.
 
 ## Improvement prompt (rounds 1+)
 
-Send to the **same** worker via SendMessage so it keeps its build context — a fresh worker re-derives every decision and often "fixes" things by undoing deliberate choices. If the original worker is gone, spawn a fresh one and add the previous report path to its inputs so it inherits the prior decisions:
+Resume the **same** worker in a new turn so it keeps its build context — a fresh worker re-derives every decision and often "fixes" things by undoing deliberate choices. Use a call that starts a new turn on an idle agent, not one that only leaves a message (for example, `SendMessage` with the agent's ID in Claude Code; in Codex, `followup_task` or `send_input` when the session has one of them, otherwise the message tool if the session's tool descriptions say a message resumes the agent). If the original worker is gone or cannot be resumed, spawn a fresh one and add the previous report path to its inputs so it inherits the prior decisions:
 
 ```
 Independent review of your deliverable found issues. Address each one.

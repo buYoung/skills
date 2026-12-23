@@ -55,7 +55,7 @@ Tagged technical uncertainties from review (resolve by probe; do not save as `Op
 
 ## Stage 4 — User Decision Table
 
-The skill probes codebase-answerable nodes first. It does not ask about the 3 internal helpers after `rg "_validateToken\|_normalizeRole\|_decodeJwt"` shows they are only referenced inside `useAuth.ts`.
+The skill probes codebase-answerable nodes first. It does not ask about the 3 internal helpers after `rg "_validateToken|_normalizeRole|_decodeJwt"` shows they are only referenced inside `useAuth.ts`.
 
 | 순번 | 내용 | 수정 추천안 | 근거 |
 |---|---|---|---|

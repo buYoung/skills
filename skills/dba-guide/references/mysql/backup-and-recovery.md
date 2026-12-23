@@ -27,7 +27,7 @@ mysqldump, consistent for InnoDB and with the binlog position recorded:
 ```bash
 mysqldump --single-transaction --source-data=2 --routines --events --triggers \
   --set-gtid-purged=AUTO --all-databases > full.sql
-# 8.0 servers before --source-data existed: --master-data=2
+# mysqldump before 8.0.26: --master-data=2
 ```
 
 - `--single-transaction` uses a REPEATABLE READ snapshot; it does not protect against concurrent DDL. Avoid `ALTER TABLE` during the dump.

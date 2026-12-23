@@ -1,6 +1,6 @@
 # Valkey Latency and Monitoring
 
-Checked: 2026-11-27 (sources in [versions/index.md](versions/index.md#sources)).
+Checked: 2026-11-27; hot-key patch floor rechecked 2026-12-23 (sources in [versions/index.md](versions/index.md#sources)).
 
 `INFO` sections, `SLOWLOG`, the `LATENCY` monitor and `LATENCY DOCTOR`, `INFO commandstats`/`latencystats`/`errorstats`, `--bigkeys`/`--memkeys`, intrinsic latency tests and fork cost analysis work as in Redis OSS 7.2. Read [../redis/latency-and-monitoring.md](../redis/latency-and-monitoring.md) for the diagnosis method.
 
@@ -39,7 +39,7 @@ HOTKEYS RESET
 CONFIG SET hotkeys-top-k 0                    # off
 ```
 
-`HOTKEYS GET` reports the last completed window (`hotkeys-window-seconds`, default 1), one entry per key with `key`, `db` and `qps`; at the default 1% sampling a short test can return nothing. Raise sampling only for short investigations on busy servers. On older versions use `valkey-cli --hotkeys` (needs an LFU `maxmemory-policy`) or short `MONITOR` samples, which cost much more. `valkey-cli --hotkeys-count` (9.0+) sets how many keys it prints.
+`HOTKEYS GET` reports the last completed window (`hotkeys-window-seconds`, default 1), one entry per key with `key`, `db` and `qps`; at the default 1% sampling a short test can return nothing. Raise sampling only for short investigations on busy servers. On a cluster run 9.2.2 or later before turning detection on: earlier 9.2 patches stall every node during a failover and discard the hot-key data (#5660). On older versions use `valkey-cli --hotkeys` (needs an LFU `maxmemory-policy`) or short `MONITOR` samples, which cost much more. `valkey-cli --hotkeys-count` (9.0+) sets how many keys it prints.
 
 ## Per-slot metrics (8.0+)
 
@@ -78,7 +78,7 @@ Use it to find the slots (and through `CLUSTER COUNTKEYSINSLOT`/`CLUSTER GETKEYS
 2. `COMMANDLOG GET 20 slow` (or `SLOWLOG GET 20`) and `INFO commandstats` sorted by `usec_per_call` → expensive commands.
 3. `COMMANDLOG GET 20 large-reply` → big keys and full-collection reads.
 4. `CONFIG SET latency-monitor-threshold 100`, wait, then `LATENCY LATEST` and `LATENCY DOCTOR` → fork, AOF fsync, expire cycles, eviction (`LATENCY LATEST` includes sum and count from 8.1).
-5. `INFO persistence` `current_cow_size` and `INFO stats` `latest_fork_usec`; on 9.2 consider forkless saves.
+5. `INFO persistence` `current_cow_size` and `INFO stats` `latest_fork_usec`; on 9.2.2 or later consider forkless saves.
 6. `INFO stats` `evicted_keys`, `total_eviction_exceeded_time`; `INFO memory` `lazyfree_pending_objects` → memory pressure.
 7. `CLUSTER SLOT-STATS` and `HOTKEYS GET` → imbalance.
 

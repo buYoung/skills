@@ -27,13 +27,13 @@ The packaged interactive wrapper overrides mode/version controls, checks tracked
 
 ## Config File Formats
 
-release-it 21.1.3 loads `.release-it` from the working directory through c12. It tries the name without an extension, then the extensions `.js`, `.ts`, `.mjs`, `.cjs`, `.mts`, `.cts`, `.json`, `.jsonc`, `.json5`, `.yaml`, `.yml`, `.toml` in that order, then the same name under `.config/`, and uses the first match. A `release-it` property in `package.json` is merged beneath that file rather than ignored. `--config <file>` loads a different file, and `--config false` skips both sources.
+release-it 21.3.0 loads `.release-it` from the working directory through c12. It tries the name without an extension, then the extensions `.js`, `.ts`, `.mjs`, `.cjs`, `.mts`, `.cts`, `.json`, `.jsonc`, `.json5`, `.yaml`, `.yml`, `.toml` in that order, then the same name under `.config/`, and uses the first match. A `release-it` property in `package.json` is merged beneath that file rather than ignored. `--config <file>` loads a different file, and `--config false` skips both sources.
 
 ### JSON (most common)
 
 ```json
 {
-  "$schema": "https://unpkg.com/release-it@21.1.3/schema/release-it.json",
+  "$schema": "https://unpkg.com/release-it@21.3.0/schema/release-it.json",
   "git": {
     "commitMessage": "chore: release v${version}"
   },
@@ -165,12 +165,12 @@ release-it --no-plugins.@release-it/keep-a-changelog.strictLatest
 
 ## Git Options (defaults)
 
-The option tables below list common options with release-it 21.1.3 defaults from `config/release-it.json`. Options marked _(unset)_ have no entry there; the plugin source supplies the stated behavior.
+The option tables below list common options with release-it 21.3.0 defaults from `config/release-it.json`. Options marked _(unset)_ have no entry there; the plugin source supplies the stated behavior.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `git.changelog` | string | `git log --pretty=format:"* %s (%h)" ${from}...${to}` | Changelog generation command |
-| `git.requireCleanWorkingDir` | boolean | `true` | Check tracked/index state; also controls local exit/SIGINT rollback registration when committing in 21.1.3 |
+| `git.requireCleanWorkingDir` | boolean | `true` | Check tracked/index state; also controls local exit/SIGINT rollback registration when committing in 21.3.0 |
 | `git.requireBranch` | string/array/false | `false` | Restrict releases to specific branches (supports wildcards) |
 | `git.requireUpstream` | boolean | `true` | Require upstream remote exists |
 | `git.requireCommits` | boolean | `false` | Fail if no commits since latest tag |
@@ -187,7 +187,7 @@ The option tables below list common options with release-it 21.1.3 defaults from
 | `git.getLatestTagFromAllRefs` | boolean | `false` | Consider all tags, not just reachable ones |
 | `git.tagAnnotation` | string | `"Release ${version}"` | Annotated tag message |
 | `git.tagArgs` | array | `[]` | Extra args for `git tag` |
-| `git.push` | boolean | `true` | Execute push step |
+| `git.push` | boolean | `true` | Execute push step; from 21.3.0 also [dry-run the push](git-integration.md#push) during initialization |
 | `git.pushArgs` | array | `["--follow-tags"]` | Extra args for `git push` |
 | `git.pushRepo` | string | `""` | Remote name or URL (default: auto-detected) |
 

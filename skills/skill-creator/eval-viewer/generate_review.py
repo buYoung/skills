@@ -18,6 +18,8 @@ No dependencies beyond the Python stdlib are required.
 
 # Local modification: correct the usage text and stop only earlier
 # generate_review.py processes on the port instead of any listener.
+# Local modification: sort runs without an eval_id last, and escape `<` in the
+# embedded data so output files can't end the page's script.
 
 import argparse
 import base64
@@ -68,7 +70,7 @@ def find_runs(workspace: Path) -> list[dict]:
     """Recursively find directories that contain an outputs/ subdirectory."""
     runs: list[dict] = []
     _find_runs_recursive(workspace, workspace, runs)
-    runs.sort(key=lambda r: (r.get("eval_id", float("inf")), r["id"]))
+    runs.sort(key=lambda r: (float("inf") if r["eval_id"] is None else r["eval_id"], r["id"]))
     return runs
 
 
@@ -283,7 +285,9 @@ def generate_html(
     if benchmark:
         embedded["benchmark"] = benchmark
 
-    data_json = json.dumps(embedded)
+    # Output files can contain `</script>` or `<!--`, which the HTML parser would
+    # act on inside the inline script. `\u003c` is the same character to JavaScript.
+    data_json = json.dumps(embedded).replace("<", "\\u003c")
 
     return template.replace("/*__EMBEDDED_DATA__*/", f"const EMBEDDED_DATA = {data_json};")
 

@@ -82,7 +82,7 @@ Reference filenames are prefixed by category for fast scanning: `01_core`, `02_r
 - [06_code_insight_inspection_options_suppression.md](references/06_code_insight_inspection_options_suppression.md): Declarative inspection options, legacy options panels, description files, and suppression guardrails.
 - [06_code_insight_refactoring_documentation_structure.md](references/06_code_insight_refactoring_documentation_structure.md): `RefactoringSupportProvider` and Rename/Safe Delete/Inline preconditions tied to `PsiNamedElement.setName`, Find Usages, and `PsiReference.isReferenceTo`.
 - [06_code_insight_documentation_target_api.md](references/06_code_insight_documentation_target_api.md): `DocumentationTarget`, PSI/symbol documentation providers, hover documentation, pointers, and legacy migration.
-- [06_code_insight_parameter_info_and_navigation.md](references/06_code_insight_parameter_info_and_navigation.md): `ParameterInfoHandler`, structure view, breadcrumbs, choose-by-name, and spellchecking.
+- [06_code_insight_parameter_info_and_navigation.md](references/06_code_insight_parameter_info_and_navigation.md): `ParameterInfoHandler`, choose-by-name, and spellchecking.
 - [06_code_insight_surround_with.md](references/06_code_insight_surround_with.md): `SurroundDescriptor`, `Surrounder`, selection-based code wrapping, and caret/formatting rules.
 - [06_code_insight_diagnostics.md](references/06_code_insight_diagnostics.md): Generic "why does my code-insight provider do nothing?" debug flow (EP/language match, construction, threading, Dumb Mode, ordering, prod-only missing dependencies) plus cross-cutting `LineMarkerProvider`/`FoldingBuilder`/`Annotator`/`IntentionAction` pitfalls.
 - [07_language_pipeline.md](references/07_language_pipeline.md): End-to-end pipeline for adding a new language/DSL (FileType → Lexer → Parser → ParserDefinition → PSI → highlighter/annotator/completion/references/code insights), LSP-backed alternatives, and the order to implement them.
@@ -109,7 +109,7 @@ Reference filenames are prefixed by category for fast scanning: `01_core`, `02_r
 - [08_ui_kotlin_ui_dsl.md](references/08_ui_kotlin_ui_dsl.md): Kotlin UI DSL v2 panels and bindings.
 - [08_ui_dialogs.md](references/08_ui_dialogs.md): `DialogWrapper` and modal dialogs.
 - [08_ui_tool_windows.md](references/08_ui_tool_windows.md): `ToolWindowFactory` and tool-window content.
-- [08_ui_jcef_embedded_browser.md](references/08_ui_jcef_embedded_browser.md): `JBCefBrowser`, support checks, browser/client disposal, handlers, and JavaScript bridge safety.
+- [08_ui_jcef_embedded_browser.md](references/08_ui_jcef_embedded_browser.md): `JBCefBrowser`, the plugin dependency required since 2026.2, support checks, browser/client disposal, handlers, and JavaScript bridge safety.
 - [08_ui_layout_helpers.md](references/08_ui_layout_helpers.md): `JBSplitter`, `JBTabs`, and layout helpers.
 - [08_ui_choosers.md](references/08_ui_choosers.md): File, class, and reference choosers.
 - [08_ui_tables.md](references/08_ui_tables.md): `JBTable`, `TableView`, and `ListTableModel`.

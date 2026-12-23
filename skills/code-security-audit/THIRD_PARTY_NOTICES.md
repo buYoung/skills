@@ -1,6 +1,6 @@
 # Third-Party Notices — code-security-audit
 
-This skill incorporates material from the project listed below.
+This skill incorporates material from the projects listed below.
 
 ---
 
@@ -21,3 +21,21 @@ This skill incorporates material from the project listed below.
 - Per-domain summaries (requirement counts and section names) and the cross-source mapping tables are added by this skill. The mappings to API Security Top 10 2023, the CheatSheet Series, and WSTG v4.2 are not part of ASVS.
 
 The ASVS-derived text in `references/security_domains.md` is distributed under CC BY-SA 4.0.
+
+---
+
+## OWASP Cheat Sheet Series
+
+- **Upstream project:** [`OWASP/CheatSheetSeries`](https://github.com/OWASP/CheatSheetSeries)
+- **Source material:** The cheat sheets published at [cheatsheetseries.owasp.org](https://cheatsheetseries.owasp.org/). Each section of `references/remediation_patterns.md` names the sheets it draws on.
+- **Creator:** Cheat Sheets Series Team (contributors are listed in [CONTRIBUTOR-V1.md](https://github.com/OWASP/CheatSheetSeries/blob/master/CONTRIBUTOR-V1.md) and the repository's [contributor list](https://github.com/OWASP/CheatSheetSeries/graphs/contributors))
+- **Copyright:** Copyright © Cheat Sheets Series Team
+- **License:** [Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](https://github.com/OWASP/CheatSheetSeries/blob/master/LICENSE.md)
+- **Adapted in:** `references/remediation_patterns.md`, `references/vulnerability_patterns.md`
+
+### Modifications
+
+- Guidance is condensed, reworded, and reorganized into YAML lists grouped by vulnerability category.
+- ASVS, API Security Top 10, and WSTG references, and many of the language, framework, and version-specific entries, are added by this skill and are not part of the cheat sheets.
+
+The Cheat Sheet Series-derived text in these two files is distributed under CC BY-SA 4.0.

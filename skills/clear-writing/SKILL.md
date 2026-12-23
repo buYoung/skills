@@ -1,6 +1,6 @@
 ---
 name: clear-writing
-description: Apply ISO 24495-1 plain-language guidance so readers can easily find, understand, and use the information they need. Use to write, rewrite, or review practical reader-facing texts that inform, explain a procedure, or support a decision, such as notices, letters, emails, text messages, announcements, and forms, including requests for plain language, 쉬운 말, or a clearer version of such a text. Provide only the requested output. Do not use for typed durable documents such as software READMEs or usage docs, Feature Design Docs, design systems, runbooks, policies, specifications, proposals, reports, or meeting records; use document-writing for those.
+description: Apply ISO 24495-1 plain-language guidance so readers can easily find, understand, and use the information they need. Use to write, rewrite, or review practical reader-facing texts that inform, explain a procedure, or support a decision, such as notices, letters, emails, text messages, announcements, and forms, including requests for plain language, 쉬운 말, or a clearer version of such a text. Provide only the requested output. Do not use for typed durable documents such as software READMEs or usage docs, Feature Design Docs, design systems, runbooks, policies, specifications, proposals, reports, or meeting records; use document-writing for those. Notices and how-to instructions for the public, one-off or standing, belong to clear-writing; team guides, operations docs, and software docs belong to document-writing.
 ---
 
 # Clear Writing
