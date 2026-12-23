@@ -6,6 +6,46 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-24
+
+### Added
+
+- Added `clear-writing` for drafting, revising, and reviewing practical documents using ISO 24495-1 principles.
+- Added `pi-package-creator` for building, validating, and publishing Pi packages, with starter examples and guidance for Pi v1.11.0.
+- Added `dba-guide` with version-specific administration guidance, defaults, and lifecycle dates for eleven database products.
+- Added `layered-module-structure` for designing, auditing, and restructuring modules with three layers and one-way dependencies.
+- Added `blender-gamedev` for modeling game assets in Blender, with optional Python automation.
+- Added `rust-guide` with guidance on Rust language features, common libraries, and practical coding patterns.
+- Added README and usage guide support to `document-writing`, with checks against published packages and quick-start instructions.
+
+### Improved
+
+- Improved `document-writing` with evidence-based outlines, checks for missing or unsupported claims, and revisions limited to the requested scope.
+- Improved installation and first-use guides with prerequisite checks, verified link destinations, and clearer next steps.
+- Improved design system documents with component specifications, platform constraints, and provisional defaults for mockups awaiting approval.
+- Improved `skill-creator` with independent design proposals and a combined review.
+- Expanded `agents-md-generator` with coding rules for task scope, function extraction, type safety, and external data validation.
+- Improved both task brief variants with clearer instructions and earlier parallel execution of independent tasks.
+- Improved `release-it` guidance on version selection, interactive confirmations, dry runs, and recovery after failed releases.
+- Added side-by-side visual checks to `blender-gamedev` revisions to preserve distinct material finishes.
+
+### Fixed
+
+- Fixed build examples and Grammar-Kit and JFlex setup instructions in `jetbrains-plugin-development`.
+- Corrected `release-it` guidance for CalVer, changelog presets, and `setup-node`.
+- Corrected `rust-guide` guidance on thread detachment, thread-per-connection designs, and disabled logging.
+
+### Changed
+
+- Made cold-pickup checks opt-in for both task brief variants. Request a check explicitly to run it.
+- Replaced the five-round task brief review loop with structural validation and up to two content and intent checks.
+- Disabled automatic invocation in Codex for skills that require an explicit request.
+- Marked `skill-creator`, `code-review`, `react-guide`, `vite-guide`, and `task-brief-creator-caveman` as reviewed in the catalog.
+
+### Removed
+
+- Removed `biz-opportunity-scout`, `linear-issue-creator`, `linear-issue-worker`, `linear-issue-reviewer`, and `orchestration`.
+
 ## [1.8.1] - 2026-09-09
 
 ### Internal

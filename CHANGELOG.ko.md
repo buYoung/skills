@@ -6,6 +6,49 @@
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-24
+
+### 추가
+
+- ISO 24495-1 원칙에 따라 실용 문서를 작성·수정·검토하는 `clear-writing` 스킬을 문서 스킬 번들에 추가
+- Pi v1.11.0 기준으로 패키지 생성·수정·검증·배포를 지원하는 `pi-package-creator` 스킬 추가
+- 데이터베이스 11종의 버전별 기본값, 지원 기간, 운영·업그레이드 절차를 안내하는 `dba-guide` 스킬 추가
+- 언어에 관계없이 단방향 의존성을 갖는 3계층 모듈 구조를 설계·점검·재구성하는 `layered-module-structure` 스킬 추가
+- Blender 게임 모델링 가이드와 선택적 자동화를 제공하는 `blender-gamedev` 스킬 추가
+- Rust 언어 특성과 실무 패턴을 다루는 `rust-guide` 스킬 추가
+- `document-writing`에 실제 배포물을 기준으로 README와 사용법 문서를 작성·검토하는 절차 추가
+- `agents-md-generator`의 Working Agreements에 작업 범위와 코드 작성 규칙 14개 추가
+
+### 개선
+
+- `document-writing`에서 질문과 근거를 바탕으로 개요를 잡고 초안의 누락과 근거 없는 서술을 확인하도록 작성·검토 절차 개선
+- `document-writing`의 설치부터 첫 사용까지 안내 흐름과 빠른 시작·상세 사용법 간 일관성 검토 개선
+- `document-writing`의 한국어 문체와 의무 표현을 다듬고 실행 전에 경고·부작용·롤백 준비 사항을 안내하도록 개선
+- `document-writing`의 디자인 시스템 문서에서 컴포넌트별 크기·배치·플랫폼 상속 기준과 기존 디자인을 활용한 UI 시안 작성 절차 개선
+- `document-writing`에서 디자인 값의 승인 대기 중에도 출처가 있는 임시 기본값으로 시안 작업을 진행할 수 있도록 개선
+- `agents-md-generator`의 `AGENTS.md` 작성·압축·갱신 시 독자가 필요한 규칙을 찾고 적용하기 쉽도록 문장과 검토 기준 개선
+- `task-brief-creator`와 caveman 변형에서 작업 지시를 쉽게 읽을 수 있도록 다듬고 불필요한 작성 과정 설명과 검증 안내 축소로 가독성 개선
+- `release-it`의 실행 방식과 버전 공급자에 따른 적용 범위, 오류 복구 절차와 대화형 확인 흐름 개선
+
+### 수정
+
+- `jetbrains-plugin-development`의 예제 빌드 오류와 Grammar-Kit·JFlex 설정 안내 수정
+- `release-it`의 CalVer, changelog preset, `setup-node` 설정 안내 수정
+- 스킬별 지원 버전과 필수 설치 항목 안내, 일부 검증기와 예제의 잘못된 실행 결과 수정
+
+### 변경
+
+- `task-brief-creator`와 caveman 변형의 `cold-pickup`을 명시적으로 요청할 때만 산출물별로 한 번 실행하도록 변경
+- `task-brief-creator`와 caveman 변형의 5회 반복 검증을 구조 검증 후 최대 2회의 내용·의도 자체 검토로 변경
+- `task-brief-creator`와 caveman 변형에서 의존성·쓰기 충돌·지정된 전달 순서가 없는 작업은 기본적으로 병렬 실행하도록 변경
+- Codex에서 명시적 호출이 필요한 스킬은 자동으로 실행되지 않도록 변경
+- `skill-creator`를 정식 이름으로 승격하고 `code-review`, `react-guide`, `vite-guide`, `task-brief-creator-caveman`과 함께 리뷰 완료로 변경
+
+### 제거
+
+- `biz-opportunity-scout`, `linear-issue-creator`, `linear-issue-worker`, `linear-issue-reviewer`, `orchestration` 스킬 제거
+- `task-brief-creator`와 caveman 변형의 별도 하위 에이전트 실행 재구성 검증과 `cold-pickup`의 `Force ON/OFF` 문구 제거
+
 ## [1.8.1] - 2026-09-09
 
 ### 내부
