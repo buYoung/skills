@@ -15,7 +15,7 @@ When facts are missing, continue investigation and common guidance; defer only d
 Start with the closest reference, then read related references directly as needed. Collect only the evidence relevant to the requested explanation, implementation, or review.
 
 - Entry, dev server, proxy, env, assets, diagnostics: [client runtime](references/vite-client-runtime.md)
-- Imports, chunks, Rollup/Rolldown, plugins, performance: [build and plugins](references/vite-build-plugins.md)
+- Imports, chunks, CJS/UMD/IIFE exports, Rollup/Rolldown, plugins, performance: [build and plugins](references/vite-build-plugins.md)
 - Base path, caching, stale chunks, reload: [deployment](references/vite-deployment.md)
 - SSR middleware, module loading, separate builds, manifests, dependencies: [SSR integration](references/vite-ssr.md)
 - Vite 6 departure, then Vite 7 to 8 for an approved Vite 8 target: [Vite 6 to 7 migration](references/vite-6-to-7-migration.md)

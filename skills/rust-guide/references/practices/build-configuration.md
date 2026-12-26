@@ -37,8 +37,11 @@ TOML blocks are fragments of `Cargo.toml` or `.cargo/config.toml` as labelled. C
 | `incremental` | `true` | `false` |
 | `codegen-units` | `256` | `16` |
 | `rpath` | `false` | `false` |
+| `trim-paths` (1.101) | `"none"` | `"none"` |
 
-`test` inherits `dev`, `bench` inherits `release`, `cargo install` builds `release`. The built-in `debug` profile (1.99) inherits `dev` and currently has the same settings. Since Cargo 1.99, incremental compilation is off by default when the `CI` environment variable is set, whatever the profile says; `build.incremental = true` or `CARGO_INCREMENTAL=1` turns it back on. `cargo build --release` is shorthand for `--profile release`; custom profiles are selected with `--profile <name>` and output to `target/<name>/`.
+`test` inherits `dev`, `bench` inherits `release`, and `cargo install` defaults to `release`. The built-in `debug` profile (1.99) inherits `dev` and currently has the same settings. Since Cargo 1.99, incremental compilation is off by default when the `CI` environment variable is set, whatever the profile says; `build.incremental = true` or `CARGO_INCREMENTAL=1` turns it back on. `cargo build --release` is shorthand for `--profile release`; custom profiles are selected with `--profile <name>` and output to `target/<name>/`.
+
+Since Cargo 1.101, `build.profile` in `.cargo/config.toml` selects the default for most build commands (for example, `profile = "debug"` under `[build]`), while `install.profile` controls `cargo install` separately. These keys select a profile; they do not redefine its settings in `Cargo.toml`. Despite the [configuration reference](https://doc.rust-lang.org/1.101.0/cargo/reference/config.html#buildprofile) listing 1.100, Cargo 1.100.1 ignores both keys. For mixed toolchains, pass `--profile <name>` explicitly with a profile they all support; it overrides the configured default.
 
 ## What the Settings Change
 
@@ -134,6 +137,9 @@ Keep separate records for clean build time, incremental edit time, final artifac
 | `overflow-checks` | bool | Panic on integer overflow; off in release means two's-complement wrap |
 | `incremental` | bool | Faster rebuilds, less optimization; `CARGO_INCREMENTAL` env overrides |
 | `rpath` | bool | Embed library search paths |
+| `trim-paths` | `"none"`, `"object"`, `"all"` | `"object"` remaps paths in binaries and libraries; `"all"` also remaps diagnostics, which can break editor links |
+
+Set `trim-paths = "object"` under `[profile.release]` in the root `Cargo.toml` to remap paths in release artifacts. This does not guarantee reproducible builds. Linkers can still embed absolute paths, and `*.trim-paths.json` files for debuggers can reveal the original paths. Check what you distribute.
 
 rustc-level flags without a profile key go through `RUSTFLAGS` or `.cargo/config.toml`: `-C target-cpu=<cpu>` (`native` binds the binary to the build host), `-C target-feature=+avx2` (unsafe: running without the feature is undefined behavior), `-C force-frame-pointers=yes`, `-C force-unwind-tables=no`, `-C dwarf-version=5` (1.88), `-C symbol-mangling-version=v0` (default since 1.97), `-C link-arg=...`, `-C linker=...`, `-C embed-bitcode=no` (incompatible with LTO), `-C profile-generate`/`-C profile-use` (PGO).
 
@@ -182,6 +188,8 @@ retry = 3
 ```
 
 `RUSTFLAGS` in the environment replaces `build.rustflags` entirely; `target.<triple>.rustflags` and `build.rustflags` do not merge either. Pick one place per environment, because different flags between CI and local builds invalidate the cache and hide flag drift. Cargo 1.94 supports `include` to compose config files and TOML 1.1 syntax.
+
+Since 1.101 Cargo prefers the installed Git CLI when fetching Git dependencies. Check the CI user's Git and SSH configuration if authentication changes. Also, `cargo run` no longer supplies `OUT_DIR` at runtime; use `env!("OUT_DIR")` for build-script output at compile time. See the [1.101 migration notes](../versions/1.101.md#migration-instructions).
 
 ## Linkers
 
@@ -277,5 +285,6 @@ Use [memory and allocation](memory-and-allocation.md#allocator-selection) for al
 | 1.97 | v0 symbol mangling default; `CARGO_BUILD_WARNINGS`; `linker_messages` lint |
 | 1.99 | Incremental compilation off by default in CI; built-in `debug` profile |
 | 1.100 | New intermediate artifact layout in the build directory; `cargo install` uses the packaged lockfile; ABI-changing ARM target features rejected |
+| 1.101 | `build.profile`, `install.profile`, profile `trim-paths`; Git CLI preferred; `OUT_DIR` no longer leaked to `cargo run` |
 
 Per-release details live in [the versions index](../versions/index.md).

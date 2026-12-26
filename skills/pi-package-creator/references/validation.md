@@ -243,6 +243,7 @@ Apply these checks only when the package includes the feature. [Integrations](in
 
 **Provider or classifier integration:** start with a local controlled HTTP endpoint or a dedicated test account for the service.
 
+- If the integration handles native device-code login, check the manual URL and code fallback as well as the optional prefilled link on Pi `v1.12.0` and later.
 - Exercise a small streamed success, a server error, malformed data, cancellation mid-stream, and the optional-callback path with no callback supplied.
 - Assert the request URL, headers, and body; the order of stream events; the final stop reason; usage and cost values where provided; and correct termination on error and abort.
 - For a custom adapter or model-service wrapper, check forwarding of `identity` and `telemetry`, per-request identity overrides, disabled attribution, and explicit header suppression. Inspect final wire headers, not only `before_provider_headers`.

@@ -148,6 +148,8 @@ return {
 - Do not join user input into a shell command to shorten the code.
 - If the package needs Git, document Git as a prerequisite.
 
+The built-in `bash` tool is a separate path. Since `v1.12.0`, its timeout and reported shell runtime count from the return of `spawn()`, including subsequent setup. If the shell exits but a descendant keeps the pipes open, distinguish the shell's exit time from the later timeout. This correction does not change `pi.exec` or its timeout units.
+
 ### Bound model-facing output
 
 Git status, search results, directory listings, logs, and HTTP responses can grow with their input. Bound their text before returning it, on failure paths too. A process timeout limits elapsed time, not output size.

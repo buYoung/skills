@@ -1,6 +1,6 @@
 # Evidence and compatibility boundaries
 
-Read this to find the Pi revision these contracts describe, the release boundaries from `1.3.0` through `1.11.0`, the common assumptions the contracts correct, and the limits of what the bundled checks prove. The [revision history](#revision-history-for-maintainers) at the end records how the bundle was checked; you do not need it to build a package.
+Read this to find the Pi revision these contracts describe, the release boundaries from `1.3.0` through `1.12.0`, the common assumptions the contracts correct, and the limits of what the bundled checks prove. The [revision history](#revision-history-for-maintainers) at the end records how the bundle was checked; you do not need it to build a package.
 
 ## Supported Pi revision
 
@@ -8,19 +8,19 @@ These values were checked directly against the repository:
 
 ```text
 repository: earendil-works/pi
-commit: 968e93846beaa5c881d32ed95dd8b7be072e323f
-commit date: 2026-12-21 (UTC)
+commit: 145f6b3a1f9239e82e587ad60a17290227ae1b55
+commit date: 2026-12-25 (UTC)
 package: @earendil-works/pi-coding-agent
-package.json version: 1.11.0
-relationship to release: exact v1.11.0 tag
+package.json version: 1.12.0
+relationship to release: exact v1.12.0 tag
 Node engine: >=22.19.0
 ```
 
 The bundle's source contracts were rechecked against this commit, including unchanged contracts carried forward from the earlier baseline. Use this revision when a generated package's README states the supported Pi version or commit; list release compatibility separately when it was actually checked.
 
-### Release boundaries from `1.5.0` through `1.11.0`
+### Release boundaries from `1.5.0` through `1.12.0`
 
-All behaviors in this table are included in `v1.11.0`. The middle column names the oldest release tag that contains the change, so a target older than that release lacks it:
+All behaviors in this table are included in `v1.12.0`. The middle column names the oldest release tag that contains the change, so a target older than that release lacks it:
 
 | Behavior | First release | Relevant change |
 |---|---|---|
@@ -53,10 +53,12 @@ All behaviors in this table are included in `v1.11.0`. The middle column names t
 | Add Clef 2, and limit classifier images by the model's `inputLimits.images.maxPerRequest` | `v1.11.0` | `b5e9aa67f` |
 | Accept `client` in `ClientIdentity` | `v1.11.0` | `ad224e730` |
 | Try other spellings of a path only when custom file operations report it missing | `v1.11.0` | `0eff2eb14` |
+| Allow a provider-supplied `verificationUriComplete` on native `device_code` events | `v1.12.0` | `e11309f65` |
+| Count the built-in `bash` tool's timeout and shell runtime from the return of `spawn()` | `v1.12.0` | `12bc72fe5` |
 
 ### Release boundaries through `1.4.0`
 
-All behaviors in the following table are included in `v1.4.0` and the later releases through `v1.11.0`; the middle column records whether they were already present in the older `v1.3.0` release. Tag ancestry establishes these boundaries:
+All behaviors in the following table are included in `v1.4.0` and the later releases through `v1.12.0`; the middle column records whether they were already present in the older `v1.3.0` release. Tag ancestry establishes these boundaries:
 
 | Behavior | In `v1.3.0`? | Relevant change |
 |---|---|---|
@@ -77,7 +79,7 @@ The 2026-10-21 record below established starter compatibility with installed Pi 
 
 ### Provenance
 
-The original user-supplied analysis `pi-packages-analysis.md` (dated 2026-10-15) and its linked references target `b06c1f2cf1dea6af8748ddeee18c23587d2cb7c6`. The 2026-10-21 update compared the following 91 commits through `cae9fd28a` directly with that baseline. The 2026-10-22 update compares 7 further commits through the `v1.4.0` tag, the 2026-11-27 update the following 1186 commits through the `v1.6.1` tag, the 2026-11-28 update the following 781 commits through the `v1.7.0` tag, and the 2026-12-23 update the following 6576 commits through the `v1.11.0` tag. The analysis is historical provenance, not a runtime dependency or evidence for later changes; the current source decides any disagreement.
+The original user-supplied analysis `pi-packages-analysis.md` (dated 2026-10-15) and its linked references target `b06c1f2cf1dea6af8748ddeee18c23587d2cb7c6`. The 2026-10-21 update compared the following 91 commits through `cae9fd28a` directly with that baseline. The 2026-10-22 update compares 7 further commits through the `v1.4.0` tag, the 2026-11-27 update the following 1186 commits through the `v1.6.1` tag, the 2026-11-28 update the following 781 commits through the `v1.7.0` tag, and the 2026-12-23 update the following 6576 commits through the `v1.11.0` tag. The 2026-12-26 update compares the next 600 commits through `v1.12.0`. The analysis is historical provenance, not a runtime dependency or evidence for later changes; the current source decides any disagreement.
 
 The contracts were derived from the package manifest, discovery, and CLI implementation; the extension types, loader, and runner; agent tool execution; the skill and prompt loaders; theme schema, tokens, and color resolution; provider contracts; and MCP configuration at that commit. These names record how the contracts were established; they are not additional reading tasks.
 
@@ -416,3 +418,11 @@ Other changes in this range do not contradict a rule in this bundle and were not
 | Patch whitespace | `git diff --check` passed |
 
 No SDK was built from the `v1.11.0` checkout, and no upstream regression ran. The probes cover registration only; the other new contracts were established from the source. Waiting for a pending namespace, `models.json` classifier and image entries, classifier image limits, missing-path reporting in custom file operations, package installation, update, and removal, deliberately broken packages, live MCP, classifier, image, and provider services, physical terminal rendering, other operating systems, and model-based skill effectiveness remain unverified for this update.
+
+### Released `v1.12.0` update (2026-12-26)
+
+Compared the tagged source trees from `v1.11.0` (`968e93846`) to `v1.12.0` (`145f6b3a1f9239e82e587ad60a17290227ae1b55`, 2026-12-25 UTC). Package discovery, extension loading and execution, `pi.exec`, resource parsing, the theme schema and tokens, and MCP protocol handling did not change. The interactive Radius MCP prompt and status text changed, not the package manifest format. The native device-code event and built-in shell timing changes are listed above. The coding-agent package now depends on `semver` 7.8.6 instead of 7.8.5 for the range-parsing security fix (GHSA-rfgr-cjwv-66j6); the exact-version pin rule is unchanged.
+
+Validation used the published `@earendil-works/pi-coding-agent@1.12.0` in an isolated directory, Node `v26.13.0` and npm `11.20.0`, not an SDK built from source. The starter validator with `--expect --runtime --pack` passed 77 checks and skipped 2. The extracted package passed 55 checks, with 2 not applicable and 1 skipped. The separate tool runner passed all three starter cases on each copy. Semantic import and bundle inspection remained skipped. All four checker scripts passed `node --check`.
+
+The device-code and timeout changes were verified against tagged source, not a live sign-in or a timed shell. No upstream regression suite, registry publication, live provider or MCP service, interactive UI, or model-based skill evaluation was run.

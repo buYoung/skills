@@ -1,6 +1,6 @@
 # Managed MySQL: Amazon RDS for MySQL and Amazon Aurora MySQL
 
-Checked: 2026-11-27 against the AWS documentation listed under Sources; RDS for MySQL versions and patch versions 2026-12-23.
+Checked: 2026-11-27 against the AWS documentation listed under Sources; RDS for MySQL versions and patch versions 2026-12-23; Extended Support enrollment and automatic upgrades 2026-12-26.
 
 Contents: [What the service takes over](#what-the-service-takes-over) · [Restrictions](#restrictions) · [RDS stored procedures](#rds-stored-procedures-replacing-admin-statements) · [High availability and failover](#high-availability-and-failover) · [Backups and PITR](#backups-pitr-backtrack-and-cloning) · [Upgrades and maintenance](#upgrades-and-maintenance) · [Version availability](#version-availability-and-extended-support) · [Diagnostics](#diagnostics-that-replace-self-hosted-ones)
 
@@ -90,7 +90,7 @@ Aurora MySQL:
 
 ## Upgrades and Maintenance
 
-- RDS for MySQL: automatic minor version upgrades (if enabled) run in the maintenance window. Major upgrades never happen automatically. Supported major paths: 5.7 -> 8.0, 8.0 -> 8.4, 8.4 -> 9.7.
+- RDS for MySQL: automatic minor version upgrades (if enabled) run in the maintenance window. That setting does not control major upgrades. Normally you schedule those yourself, but RDS can enforce one at a [support boundary](#version-availability-and-extended-support). Supported major paths: 5.7 -> 8.0, 8.0 -> 8.4, 8.4 -> 9.7.
 - RDS targets new minors within 30 days of the community release and new majors within 6 months of the community `<major>.1` release. Minors usually get about a year of standard support (8.4.13: released 2026-11-17, supported to 2027-11-17), with exceptions; a minor can expire before its major.
 - RDS patch versions add bug and security fixes to a minor after its release and carry a fourth part, as in `8.4.13.R5`. The newest are 8.4.13.R5 and 9.7.4.R3 (both 2026-12-16). They are based on Oracle's 8.4.13.1 and 9.7.4.1 and carry the November 2026 Critical Security Patch Update fixes; the `R` number does not follow Oracle's update number. Read the running one with `SELECT mysql.rds_version();`. RDS offers a new one as a `db-upgrade` pending maintenance action, which you apply immediately or in the next maintenance window:
   ```bash
@@ -116,7 +116,8 @@ RDS for MySQL (RDS versions page):
 
 - 8.0 and 5.7 are available only under RDS Extended Support. AWS ships RDS-built patch releases named like `8.0.46-RDS.20261202` (released 2026-12-08, supported to 2027-12-31). Extended Support does not apply to individual minor versions.
 - Charges begin the day after the end of standard support, also apply to Multi-AZ standbys, and stop when you upgrade to a version in standard support or delete the database. Rates are on the RDS for MySQL pricing page (not checked here).
-- Opt out at creation only through the CLI/API: `--engine-lifecycle-support open-source-rds-extended-support-disabled` (API `EngineLifecycleSupport`). Disabling enrollment on an instance already past standard support upgrades it automatically to the next supported major version: an unplanned major upgrade. Rehearse first.
+- Check `EngineLifecycleSupport` on the DB instance or Multi-AZ DB cluster. You can choose enrollment at creation or restore and modify it later. With Extended Support disabled (`--engine-lifecycle-support open-source-rds-extended-support-disabled`), RDS upgrades the database to a supported major version on or shortly after standard support ends.
+- If standard support has **already ended**, disabling enrollment can start a major upgrade immediately. Rehearse on a restored snapshot before opting out. Keeping enrollment enabled extends support for a fee; it does not itself trigger a major upgrade.
 - At the end of Extended Support (8.0: 2029-07-31; 8.4: 2032-07-31), RDS automatically upgrades any instance still on that major version (Extended Support page). Plan the major upgrade before then.
 - Innovation releases are offered only in the RDS Database Preview environment (26.10 at present; endpoint `rds-preview.us-east-2.amazonaws.com`): instances and snapshots are deleted after 60 days, no AWS Support, no snapshot copy to production, no cross-Region replicas or RDS Proxy.
 
@@ -152,6 +153,7 @@ All checked 2026-11-27 unless a line gives another date.
 - RDS version numbers in RDS for MySQL: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.MySQL.rds.version.html (`mysql.rds_version()`), checked 2026-12-23
 - Maintaining a DB instance: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.Maintenance.html (`db-upgrade`, downtime), checked 2026-12-23
 - ApplyPendingMaintenanceAction: https://docs.aws.amazon.com/AmazonRDS/latest/APIReference/API_ApplyPendingMaintenanceAction.html (actions and opt-in types), checked 2026-12-23
+- [RDS Extended Support](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support.html) and [enrollment at creation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-creating-db-instance.html) (automatic upgrades and enrollment changes), checked 2026-12-26
 - RDS Extended Support charges: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-charges.html (charge start, opt-out, automatic upgrade on disabling enrollment)
 - Aurora MySQL release calendars: https://docs.aws.amazon.com/AmazonRDS/latest/AuroraMySQLReleaseNotes/AuroraMySQL.release-calendars.html
 - Aurora MySQL version 8.4: https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.MySQL84.html

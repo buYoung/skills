@@ -70,6 +70,8 @@ fn magnitude(value: c_int) -> Option<c_int> {
 
 A Rust panic escaping an `extern "C"` boundary aborts rather than unwinding into C. Where recovery is valid, catch an unwinding panic inside the callback and translate it to the foreign error protocol. catch_unwind cannot recover from panic=abort or undefined behavior. Use `extern "C-unwind"` only when the complete foreign-call path supports the intended unwinding behavior.
 
+Since 1.101, `"C"` and `"C-unwind"` are ABI-compatible for otherwise compatible signatures, but both sides must permit unwinding for an unwind to cross. Match the foreign declaration exactly. In particular, do not interchange zero-sized `repr(C)` structs or zero-length arrays with `()` based on size alone.
+
 ```rust
 use std::ffi::c_void;
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -234,6 +236,7 @@ Send permits transferring ownership between threads, including destruction on th
 | 1.89 | `i128`/`u128` FFI-safe |
 | 1.91 | C-variadic declarations |
 | 1.99 | C-variadic function definitions; 1.99.1 fixes x86_64 FFI `bool` returns |
+| 1.101 | Safe functions with non-Rust ABIs such as `extern "C"` implement `Fn`, `FnMut`, `FnOnce`; `CStr::display` formats invalid UTF-8 lossily; [ABI changes](../versions/1.101.md#behavior-changes-requiring-attention) |
 
 Per-release details live in [the versions index](../versions/index.md).
 

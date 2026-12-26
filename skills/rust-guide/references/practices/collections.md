@@ -300,7 +300,8 @@ impl SlidingWindow {
 
 | Goal | Method | Cost and notes |
 |---|---|---|
-| Remove one element, order matters | `Vec::remove(i)` | O(n−i), shifts the tail |
+| Remove one element, order matters | `Vec::remove(i)` | O(n−i), shifts the tail; panics if out of bounds |
+| Preserve order, index may be absent | `v.try_remove(i)` (1.101); on older MSRVs, `if i < v.len() { Some(v.remove(i)) } else { None }` | `None` if out of bounds; on success shifts the same tail as `remove` |
 | Remove one element, order irrelevant | `Vec::swap_remove(i)` | O(1), moves the last element into `i` |
 | Keep elements matching a predicate | `retain` / `retain_mut` | one pass, in place |
 | Move out elements matching a predicate | `extract_if(range, pred)` | one pass; returns an iterator of removed items (`Vec`/`LinkedList` 1.87, `HashMap`/`HashSet` 1.88, `BTreeMap`/`BTreeSet` 1.91) |
@@ -402,7 +403,7 @@ fn mime_type(extension: &str) -> Option<&'static str> {
 ## Fixed-Length and Frozen Sequences
 
 - `[T; N]` when the length is a compile-time constant; it lives inline without allocation.
-- `Box<[T]>` for a heap sequence whose length is final: it drops the capacity word and signals that no pushes follow. `Vec::into_boxed_slice` reallocates only when `len != capacity`.
+- `Box<[T]>` for a heap sequence whose length is final: it drops the capacity word and signals that no pushes follow. Since 1.101, `Vec::into_boxed_slice` guarantees in-place conversion when `len() == capacity()`; spare capacity can require reallocation.
 - `Vec<T>` stores elements inline; `Vec<Box<T>>` only pays off when `T` is large and elements are reordered often, or when element addresses must stay stable across pushes.
 - smallvec can keep short sequences inline and spill to the heap; heapless offers fixed-capacity storage with explicit full handling. Inline capacity enlarges containing types. See [allocation strategy](memory-and-allocation.md) and [library selection](library-selection.md) before adopting one.
 
@@ -432,6 +433,7 @@ fn mime_type(extension: &str) -> Option<&'static str> {
 | 1.95 | `Vec::push_mut`, `insert_mut`; `VecDeque::push_back_mut` |
 | 1.99 | `VecDeque::retain_back`; `IntoIterator` for `Box<[T; N]>`; `Vec::into_parts`, `from_parts` |
 | 1.100 | `Vec::from_fn`; `Vec::new_in`, `with_capacity_in` with a custom `Allocator` |
+| 1.101 | `Vec::try_remove`; slice `split_once`/`rsplit_once`; `vec::IntoIter<T, A>` and `allocator()`; use `vec![x; n]` instead of deprecated `vec::from_elem(x, n)` |
 
 Check the project's `rust-version` before using any of these; the per-release details live in [the versions index](../versions/index.md).
 

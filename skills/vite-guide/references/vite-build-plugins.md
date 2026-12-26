@@ -2,11 +2,11 @@
 
 ## Read When
 
-Read for resolved Vite 7 or 8 dynamic import/chunk/import graph, CSS/modulepreload, `import.meta.glob`, Rollup/Rolldown splitting, plugin capability, or measured dev/build performance. Combine UI-framework guidance for rendering/Compiler semantics with this reference for adapters. Use deployment, migration, or SSR guidance when implicated.
+Read for resolved Vite 7 or 8 dynamic import/chunk/import graph, CSS/modulepreload, `import.meta.glob`, Rollup/Rolldown splitting, non-ESM entry exports, plugin capability, or measured dev/build performance. Combine UI-framework guidance for rendering/Compiler semantics with this reference for adapters. Use deployment, migration, or SSR guidance when implicated.
 
 ## Collect Inputs
 
-Identify the relevant `chunk`, `plugin`, or `dev-performance` paths and exact Vite/Node/plugin versions. For `chunk`, collect production bundle, active bundler/config key, import/module owner, fixed interaction, cache/deploy requirement, rollback point, optional framework-boundary evidence, and optional performance or migration evidence. For `plugin`, collect the capability gap, existing chain, exact Vite/bundler compatibility, maintenance/config cost, fallback/rollback, authority, and optional migration evidence. For `dev-performance`, collect the exact startup/full-reload/HMR symptom and baseline, module/request counts, browser cache/extensions/proxy conditions, plugin timing evidence, experimental-version pin, third-party plugin compatibility, and rollback point.
+Identify the relevant `chunk`, `exports`, `plugin`, or `dev-performance` paths and exact Vite/Node/plugin versions. For `exports`, check the resolved bundler version, entry source, external dependencies, output format, and consuming code. For `chunk`, collect production bundle, active bundler/config key, import/module owner, fixed interaction, cache/deploy requirement, rollback point, optional framework-boundary evidence, and optional performance or migration evidence. For `plugin`, collect the capability gap, existing chain, exact Vite/bundler compatibility, maintenance/config cost, fallback/rollback, authority, and optional migration evidence. For `dev-performance`, collect the exact startup/full-reload/HMR symptom and baseline, module/request counts, browser cache/extensions/proxy conditions, plugin timing evidence, experimental-version pin, third-party plugin compatibility, and rollback point.
 
 ## Decision Sequence and Table
 
@@ -17,6 +17,7 @@ Identify the relevant `chunk`, `plugin`, or `dev-performance` paths and exact Vi
 | UI-framework lazy path lacks boundary/interaction/baseline | inspect framework behavior | Read framework guidance and gather current evidence | framework guidance |
 | UI-framework lazy boundary evidence is present | output evaluation | Preserve its boundary and metric; compare version-native output | none |
 | Generic path lacks module owner/interaction/baseline | blocked | Do not invent a framework boundary | none |
+| Entry mixes a default export with `export *` from an external module | output compatibility | Compare the emitted API with the consumer, not just the build status | [External re-exports](#external-re-exports) |
 | Generic default output meets goal | retain defaults | No manual splitting | none |
 | Vite 7 measured cache/initial/shared-dependency problem | minimal Rollup split | Change one evidenced `build.rollupOptions.output.manualChunks` boundary | none |
 | Vite 8 measured cache/initial/shared-dependency problem | minimal Rolldown split | Prefer one evidenced `codeSplitting` rule; do not add deprecated `manualChunks` | none |
@@ -38,6 +39,14 @@ Identify the relevant `chunk`, `plugin`, or `dev-performance` paths and exact Vi
 ## Actions and Prohibitions
 
 For `chunk`, measure defaults before one reversible rule and preserve the active bundler's native config contract. Prohibit fake UI-framework boundaries, blanket vendor chunks, tiny first-screen splits, unanalyzable paths, Vite 7's removed `splitVendorChunkPlugin`, and Vite 8's unsupported object or deprecated function `manualChunks`. For `plugin`, prove the gap and compare built-in/current paths; prohibit installation without authority and establish framework semantics from the current project and relevant framework guidance before validating an adapter. Keep Vite core, framework-plugin major, and Compiler adoption separately reversible. For `dev-performance`, remove measurement confounders and inspect plugin/resolve work before an experimental bundled-dev trial; never present experimental behavior as a stable default.
+
+## External re-exports
+
+For CJS, IIFE and UMD, check the resolved Rolldown version even on a Vite patch upgrade. [Vite 8.4.5](https://github.com/vitejs/vite/blob/v8.4.5/packages/vite/package.json) requests `~1.5.1`; [8.4.6](https://github.com/vitejs/vite/blob/v8.4.6/packages/vite/package.json) requests `~1.6.0`. [Rolldown 1.6.0](https://github.com/rolldown/rolldown/releases/tag/v1.6.0) counts an entry's `export * from 'dep'` when selecting the export mode if `dep` is external.
+
+For example, suppose the only other export is `export default function make() {}` and `dep` exports `helper`. With automatic exports, 1.5.1 returned the function directly and dropped the external names. In 1.6.0, `const api = require('./entry.cjs')` exposes `api.default()` and `api.helper`. Test the same properties on the browser global for IIFE and UMD; supply the external's global name in `build.rolldownOptions.output.globals` and load that dependency first.
+
+For this mixed entry, setting `output.exports` to `'named'` silences `MIXED_EXPORTS` without restoring the old callable shape. Forcing `'default'` fails with `INVALID_EXPORT_OPTION`. If the public API must stay callable, keep a default-only entry and expose the named exports separately rather than silently breaking existing consumers. This change does not require rewriting ESM imports or default-only outputs.
 
 ## Uncertainty and Regressions
 
@@ -61,7 +70,7 @@ The experimental native path (plugin-react 6.1.0+) replaces Babel with the `comp
 
 ## Verify
 
-For `chunk`, compare the same production interaction, graph, bytes, duplicates, CSS/modulepreload, cache, and trigger. For `plugin`, verify ordering, apply mode, dev/build, and output under the resolved Vite/bundler pair. For `dev-performance`, repeat the same cold start, full reload, and HMR interaction with browser/proxy conditions fixed, then verify plugin behavior and correctness.
+For `exports`, exercise the built entry through the real loader and check both the default and an external named export when applicable. For `chunk`, compare the same production interaction, graph, bytes, duplicates, CSS/modulepreload, cache, and trigger. For `plugin`, verify ordering, apply mode, dev/build, and output under the resolved Vite/bundler pair. For `dev-performance`, repeat the same cold start, full reload, and HMR interaction with browser/proxy conditions fixed, then verify plugin behavior and correctness.
 
 For package-based chunk filters, inspect both matching and non-matching module paths on POSIX and Windows. Match complete package names and subpaths, not a naming-family prefix: a rule for `react` and `react-dom` must not accidentally absorb unrelated `react-*` packages. Check overlapping group precedence against the required output boundary.
 

@@ -11,7 +11,7 @@ Each of the five steps below names the reference to read before you act. Every c
 
 ## Compatibility
 
-- This bundle targets Pi `v1.11.0`, tag commit `968e93846beaa5c881d32ed95dd8b7be072e323f`. Development builds with the same version string can differ.
+- This bundle targets Pi `v1.12.0`, tag commit `145f6b3a1f9239e82e587ad60a17290227ae1b55`. Development builds with the same version string can differ.
 - Node.js must satisfy Pi's `>=22.19.0` requirement.
 - Record the user's actual Pi version and, when available, its commit. A matching version string alone does not prove that every behavior described here is present.
 - Run the bundled checks against the installed Pi. If an API or behavior differs, report the concrete mismatch. Do not invent a newer contract, and do not make reading external documents a completion step.

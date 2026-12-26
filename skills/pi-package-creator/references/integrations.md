@@ -156,6 +156,7 @@ The complete-provider and `ProviderConfig` contracts differ:
 | Resolve auth | `auth.oauth.toAuth(credential)` | `oauth.getApiKey(credentials)` |
 
 - Native login and refresh return an `OAuthCredential` with `type: "oauth"`.
+- For native device-code login, `interaction.notify` takes a `device_code` event with `verificationUri` and `userCode`. Since `v1.12.0` it can also carry `verificationUriComplete` when the provider supplies a verification URL with the code filled in. Use that optional URL for a link or QR code; keep the separate URL and code for clients that need manual entry.
 - Native `toAuth` resolves an auth object with fields such as `apiKey`, `headers`, or `baseUrl`; the legacy `getApiKey` returns a string. Do not mix the two contracts' method placement or return shapes.
 - The refresh context supplies `credential`, stored catalog data, `allowNetwork`, `force`, `signal`, the effective `baseUrl`, and `publish`. Restore cached models when offline, honor `allowNetwork: false`, keep the last good catalog on failure, and pass cancellation to I/O.
 - Use Pi's login and credential storage. Do not put access tokens, refresh tokens, or authorization headers in package files, session messages, or ordinary logs.

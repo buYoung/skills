@@ -299,6 +299,8 @@ The `log` and `tracing` crates do this gating inside their macros; the message a
 
 Cross-crate inlining depends on body availability, compiler heuristics, attributes, generic instantiation, and LTO. Do not assume every crate boundary prevents inlining without LTO. Inlining "can also affect compile times, especially cross-crate inlining", so add attributes where a profile shows the call, not everywhere. `std::hint::cold_path` (1.95) marks an unlikely branch inside a function.
 
+Since 1.101, inline attributes on `async fn` also apply to the generated `poll`. For a different goal, `#[optimize(size)]` can favor compact code for a cold path in a speed-oriented build; `#[optimize(speed)]` reverses the tradeoff, and `#[optimize(none)]` reduces optimization for debugging. These hints extend to closures defined inside the function, do nothing at `-C opt-level=0` in 1.101, and guarantee neither size nor speed.
+
 ## Wrapper Types
 
 Interior-mutability and synchronization wrappers have different costs: RefCell checks borrowing at runtime, locks acquire access, and atomics constrain concurrent operations according to their ordering. Grouping fields behind one wrapper can reduce repeated checks or lock acquisitions when they are accessed together, but can also enlarge a critical section. Cell needs no borrow flag for get/set-style access; the value and access pattern determine whether it fits.
@@ -378,6 +380,7 @@ The `perf` group is warn-by-default and catches the common slowdowns without a p
 | 1.94 | `<[T]>::array_windows` |
 | 1.95 | `hint::cold_path`; `Vec::push_mut` |
 | 1.98 | `<{integer}>::format_into`; algebraic float operations (`algebraic_add` and friends allow reassociation, not bit-exact) |
+| 1.101 | `#[optimize(size)]`, `#[optimize(speed)]`, `#[optimize(none)]`; inline attributes reach async `poll` |
 
 Per-release details live in [the versions index](../versions/index.md).
 

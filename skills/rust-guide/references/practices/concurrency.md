@@ -116,9 +116,12 @@ fn bounded_pipeline(items: Vec<String>) -> usize {
 | `Arc<T>` (`T: Send + Sync`), `Mutex<T>` (`T: Send`), `RwLock<T>` (`T: Send + Sync`), atomics | yes | yes | Synchronized internally |
 | `mpsc::Sender<T>` (1.72+), `SyncSender<T>` | if T: Send | if T: Send | Messages move between threads; sender access is synchronized |
 | `mpsc::Receiver<T>`, `Cell<T>`, `RefCell<T>`, `OnceCell<T>` | if T: Send | no | Transfer is different from concurrent shared access |
+| `std::sync::SyncView<T>` (1.101) | if T: Send | yes | For non-`Sync` T, sharing the wrapper does not grant shared access to T |
 | `MutexGuard<T>`, `RwLockReadGuard<T>` | no | yes (if `T: Sync`) | Must be released on the locking thread |
 | `Rc<T>`, `rc::Weak<T>` | no | no | Non-atomic reference count |
 | `*const T`, `*mut T` | no | no | The compiler cannot know what the pointer protects |
+
+Use `SyncView` when readers need other fields, not the wrapped value. For example, an inbox with a name and a `SyncView<mpsc::Receiver<u32>>` can expose the name through `&self`. Its `recv(&mut self)` can call `self.receiver.as_mut().recv()` once those shared borrows end. The wrapper adds no lock and does not turn the receiver into a [multi-consumer channel](#channels). On an older MSRV, share just the name and leave the receiver with its owner.
 
 Consequences: `Rc<RefCell<T>>` in a struct removes `Send`, so a later `thread::spawn` fails to compile; a `MutexGuard` cannot be held across an `.await` on a work-stealing runtime because the task may resume on another thread. A generic type's auto traits follow its parameters (`Vec<Rc<T>>` is not `Send`). Implementing `Send`/`Sync` by hand is `unsafe` and covered in [FFI](ffi.md#sharing-raw-pointers-across-threads).
 
@@ -182,6 +185,7 @@ For interrupt sharing and missing atomics, follow the actual target/HAL synchron
 | 1.72 | `mpsc::Sender` is `Sync` |
 | 1.85 | Async closures, `AsyncFn` traits; `Future`/`IntoFuture` in the edition 2024 prelude |
 | 1.91 | Thread ID in panic messages; `Builder::stack_size` errors instead of panicking |
+| 1.101 | `SyncView<T>`; native thread-local storage on `*-windows-gnu` |
 
 Per-release details live in [the versions index](../versions/index.md).
 

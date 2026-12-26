@@ -1,4 +1,4 @@
-// Embedded contracts rechecked at Pi v1.11.0 commit 968e93846beaa5c881d32ed95dd8b7be072e323f: theme-schema.ts, theme-tokens.ts,
+// Embedded contracts rechecked at Pi v1.12.0 commit 145f6b3a1f9239e82e587ad60a17290227ae1b55: theme-schema.ts, theme-tokens.ts,
 // theme.ts resolveVarRefs(), and packages/tui/src/colors.ts.
 // This module reads no files, imports no dependencies, and performs no I/O.
 

@@ -218,6 +218,8 @@ Keep DMA buffers alive and at a suitable address until transfer completion or co
 
 Define panic behavior at the application boundary: halt, reset, or a documented recovery strategy. Return expected capacity/protocol errors normally. Keep error reporting and logging within the same allocation, timing, and interrupt constraints. Watchdog policy should account for expected long operations and failed progress.
 
+A `#[panic_handler]` must be callable without caller-side safety preconditions. Use `fn panic(info: &core::panic::PanicInfo<'_>) -> !`; Rust 1.101 warns on `unsafe fn` here (`unsafe_panic_handlers`).
+
 Host checks exercise portable logic; cross-compilation checks target availability; measurements on hardware establish timing, stack use, peripheral/DMA behavior, and power effects. State which level was performed. SIMD/FPU/DSP capabilities differ among MCUs; see [SIMD](simd.md).
 
 ### DMA Ownership Through Completion and Cancellation

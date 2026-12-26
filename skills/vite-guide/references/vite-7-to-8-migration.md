@@ -20,7 +20,7 @@ Collect resolved Vite 7 source and Vite 8 target, the target package Node engine
 | Default browser target no longer covers consumers | blocking contract | Set an explicit supported target or stop for product decision | none |
 | Compatibility layer converts an old option and output passes | compatibility debt | Record deprecation; migrate to native Oxc/Rolldown key only within authority | none |
 | Unsupported esbuild transform/minify feature or Rolldown output/hook | blocking | Select a documented replacement or stop | none |
-| CJS default import, main-field, external `require`, UMD/IIFE, or JS API error shape is used | semantic audit | Verify the exact consumer before declaring arrival | none |
+| CJS default import, main-field, external `require`, UMD/IIFE, or JS API error shape is used | semantic audit | Verify the exact consumer before declaring arrival. For mixed default and external star exports, check the Rolldown 1.6.0 boundary and how the consumer accesses `.default` | [External re-exports](vite-build-plugins.md#external-re-exports) |
 | Vite 8 object `manualChunks` or deprecated function form remains | native splitting migration | Replace evidenced need with Rolldown `codeSplitting`; remeasure output | [build/plugins](vite-build-plugins.md) |
 | UI-framework plugin major/config is separately implicated | plugin integration | Keep Vite core arrival reversible; preserve exact framework/plugin/config evidence | [build/plugins](vite-build-plugins.md) |
 | Entry/env/asset/diagnostics remains after arrival | related work | Preserve version and arrival evidence | [client runtime](vite-client-runtime.md) |

@@ -231,5 +231,6 @@ Package contents matter independently of local compilation: `cargo package --lis
 | 1.93 | `cargo publish` leaves no `.crate` file as a final artifact regardless of `build-dir`; use `cargo package` |
 | 1.99 | Edition 2024 members can turn off `default-features` inherited from `[workspace.dependencies]` |
 | 1.100 | `[lints.cargo]` and `cargo::unused_dependencies`; `cargo install` uses the packaged lockfile by default |
+| 1.101 | `#[cfg]` on an expression is rejected if its removal would leave invalid syntax, even when the predicate is true; [Cargo configuration and runtime changes](../versions/1.101.md#migration-instructions) |
 
 Per-release details live in [the versions index](../versions/index.md).

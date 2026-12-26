@@ -1,6 +1,6 @@
 # Amazon DocumentDB Architecture and Operations
 
-Checked: 2026-11-27; patch timing and `explain` privileges on 2026-12-23. Read this for questions about sizing, HA, failover, replicas, global clusters, backup and restore, maintenance, parameters, security, or monitoring on Amazon DocumentDB. Everything here is managed-service behavior from AWS documentation, because there is no self-hosted DocumentDB to compare against. For MongoDB-side equivalents see [../mongodb/managed-services.md](../mongodb/managed-services.md).
+Checked: 2026-11-27; patch timing and `explain` privileges on 2026-12-23; global cluster Regions on 2026-12-26. Read this for questions about sizing, HA, failover, replicas, global clusters, backup and restore, maintenance, parameters, security, or monitoring on Amazon DocumentDB. Everything here is managed-service behavior from AWS documentation, because there is no self-hosted DocumentDB to compare against. For MongoDB-side equivalents see [../mongodb/managed-services.md](../mongodb/managed-services.md).
 
 ## Contents
 
@@ -129,7 +129,8 @@ Read preference semantics: `primary` gives read-after-write consistency but fail
 ## Global clusters
 
 - One primary Region and up to 10 read-only secondary Regions. Replication runs on dedicated infrastructure with lag typically under a second. A secondary cluster can have up to 16 read instances.
-- Supported on 4.0, 5.0, and 8.0, but not on 3.6, on `db.t3`/`db.t4g`/`db.r4`, in São Paulo, Milan, Beijing, or Ningxia, or on elastic clusters.
+- Supported on instance-based clusters running 4.0, 5.0, or 8.0, except on `db.t3`, `db.t4g`, and `db.r4`. Not supported on 3.6 or elastic clusters.
+- São Paulo and Milan support global clusters as of 2026-12-22. The only excluded Amazon DocumentDB Regions are China (Beijing) and China (Ningxia).
 - Change streams can be read from a secondary cluster (5.0 and later).
 - When the primary Region's writer restarts or fails over, secondary replicas restart and stay unavailable until they resynchronize. 5.0.1 removed this secondary reboot ("Global Survivable Read Only").
 - Secondary clusters cannot be stopped, and neither can a primary that has secondaries.
@@ -385,8 +386,8 @@ Performance Insights:
 - Amazon DocumentDB: how it works, https://docs.aws.amazon.com/documentdb/latest/devguide/how-it-works.html, checked 2026-11-27
 - Amazon DocumentDB failover, https://docs.aws.amazon.com/documentdb/latest/devguide/failover.html, checked 2026-11-27
 - Maintaining Amazon DocumentDB, https://docs.aws.amazon.com/documentdb/latest/devguide/db-instance-maintain.html, checked 2026-12-23
-- Release notes (15 Dec 2026 engine patches), https://docs.aws.amazon.com/documentdb/latest/devguide/release-notes.html, checked 2026-12-23
-- Overview of Amazon DocumentDB global clusters, https://docs.aws.amazon.com/documentdb/latest/devguide/global-clusters.html, checked 2026-11-27
+- Release notes (15 Dec 2026 engine patches; 22 Dec regional expansion), https://docs.aws.amazon.com/documentdb/latest/devguide/release-notes.html, checked 2026-12-23 and 2026-12-26 respectively
+- Overview of Amazon DocumentDB global clusters, https://docs.aws.amazon.com/documentdb/latest/devguide/global-clusters.html, Region limits rechecked 2026-12-26
 - Global clusters disaster recovery, https://docs.aws.amazon.com/documentdb/latest/devguide/global-clusters-disaster-recovery.html, checked 2026-11-27
 - Backing up and restoring in Amazon DocumentDB, https://docs.aws.amazon.com/documentdb/latest/devguide/backup_restore.html, checked 2026-11-27
 - Comparing automatic and manual snapshots, https://docs.aws.amazon.com/documentdb/latest/devguide/backup_restore-compare_automatic_manual_snapshots.html, checked 2026-11-27

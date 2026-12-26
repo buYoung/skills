@@ -88,6 +88,8 @@ Parameters such as `&String` and `&Vec<T>` require a particular owning represent
 
 Return borrowed data when it lives inside `self` or an argument and the caller can hold the borrow; return owned data when it is freshly computed. A returned `&str` tied to a local `String` does not compile, which is the borrow checker telling you the value needs an owner.
 
+`text.chars()` borrows the text. Since 1.101, `text.into_chars()` consumes a `String` and returns a `std::string::IntoChars` that can outlive the function that built the string. On older toolchains, return the `String` and let the caller borrow it with `.chars()`.
+
 ## Cow for Sometimes-Owned Data
 
 When most inputs pass through unchanged and a few need modification, `Cow` avoids allocating in the common case.
@@ -303,6 +305,7 @@ fn close(conn: &mut Connection) -> Option<Vec<u8>> {
 | 1.86 | `<[T]>::get_disjoint_mut` |
 | 1.88 | `let` chains (edition 2024 only); `Cell::update` |
 | 1.100 | `Box::map`, `Rc::map`, `Arc::map` |
+| 1.101 | `String::into_chars` and the owning iterator `string::IntoChars` |
 
 Per-release details live in [the versions index](../versions/index.md).
 

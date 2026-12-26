@@ -1,14 +1,14 @@
 # Amazon DynamoDB Versions
 
-Checked: the document history and the changes announced after 2026-11-27 on 2026-12-23, the rest on 2026-11-27, against the Developer Guide document history (https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DocumentHistory.html), the global tables versions page (https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_versions.html), and the DynamoDB local release history (https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocalHistory.html). DynamoDB has no published lifecycle page with end-of-support dates for the service; the pages above are the closest official equivalent.
+Checked: low-level API compatibility on 2026-12-26, the document history and the changes announced after 2026-11-27 on 2026-12-23, the rest on 2026-11-27, against the Developer Guide document history (https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DocumentHistory.html), the global tables versions page (https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_versions.html), and the DynamoDB local release history (https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocalHistory.html). DynamoDB has no published lifecycle page with end-of-support dates for the service; the pages above are the closest official equivalent.
 
-DynamoDB is a managed service without server versions. Behavior changes arrive as dated feature launches on a single low-level API version (`20120810`, written `2012-08-10` in SDK service IDs). Three things do carry versions and change what a DBA does: the global tables version of a replicated table, the DynamoDB local release used for tests, and the AWS CLI or SDK release that must know a new parameter before you can use it.
+DynamoDB is a managed service without server versions. New features target the current low-level API (`20120810`, written `2012-08-10` in SDK service IDs). AWS maintains the [2011-12-05 API](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Appendix.APIv20111205.html) for backward compatibility only. Migrate legacy callers to `2012-08-10` before relying on newer features; AWS does not backport them. Three things do carry versions and change what a DBA does: the global tables version of a replicated table, the DynamoDB local release used for tests, and the AWS CLI or SDK release that must know a new parameter before you can use it.
 
 ## Support Status
 
 | Series | Release type | First available | End of support | File |
 |---|---|---|---|---|
-| Low-level API `20120810` | Only API version; all features are added to it | 2012, per the version string | None published | This file |
+| Low-level API `20120810` | Current API for new development | 2012, per the version string | None published | This file |
 | Service changes 2026 | Dated feature launches | 2026-01-13 onward (first entry kept) | Not applicable | [2026](2026.md) |
 | Service changes 2025 | Dated feature launches | 2025-01-07 onward (first entry kept) | Not applicable | [2025](2025.md) |
 | Service changes 2024 | Dated feature launches | 2024-03-19 onward (first entry kept; earlier 2024 history entries are documentation-only) | Not applicable | [2024](2024.md) |

@@ -273,6 +273,8 @@ Execute the resulting module in a WASIp1 host configured to supply stdin/stdout.
 
 Wasm engines validate the module's required instructions before the optimized path runs. For a baseline that may lack simd128, build a baseline module and a SIMD module separately and choose before instantiation. Hiding a SIMD function behind an ordinary runtime branch inside one module does not give a universally compatible fallback.
 
+Rust 1.101 stabilizes the `wide-arithmetic` target feature. As with SIMD, compiler support does not imply the deployment engine accepts those instructions.
+
 Track instruction features together with memory/threading requirements and imports. A module can compile successfully yet fail to instantiate in its deployment engine. Use the [SIMD patterns](simd.md) for kernel semantics and boundary handling; its native CPU dispatch example has a different compatibility boundary.
 
 ## Size, Startup, and Throughput
