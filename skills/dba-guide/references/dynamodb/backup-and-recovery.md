@@ -1,6 +1,6 @@
 # DynamoDB Backup and Recovery
 
-Checked: 2026-11-27; AWS Backup incremental backups rechecked 2026-12-23. Configurable PITR retention dates from 2025-01-07 ([versions/2025.md](versions/2025.md)); filtered export and bulk put items from 2026 ([versions/2026.md](versions/2026.md)).
+Checked: 2026-11-27; AWS Backup incremental backups rechecked 2026-12-23; export windows, conditional repair and transaction propagation rechecked 2026-12-26. Configurable PITR retention dates from 2025-01-07 ([versions/2025.md](versions/2025.md)); filtered export and bulk put items from 2026 ([versions/2026.md](versions/2026.md)).
 
 Contents: choosing a mechanism; PITR; on-demand backups and AWS Backup; restore procedure and verification; undoing bad writes in place; deleted tables and deletion protection; export, import, and bulk load; quotas; common mistakes.
 
@@ -84,26 +84,27 @@ Restore time depends on data size and number of indexes and has no fixed bound. 
 
 ### Getting the Application Back
 
-A restore does not replace the original table. Choose one of:
+A restore does not replace the original table. Before either path, isolate any faulty writer, verify the restored data and check [coupled items](transactions-and-consistency.md#transactions): a restore can contain only part of a transaction.
 
-1. Point the application at the restored table name (fastest; reapply every setting listed above first, and re-create stream consumers, zero-ETL integrations, and global table replicas).
-2. Copy the needed items from the restored table back into the original (keeps the name, ARN, streams, and replicas; costs writes on the original and is slower). This is a suggestion, not a documented method; the documented in-place method is below.
+1. **Switch tables** if the restored state is authoritative. Account for valid writes and deletes since the restore point, including work in flight. If you cannot, hold [cutover](../practices/safe-changes-and-migrations.md#rollback-is-a-data-question). Reapply the settings above and re-create required replicas, stream consumers and zero-ETL integrations without duplicating external effects. Verify the actual client destination; new writes there make simply switching back unsafe.
+2. **Repair specific keys** to keep the original name, ARN, streams and replicas. Using a restored copy for conditional repair (a suggestion, not the documented incremental export method) costs writes on the original but avoids redirecting unaffected traffic. Apply the [same safeguards](#undoing-bad-writes-in-place); do not blindly copy old items back.
 
 ### Verify a Restore
 
 1. `describe-table` on the new table: `TableStatus` `ACTIVE`, `RestoreSummary.RestoreInProgress` false (RestoreSummary API reference), expected `ItemCount` and indexes (counts refresh about every six hours, so use a `Scan --select COUNT` on a test-sized table or compare known keys instead).
 2. Read a list of known items written just before and just after the restore point with strongly consistent `GetItem`.
 3. Run the application's critical queries against it with `--return-consumed-capacity TOTAL`.
-4. Re-enable PITR, deletion protection, TTL, streams, Contributor Insights, alarms, and tags; confirm with `describe-continuous-backups`, `describe-time-to-live`, and `describe-table`.
-5. Record restore duration; it is your measured RTO for that table size.
+4. Reinstate protection, access and monitoring on the restored table. Verify PITR, deletion protection and indexes through the corresponding describe APIs. Review expired items before enabling TTL and guard stream consumers against duplicate effects. Check alarms, tags and Contributor Insights separately.
+5. Record time to `ACTIVE` separately from the time until the application, indexes and consumers work. Compare end-to-end interruption and the verified recovery point with the [RTO and RPO](../practices/reliability-and-recovery.md#objectives-versus-measurements).
 
 ## Undoing Bad Writes In Place
 
-When a small set of writes must be reversed and the original table should stay in service:
+For a small set of bad writes, first check whether this is a global table and, if so, its [version and mode](versions/index.md#identify-the-running-version). On [MREC](global-tables-and-streams.md#choosing-a-consistency-mode), a local condition can pass while another Region holds a newer change. Prevent competing writes to those keys and reconcile outstanding changes across Regions before repair. If you cannot establish their history, hold those keys.
 
-1. Run an incremental export with view type new and old images for the window of the bad writes (15 minutes to 24 hours per export, inside the PITR window; several exports for longer periods).
-2. Write the old images back from S3 with a bulk job, optionally transforming them. The Developer Guide points to the open-source Bulk Executor (AWS Glue based, no official support).
-3. Use condition expressions on the write-back so that items changed again after the incident are not overwritten (guideline, not from the documentation).
+1. Export new and old images within PITR retention. [Incremental windows](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/S3DataExport_Requesting.html) are 15 minutes to 24 hours, start inclusive and end exclusive. Check adjacent windows: the export clock can differ from the application clock by a minute, and a transaction can span outputs. Reconcile all related keys.
+2. Check the affected keys against an authoritative change history. [Incremental exports compact each item](https://aws.amazon.com/blogs/database/introducing-incremental-export-from-amazon-dynamodb-to-amazon-s3/) to at most one record per window. If a legitimate edit changed A to B and a faulty job changed B to C in that window, the export shows A and C. Recover B from independent evidence or hold the key. An insert followed by a delete can leave no record.
+3. Preview a [repair](../practices/data-integrity.md#repair-without-erasing-good-writes) by operation: remove a bad insert, restore a bad delete, or correct a bad update only when the intended state is known. Preserve legitimate later writes. Use [conditional writes](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Expressions.ConditionExpressions.html) against a reliable version or other proven precondition, and separate conflicts for reconciliation. `BatchWriteItem` cannot enforce per-item conditions. If the history or precondition is missing, hold the affected keys rather than overwrite them.
+4. Verify the corrected values and downstream effects. The Developer Guide mentions Bulk Executor (AWS Glue based, no official support); check that any chosen tool supports the required conditions before using it.
 
 ```bash
 aws dynamodb export-table-to-point-in-time \
@@ -121,7 +122,8 @@ Parameter names and values match the CLI reference: `--export-type FULL_EXPORT|I
 
 ```bash
 aws dynamodb update-table --table-name Orders --deletion-protection-enabled
-aws dynamodb delete-table --table-name Orders
+aws dynamodb describe-table --table-name Orders --query Table.DeletionProtectionEnabled
+# Previously observed when attempting deletion on a protected DynamoDB local table:
 # ValidationException: Resource cannot be deleted as it is currently protected against deletion. Disable deletion protection first.
 ```
 

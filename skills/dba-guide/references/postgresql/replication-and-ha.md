@@ -94,15 +94,15 @@ Decision rules:
 
 ## Failover and switchover
 
-Planned switchover (no data loss):
+Planned switchover targeting no lost commits (self-managed physical replication). Coordinate with any automatic failover controller; use the provider workflow for managed clusters.
 
 1. Confirm the target standby is caught up: `pg_stat_replication.replay_lsn` equals `pg_current_wal_lsn()` after stopping writes.
 2. Shut down the primary cleanly (`pg_ctl stop -m fast`); it sends remaining WAL to connected standbys. On 19, `wal_sender_shutdown_timeout` can bound this wait (default -1 waits forever).
-3. Promote the standby: `SELECT pg_promote();` or `pg_ctl promote`.
+3. Confirm the former writer cannot resume writes. Verify the final required WAL is durably available and replayed on the intended standby on the correct timeline. If shutdown, catch-up or timeline evidence is inconclusive, hold promotion. Promotion changes the timeline: `SELECT pg_promote();` or `pg_ctl promote`.
 4. Point clients to the new primary (DNS, proxy, or connection string with multiple hosts and `target_session_attrs=read-write`).
-5. Turn the old primary into a standby with `pg_rewind` (requires `wal_log_hints = on` or data checksums on the old primary) or rebuild it with `pg_basebackup`.
+5. Preserve any divergent history before rebuilding or [rewinding](https://www.postgresql.org/docs/current/app-pgrewind.html) the former primary. Verify rewind prerequisites including required WAL and `wal_log_hints = on` or data checksums; otherwise rebuild from a fresh base backup.
 
-Unplanned failover: same promotion step, but first make sure the old primary cannot accept writes (fence it: stop it, revoke its network access) to avoid split brain. With asynchronous replication, commits not yet replicated are lost; quantify with the last known `replay_lsn`.
+Unplanned failover: [fence the former writer](https://www.postgresql.org/docs/current/warm-standby-failover.html) before promotion. A failed connection is not fencing. Compare received, flushed and replayed WAL on compatible timelines, including available archives. A last known `replay_lsn` is not the final primary commit position; WAL already received may still be replayable. If the last committed boundary is unknown, state that the loss window is uncertain. Apply the [promotion and failback checks](../practices/reliability-and-recovery.md#promotion-and-failback).
 
 Verify after failover: `SELECT pg_is_in_recovery();` returns `false` on the new primary; remaining standbys follow the new timeline (`recovery_target_timeline = 'latest'` is the default; container confirms); slots exist where needed on the new primary (physical slots are not copied by promotion).
 

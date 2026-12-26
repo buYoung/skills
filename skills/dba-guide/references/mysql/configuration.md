@@ -60,10 +60,12 @@ A low hit rate matters only together with read latency. Compare `Innodb_buffer_p
 
 | Setting | Durable on crash | Cost |
 |---|---|---|
-| `innodb_flush_log_at_trx_commit=1`, `sync_binlog=1` (defaults) | Every acknowledged commit survives OS or power failure | Two fsyncs per group commit. |
-| `innodb_flush_log_at_trx_commit=2` | Survives a mysqld crash; up to about 1 s lost on OS or power failure | Only on replicas you can rebuild, or with a written risk acceptance. |
-| `innodb_flush_log_at_trx_commit=0` | Up to about 1 s lost even on a mysqld crash | Bulk loads into throwaway instances only. |
-| `sync_binlog=0` or `N` | The binlog can lose transactions InnoDB kept; replicas and PITR diverge from the primary | Avoid on a primary. |
+| `innodb_flush_log_at_trx_commit=1`, `sync_binlog=1` (defaults) | Protects acknowledged InnoDB commits when the storage stack honors flushes | Redo and binary log synchronization; group commit amortizes the cost |
+| `innodb_flush_log_at_trx_commit=2` | Writes redo at commit; OS or power loss can lose unflushed changes | Fewer synchronous flushes |
+| `innodb_flush_log_at_trx_commit=0` | Even a server process crash can lose unflushed changes | Less commit I/O at the cost of durability |
+| `sync_binlog=0` or `N > 1` | The binlog can lose transactions InnoDB kept; replicas and PITR can diverge | OS-managed flushing at 0, sync after N commit groups otherwise |
+
+[Redo flush timing](https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html#sysvar_innodb_flush_log_at_trx_commit) for 0 and 2 depends on `innodb_flush_log_at_timeout` and scheduling. The usual one-second interval is not a hard loss bound. [Binary log durability](https://dev.mysql.com/doc/refman/8.4/en/replication-options-binary-log.html#sysvar_sync_binlog) is separate. Neither setting proves replica coverage or a working restore.
 
 Redo log size: `innodb_redo_log_capacity` (8.0.30+, dynamic; 100 MiB default in all containers). The default is small for write-heavy servers. Size it so the checkpoint age stays well below capacity at peak:
 

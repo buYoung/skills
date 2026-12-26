@@ -171,7 +171,7 @@ The partition key of an existing container can't be changed in place. Options, l
    - Limits: less than 1,000,000 RU/s and less than 4 TB (contact Microsoft support above that), only in the regions the container copy page lists, and not on accounts with partition merge enabled. There is no SLA on the copy time. The job fails if two items share the new key value and `id`, or if a new logical partition exceeds 20 GB.
 3. For hierarchical keys, the same: new container, copy, switch, validate prefix routing.
 
-Rehearsal: copy into a test container first and compare item counts and the RU charge of the top queries. Rollback: keep the old container and the change-feed processor until the new one has served production for an agreed period.
+Rehearsal: copy into a test container first and compare counts, key-level invariants and RU charges of the top queries. Keep the old container and change history. After writes reach only the new container, switching back is unsafe until later writes and deletes have been reconciled. The latest version change feed alone does not preserve deletes. See [cutover and reversal](../practices/safe-changes-and-migrations.md#rollback-is-a-data-question).
 
 ## Evidence commands
 

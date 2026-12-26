@@ -21,7 +21,7 @@ Version and column facts in this table come from release notes and runs on the o
 
 ## Baseline collection
 
-Enable these on every production server:
+Evaluate these settings against the existing baseline. Preserve other preload entries. Rehearse restart-dependent changes; bound log volume, retention and access to statement text. The following is an example, not a configuration to apply wholesale:
 
 ```
 shared_preload_libraries = 'pg_stat_statements'     # restart
@@ -36,7 +36,7 @@ log_checkpoints = on                                # default since 15
 
 Run `pg_test_timing` before enabling `track_io_timing` on unusual hardware; slow clocks make it expensive. On 19, `timing_clock_source` controls the clock.
 
-Sample into your monitoring system every 10 to 60 seconds: `pg_stat_database`, `pg_stat_statements`, `pg_stat_activity` (counts by state and wait event), `pg_stat_replication`, `pg_replication_slots`, `pg_stat_archiver`, `pg_stat_io` (16+), checkpoint statistics, database and table XID ages. These views are cumulative counters: store deltas.
+Choose a sampling interval that exposes the incident without adding significant load. Take deltas of cumulative counters such as calls, blocks read and WAL bytes across comparable intervals without resets. For current activity, slots, replication positions and transaction age use snapshots, gaps and trends, not counter deltas. See [PostgreSQL statistics](https://www.postgresql.org/docs/current/monitoring-stats.html).
 
 ## Top statements
 
@@ -53,7 +53,7 @@ ORDER BY total_exec_time DESC LIMIT 20;
 - Column names: 17+ uses `shared_blk_read_time`/`shared_blk_write_time` (14 to 16: `blk_read_time`/`blk_write_time`). 18 adds `wal_buffers_full`, `parallel_workers_to_launch`, `parallel_workers_launched`; 19 adds `generic_plan_calls`, `custom_plan_calls` (container).
 - `pg_stat_statements.track = top` (default) ignores statements inside functions; set `all` to see them.
 - `pg_stat_statements.max` (default 5000) entries; churn from unparameterized SQL evicts entries. 18+ groups `IN (...)` lists of different lengths together.
-- Reset to measure an interval: `SELECT pg_stat_statements_reset();` (record `stats_since` on 17+ instead of resetting when several people use the data).
+- Compare two snapshots before considering `pg_stat_statements_reset()`, which discards shared evidence. Match `dbid`, `userid`, `queryid` and `toplevel`; check resets and eviction. For a positive call delta, interval mean time is `Δtotal_exec_time / Δcalls`, not the difference of two means. See [pg_stat_statements](https://www.postgresql.org/docs/current/pgstatstatements.html).
 
 ## Wait events
 
@@ -79,10 +79,10 @@ GROUP BY 1, 2, 3 ORDER BY 4 DESC;
 
 ## Triage: "the database is slow"
 
-1. Is it the database? Compare application latency with `pg_stat_statements` mean times for the same calls; check connection counts against `max_connections` and pooler queues.
+1. Is it the database? Match client traces to the same calls and time window, check connection counts and pooler queues. An average in `pg_stat_statements` cannot rule out slow tail requests. See [measurement traps](../practices/diagnosis-and-troubleshooting.md#check-the-measurement).
 2. What are sessions doing now? Wait-event breakdown above; count `idle in transaction`.
 3. Blocking? `pg_blocking_pids` query; long `xact_start`.
-4. Which statements changed? Diff `pg_stat_statements` snapshots: calls, mean time, `shared_blks_read`, `temp_blks_written`. A plan change shows as a jump in buffers per call.
+4. Which statements changed? Compare call volume, interval mean time, blocks per call and temporary writes. A jump in buffers per call warrants comparing plans and parameter distributions; it does not prove the plan changed.
 5. Resource saturation? CPU and I/O from the OS (or managed metrics); `pg_stat_io` reads and `read_time` (with `track_io_timing`); checkpoint frequency; WAL rate from `pg_stat_wal`.
 6. Maintenance or replication? Running autovacuum or index builds (`pg_stat_progress_*`), synchronous replication waits (`SyncRep`), replication slots retaining WAL (disk).
 7. Fix the specific cause, then verify by comparing the same metrics.
@@ -131,7 +131,7 @@ Many requested checkpoints: raise `max_wal_size`. High `wal_fpi` relative to rec
 | Check | Query source | Alert when |
 | --- | --- | --- |
 | XID age | `age(datfrozenxid)` | above your threshold (for example 500 million) |
-| Replication lag | `pg_stat_replication`, `replay_lag` | above the failover RPO |
+| Replication lag | `pg_stat_replication`, receive/flush/replay positions, archive health | sustained backlog or a recovery gap threatening the RPO; `replay_lag` alone is not a loss estimate or catch-up forecast |
 | Inactive slots | `pg_replication_slots WHERE NOT active` | any, for longer than minutes; retained bytes growing |
 | Archiver failures | `pg_stat_archiver.failed_count` | increasing |
 | Long transactions | `pg_stat_activity.xact_start` | older than your longest legitimate job |

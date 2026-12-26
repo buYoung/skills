@@ -129,7 +129,7 @@ SHOW ENGINE INNODB STATUS\G
 
 ## Replication and Cluster Monitoring
 
-See [replication](replication-and-ha.md#lag-and-health) for `SHOW REPLICA STATUS` fields and [Galera](replication-and-ha.md#galera-cluster) for `wsrep_*` signals. Alert on: SQL or I/O thread stopped, lag above the RPO, `Rpl_semi_sync_master_status=OFF`, `wsrep_cluster_status <> PRIMARY`, `wsrep_cluster_size` below expected.
+See [replication](replication-and-ha.md#lag-and-health) for `SHOW REPLICA STATUS` fields and [Galera](replication-and-ha.md#galera-cluster) for `wsrep_*` signals. Alert on: SQL or I/O thread stopped, replication backlog threatening the recovery target (lag alone does not quantify lost writes), `Rpl_semi_sync_master_status=OFF`, `wsrep_cluster_status <> PRIMARY`, `wsrep_cluster_size` below expected.
 
 ## Disk and Files
 

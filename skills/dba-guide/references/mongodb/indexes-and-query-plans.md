@@ -36,22 +36,24 @@ db.orders.createIndex({ customerId: 1, createdAt: -1 })   // returns 'customerId
 
 ## Read explain output
 
-Use verbosity `"executionStats"` to see real work done. `"allPlansExecution"` adds partial stats for the rejected candidates gathered during plan selection. `explain` does not use or populate the plan cache, so its timing includes plan selection.
+Start with the affected request's [slow log](monitoring.md#slow-query-log) if available. Compare its `planSummary` with `explain("queryPlanner")` for the same filter, sort, projection and limit. [`explain` bypasses the plan cache](https://www.mongodb.com/docs/manual/reference/explain-results/) and does not populate it. A different winning plan does not disprove the logged scan.
+
+For these reads, `"executionStats"` runs the winning plan to completion; `"allPlansExecution"` adds partial trial stats for rejected plans. A limit on results need not bound the scan or sort. Use a representative copy if the cost is uncertain.
 
 ```javascript
 db.orders.find({ customerId: 42 }).sort({ createdAt: -1 }).limit(10).explain("executionStats")
-db.orders.aggregate(pipeline).explain("executionStats")      // or db.orders.explain("executionStats").aggregate(pipeline)
+db.orders.explain("executionStats").aggregate(pipeline)
 ```
 
-Fields to read first:
+Read the fields below together. They describe useful signs for a selective lookup, not acceptance criteria for every query. A scan of a small collection or a query returning most documents can beat an index plus fetches. When `nReturned` is zero, compare absolute work rather than dividing by zero. See [performance tradeoffs](../practices/performance-optimization.md#decide-against-a-plausible-fix).
 
 | Field | Meaning | Healthy sign |
 | --- | --- | --- |
 | `queryPlanner.winningPlan` | stage tree (`stage`, `inputStage`, `inputStages`) | `IXSCAN` under `FETCH`, or `IXSCAN` with no `FETCH` (covered) |
 | `executionStats.nReturned` | documents returned | — |
 | `executionStats.totalKeysExamined` | index entries scanned | close to `nReturned` |
-| `executionStats.totalDocsExamined` | documents fetched | close to `nReturned`; 0 for covered queries |
-| `executionStats.executionTimeMillis` | includes plan selection | compare like with like |
+| `executionStats.totalDocsExamined` | document examinations, including repeats and filtered documents | close to `nReturned`; 0 for covered queries |
+| `executionStats.executionTimeMillis` | includes plan selection, excludes network transfer | compare like with like; verify latency on the actual client path |
 | `SORT` stage present | in-memory sort | absent when the index provides order |
 | `indexBounds` | ranges scanned per key | tight bounds on leading keys; `[MaxKey, MinKey]` means unbounded |
 | `isMultiKey`, `multiKeyPaths` | an array field is indexed | affects which bounds can be combined |
@@ -65,7 +67,7 @@ Observed on the official images: 50,000 `orders` documents, query `{customerId: 
 - With `{customerId: 1, createdAt: -1}`:
   - The plan is `LIMIT` → `FETCH` → `IXSCAN`, with bounds `customerId: ['[42, 42]']` and `createdAt: ['[MaxKey, MinKey]']`.
   - Stats: `n: 10`, `keys: 10`, `docs: 10`.
-- With `customerId: {$in: [1,2,3]}`, `status: "paid"`, sorted by `createdAt`, the plan is `FETCH` (filter `status: paid`) → `SORT_MERGE` over three `IXSCAN` point ranges. Stats: `n: 100`, `keys: 300`, `docs: 300`. A ratio like that means a non-indexed equality field (`status`) is filtering after the fetch. Adding `status` to the index (ESR: `{customerId: 1, status: 1, createdAt: -1}`) moves the filter into the index scan.
+- With `customerId: {$in: [1,2,3]}`, `status: "paid"`, sorted by `createdAt`, the plan is `FETCH` (filter `status: paid`) → `SORT_MERGE` over three `IXSCAN` point ranges. Stats: `n: 100`, `keys: 300`, `docs: 300`. The filter on `FETCH`, not the 3:1 ratio, identifies where `status` is checked. If this shape accounts for substantial work, compare `{customerId: 1, status: 1, createdAt: -1}` for tighter bounds. Check whether fewer documents are examined and whether the first query, which omits `status`, still avoids a sort before replacing its index.
 
 Engine and format differences:
 
@@ -76,7 +78,7 @@ Engine and format differences:
 - 8.3 adds `peakTrackedMemBytes`, and from 8.3.3 cost-based-ranker estimates: `costEstimate`, `cardinalityEstimate`, `estimatesMetadata`.
 - 9.0 adds `expressionEvaluationPeakMemoryBytes` for classic-engine expression stages.
 
-Sharded explain: `SHARD_MERGE` merges per-shard results, and `SHARDING_FILTER` removes orphan documents. Explain each shard's plan; a missing index on one shard shows up as a `COLLSCAN` only there.
+Sharded explain: `SHARD_MERGE` merges per-shard results, and `SHARDING_FILTER` removes orphan documents. Compare each shard's plan, data distribution and index definitions. A `COLLSCAN` on one shard can indicate a missing index or different selectivity; check both.
 
 Common mistakes:
 - Comparing `executionTimeMillis` of a cold run against a warm one.
@@ -86,8 +88,8 @@ Common mistakes:
 ## Plan selection, plan cache, and query settings
 
 - The multi-planner races candidate plans for a short trial and caches the winner per plan-cache shape. Since 8.3 the planner falls back to a cost-based ranker when the trial does not decide; serverStatus reports this under `metrics.query.cbr`.
-- Inspect cached plans with `db.orders.aggregate([{ $planCacheStats: {} }])`. Clear them with `db.orders.getPlanCache().clear()`. Plans are evicted when indexes change. On all four images a query with a single candidate plan left no `$planCacheStats` entry; a query with two candidate indexes left one entry, and `clear()` brought the count back to `0`.
-- Pin or block a plan without code changes, 8.0+:
+- Inspect cached plans with `db.orders.aggregate([{ $planCacheStats: {} }])`. `db.orders.getPlanCache().clear()` affects the whole collection. Preserve evidence and account for replanning cost before considering it. Plans are evicted when indexes change. On all four images a query with a single candidate plan left no `$planCacheStats` entry; a query with two candidate indexes left one entry, and `clear()` brought the count back to `0`.
+- On 8.0+, constrain candidate indexes for a query shape, not a fixed plan. Save any existing settings and compare common and rare parameter values before changing the shape's behavior:
 
   ```javascript
   db.adminCommand({
@@ -99,7 +101,7 @@ Common mistakes:
 
   On 8.0, 8.3, and 9.0 the image returned the stored `queryShapeHash`, `settings.indexHints`, and `representativeQuery`. On 7.0: `no such command: 'setQuerySettings'`.
   - List settings with `db.getSiblingDB("admin").aggregate([{ $querySettings: {} }])`. On 7.0 the stage does not exist (`Unrecognized pipeline stage name: '$querySettings'`).
-  - Remove them with `db.adminCommand({ removeQuerySettings: { find: "orders", filter: { status: "x" }, $db: "dbaverify" } })`, giving a query of the same shape.
+  - If the setting was new, remove it using the **same shape**: `db.adminCommand({ removeQuerySettings: { find: "orders", filter: { customerId: 1 }, $db: "dbaverify" } })`. If it replaced prior settings, restore those instead. Recheck `$querySettings` and workload latency.
   - Settings can also set `reject: true` to block a runaway query shape: `settings: { reject: true }`. On 8.0, 8.3, and 9.0 a query of the rejected shape failed with code `411` (`QueryRejectedBySettings`, "Query rejected by admin query settings"), and `removeQuerySettings` returned `ok: 1`.
   - 9.0 adds per-shape `maxTimeMS` and `queryKnobs`, and per-command `querySettings`.
 - Index filters (`planCacheSetFilter`) are deprecated since 8.0. Migrate them to query settings.

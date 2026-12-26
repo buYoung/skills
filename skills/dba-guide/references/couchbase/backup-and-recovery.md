@@ -111,7 +111,7 @@ Run this on every restore drill, and regularly for each repository:
 3. Spot-check documents by key, including recently changed ones near the backup time.
 4. Build the restored indexes and confirm `system:indexes` shows every one `online`. Run `EXPLAIN` for the top application queries.
 5. If users were restored, check them with `GET /settings/rbac/users`.
-6. Record elapsed time. Restore duration, not backup duration, determines recovery time.
+6. Record the recovered point and time until the required services, indexes and client queries are usable. Compare with the [recovery objectives](../practices/reliability-and-recovery.md#objectives-versus-measurements); backup or restore duration alone cannot establish that they were met.
 
 ## Recovery Without a Backup
 

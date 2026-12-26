@@ -169,7 +169,7 @@ Find what to move: `CLUSTER SLOT-STATS` (8.2+) for per-slot keys, CPU, and netwo
 
 ## Failover and Rolling Upgrades
 
-Manual failover in Cluster: run `CLUSTER FAILOVER` on the replica to promote. The default form waits for the replica to catch up and switches clients without data loss. `FORCE` skips the handshake with the primary; `TAKEOVER` skips the cluster vote (use only when the majority is gone and you accept split-brain risk). A newly added replica must be known to a majority of primaries before it can win.
+For a planned [Cluster failover](https://redis.io/docs/latest/commands/cluster-failover/), the default `CLUSTER FAILOVER` on a replica coordinates a write pause with the primary and waits for catch-up before election. Verify the role and client route, not just command acceptance. `FORCE` skips the handshake; `TAKEOVER` also bypasses consensus. Neither is a routine retry. If fencing, conflicting ownership or possible loss is unresolved, [hold promotion](../practices/reliability-and-recovery.md#promotion-and-failback). A newly added replica must be known to a majority of primaries before it can win a normal election.
 
 Standalone or Sentinel: `FAILOVER` on the primary (6.2+) coordinates a switch to a replica; `SENTINEL FAILOVER <name>` through Sentinel.
 

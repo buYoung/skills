@@ -1,6 +1,6 @@
 # DynamoDB Data Modeling
 
-Checked: 2026-11-27. Applies to the service as documented on that date; dated changes are in [versions/index.md](versions/index.md).
+Checked: 2026-11-27; Query pagination and expired reads rechecked 2026-12-26; dated changes are in [versions/index.md](versions/index.md).
 
 Contents: access patterns first; primary keys; single-table or multiple tables; item size and types; secondary indexes; reading with Query, Scan, and PartiQL; time series and expiry; verifying a model; common mistakes.
 
@@ -17,14 +17,14 @@ DynamoDB serves a request efficiently only when the request names a partition ke
 | Key types | String, Number, or Binary scalar, top-level attribute | No sets, lists, maps |
 | Item collection | All items sharing a partition key value | No size limit unless the table has an LSI (then 10 GB) |
 
-Choose the partition key so that requests spread over many values. Each partition serves at most 3,000 read units and 1,000 write units per second; adaptive capacity moves hot items to their own partition but cannot exceed those per-partition limits for a single key ([capacity-and-performance](capacity-and-performance.md)).
+Choose keys that distribute **requests**. A physical partition can serve up to 3,000 read units and 1,000 write units per second. A logical key can span partitions in some layouts; a single item cannot. Compare request sizes and actual capacity units, not just call counts. Check the table or index named in the [throttling reason](capacity-and-performance.md#throttling-diagnosis).
 
 Decision rules:
 
 - High-cardinality identifiers (customer ID, device ID, order ID) make good partition keys. Low-cardinality values (status, date, tenant with one dominant tenant) concentrate traffic.
 - Put the hierarchy you query by into the sort key: `ORDER#2026-01-01#1` supports "all orders of a customer", "orders in January" (`begins_with(SK, :p)`), and ranges by date.
-- When one key value must absorb more than 1,000 writes per second, shard it: append a random suffix (`2026-07-09.1` to `.200`) and query all suffixes on read, or a calculated suffix (a hash of an attribute you read by, modulo N) so single-item reads can compute the key. Both cost N queries to read the whole logical key.
-- Do not use a monotonically increasing value (timestamp) as the sort key for an item collection that receives all the new writes: adaptive capacity cannot split such a collection usefully.
+- Consider write sharding for a sustained hot key range that cannot split usefully. Choose a suffix from measured demand and required headroom. A calculated suffix can keep point reads targeted; listing a whole logical key requires querying multiple shards and merging results. If one item requires atomic updates, distributing it changes the guarantee.
+- A time-ordered sort key is useful for recent events across many devices. It does not spread one hot device’s newest writes: splitting older ranges off cannot relieve the hot tip.
 
 Example used across this reference (confirmed against DynamoDB local 3.3.2):
 
@@ -144,7 +144,9 @@ Choose an LSI only when you need strongly consistent reads on an alternate sort 
 ## Time Series and Expiry
 
 - Put recent, hot data in one table and move older periods to tables with the Standard-IA table class, where storage dominates cost. All indexes use the table's class. The class can be changed later.
-- Use TTL (Number attribute, epoch seconds) to delete expired items without write cost; deletion happens typically within a few days, so filter expired items on read. Details in [global-tables-and-streams](global-tables-and-streams.md).
+- Use TTL (Number attribute, epoch seconds) for eventual cleanup, not an exact visibility or deletion deadline. Origin TTL deletions do not consume write units; replication can still cost capacity. Details in [global tables](global-tables-and-streams.md).
+
+**Latest 50 unexpired events per device:** for fixed 30-day retention from event time, use `deviceId` and an ordered sort key such as a fixed-width UTC timestamp plus a unique event ID. Put the time cutoff in the sort-key condition with the correct boundary for that encoding; query newest first (`ScanIndexForward=false`, `Limit=50`). Keep paging through the 1 MB boundary until 50 valid events or exhaustion. For independent expiry times, check the actual expiry and page as needed: a [filter runs after the limit](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_Query.html). For sharded keys merge the sorted candidates across shards; taking the first 50 from one shard is not sufficient.
 
 ## Verify a Model
 

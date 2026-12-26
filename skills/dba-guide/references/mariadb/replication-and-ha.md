@@ -1,6 +1,6 @@
 # MariaDB Replication and High Availability
 
-Checked: 2026-11-27 (sources in [versions/index.md](versions/index.md#sources)).
+Checked: 2026-11-27 (sources in [versions/index.md](versions/index.md#sources)). Semisynchronous durability and binlog restrictions rechecked 2026-12-26.
 
 Contents:
 
@@ -120,7 +120,7 @@ Defaults: `slave_parallel_threads=0` (single-threaded apply), `slave_parallel_mo
 
 ## Semi-Synchronous Replication
 
-Built into the server (no plugin install).
+Built into the server (no plugin install). The example uses the classic file-based binlog. [MariaDB semisync](https://mariadb.com/docs/server/ha-and-performance/standard-replication/semisynchronous-replication) acknowledges receipt in a replica's relay log, not application. Unlike MySQL's semisync, an acknowledgment need not mean the event was synced to disk. Check `sync_relay_log` on the replica: `1` syncs each event at extra I/O cost.
 
 ```ini
 # primary
@@ -131,11 +131,12 @@ rpl_semi_sync_master_timeout=10000              # ms, default
 rpl_semi_sync_slave_enabled=ON
 ```
 
-- `AFTER_SYNC` waits for a replica acknowledgement before the commit becomes visible, so failover to an acknowledging replica is lossless. A crashed old primary may recover prepared transactions the replicas never saw; restart it with `--init-rpl-role=SLAVE` before rejoining (protection against truncating needed transactions applies from 10.6.19, 10.11.9, 11.4.3).
+- While semisync is active, `AFTER_SYNC` waits before the storage-engine commit becomes visible. Check which replica acknowledged, relay-log durability, application progress and any asynchronous interval before claiming zero loss.
+- A returning primary can have prepared transactions absent from the promoted replica. Preserve its logs and reconcile histories before restart. For classic-binlog recovery as a semisync replica, check the exact patch's `--init-rpl-role=SLAVE` behavior (including 10.6.19+, 10.11.9+ and 11.4.3+ in those series). Recovery can truncate uncommitted transactions; this is not a general rejoin command.
 - `AFTER_COMMIT` (default) lets other clients see the commit before the acknowledgement; failover may lose data.
 - On timeout the primary reverts to asynchronous replication (`Rpl_semi_sync_master_status=OFF`, error log `Semi-sync replication switched OFF`) and resumes when a replica catches up. Alert on `Rpl_semi_sync_master_no_times` increasing.
 - Changing `rpl_semi_sync_slave_enabled` on a running replica needs `STOP SLAVE IO_THREAD; START SLAVE IO_THREAD;`.
-- With the InnoDB-based binlog, semi-sync works only from 13.2 and only with `AFTER_COMMIT`.
+- With the InnoDB-based binlog, the manual lists semisync from Community 13.2 or Enterprise 12.3.4-2, **only** at `AFTER_COMMIT`. Verify replica support for the edition too. Do not apply the example above to this binlog.
 
 ## Lag and Health
 
@@ -147,7 +148,7 @@ SELECT * FROM information_schema.SLAVE_STATUS\G     -- 11.6+
 Read:
 
 - `Slave_IO_Running` / `Slave_SQL_Running`, `Last_IO_Error`, `Last_SQL_Error`, `Last_SQL_Errno`.
-- `Gtid_IO_Pos` (received) vs `gtid_slave_pos` (applied): a gap with the I/O thread running means apply lag; no gap but lag means the network or primary is slow to deliver.
+- Compare `Gtid_IO_Pos` (received) with `gtid_slave_pos` (applied) for the relevant channels and domains. A gap can indicate queued work or a stopped applier. Matching positions do not establish that the receiver is current with the primary.
 - `Seconds_Behind_Master`: its definition changed in 11.6 (so in 11.8) and three timing columns were added to `SHOW ALL REPLICAS STATUS`. Compare graphs across an upgrade with that in mind. For an exact check, compare `@@gtid_binlog_pos` on the primary with `@@gtid_slave_pos` on the replica, or write a heartbeat row.
 - Long queries on a replica can block replication (metadata locks); `slave_abort_blocking_timeout` (11.7+, so 11.8) aborts them after a delay.
 
@@ -157,13 +158,13 @@ Common SQL-thread errors: 1062 (duplicate key) or 1032 (row not found) mean dive
 
 Planned switchover (GTID, async or semi-sync):
 
-1. Pick the most advanced replica: highest `gtid_slave_pos` per domain.
-2. Stop writes on the primary: `SET GLOBAL read_only=ON;` and wait until each replica's `gtid_slave_pos` equals the primary's `gtid_binlog_pos` (`SELECT MASTER_GTID_WAIT('<pos>', 30);`).
-3. On the new primary: `STOP SLAVE; RESET SLAVE ALL; SET GLOBAL read_only=OFF;`.
-4. On the old primary and other replicas: `CHANGE MASTER TO MASTER_HOST='new-primary', MASTER_USE_GTID=slave_pos; START SLAVE;`. For an old primary that has its own binlogged transactions, use `CHANGE MASTER TO ..., MASTER_DEMOTE_TO_SLAVE=1` (10.10+), which moves its binlog position into `gtid_slave_pos`.
+1. Confirm the candidate's health, data scope, binlog retention and ability to serve downstream replicas. Compare positions in **every relevant domain** on the same history, not a single largest sequence number. Do not use MySQL UUID-set rules for MariaDB GTIDs.
+2. Gate application writes, drain in-flight work and fence the former writer. `SET GLOBAL read_only=ON;` alone is not a fence: [privileged users and replication can still write](https://mariadb.com/docs/server/ha-and-performance/standard-replication/read-only-replicas). Capture the final `gtid_binlog_pos`. On each required replica, `SELECT MASTER_GTID_WAIT('<pos>', 30);` must [return 0](https://mariadb.com/docs/server/reference/sql-functions/secondary-functions/miscellaneous-functions/master_gtid_wait). Stop on timeout (`-1`), error or unexpected divergence.
+3. After verifying applied data and exclusive write ownership, stop the candidate's old replication channel and enable writes there only. Preserve relay logs and connection settings: [resetting replication](https://mariadb.com/docs/server/reference/sql-statements/administrative-sql-statements/replication-statements/reset-replica) can discard unapplied events.
+4. Stop replication on the other replicas before changing the channel. For a compatible single-source topology, use `CHANGE MASTER TO MASTER_HOST='new-primary', MASTER_USE_GTID=slave_pos; START SLAVE;` with the actual connection and TLS settings. On the former primary with its own binlogged transactions, `MASTER_DEMOTE_TO_SLAVE=1` (10.10+) merges the binlog position into `gtid_slave_pos`; first confirm no writes are unique to that server.
 5. Move clients (proxy, DNS, VIP). Verify writes land only on the new primary.
 
-Unplanned failover: same steps, but the old primary may hold transactions no replica received. With `gtid_strict_mode=ON`, rejoining it fails visibly instead of diverging silently. Compare its `gtid_binlog_pos` with the new primary; extract the missing transactions with `mariadb-binlog` if they must be kept, then rebuild it from a backup of the new primary.
+Unplanned failover is not a planned switch with a shorter wait. If the old primary cannot be contacted, first establish independent fencing and preserve the replicas' relay logs. Check for gaps and incompatible histories per domain, and identify the last writes known to be durable. Without a final primary position, loss may be unknown. Do not promote past the loss budget or treat `gtid_strict_mode` as proof of identical data. Preserve and [reconcile divergent writes](../practices/reliability-and-recovery.md#promotion-and-failback) before attaching or rebuilding the old server.
 
 Delayed replica for human-error recovery: `CHANGE MASTER TO MASTER_DELAY=3600;` keeps a replica an hour behind; stop it, then roll it forward with `START SLAVE UNTIL master_gtid_pos='...'` to just before the bad statement (`SQL_BEFORE_GTIDS`/`SQL_AFTER_GTIDS` forms from 11.3).
 
@@ -247,13 +248,13 @@ Enable with a bare `log_bin` and `binlog_storage_engine=innodb` (restart require
 
 Use it when: GTID replication only, no Galera, no tools reading binlog files directly, and commit latency or fsync load matters. `mariadb-backup` then includes binlog files consistently, and a restored backup can start replicating with `CHANGE MASTER TO ..., MASTER_DEMOTE_TO_SLAVE=1`.
 
-Not available: file/offset positions, `MASTER_POS_WAIT()` (use `MASTER_GTID_WAIT()`), `BINLOG_GTID_POS()`, `RESET MASTER TO`, binlog encryption (`encrypt_binlog`), replication of `XA PREPARE`, savepoints inside triggers, `--init-rpl-role`, semi-sync before 13.2, Galera, Amazon RDS.
+Not available: file/offset positions, `MASTER_POS_WAIT()` (use `MASTER_GTID_WAIT()`), `BINLOG_GTID_POS()`, `RESET MASTER TO`, binlog encryption (`encrypt_binlog`), replication of `XA PREPARE`, savepoints inside triggers, `--init-rpl-role`, Galera, Amazon RDS. See [semisync restrictions by edition](#semi-synchronous-replication).
 
 Migration (old binlog files become unusable; the formats are exclusive):
 
 1. Standalone: stop, change `log-bin=name` to bare `log-bin`, add `binlog-storage-engine=innodb`, start (binlog starts empty), delete old binlog files after the next full backup.
 2. Keep GTID state for connected replicas: stop writes, let replicas catch up, save `@@gtid_binlog_state`, restart with the new format, run `SET GLOBAL gtid_binlog_state='<saved>'` immediately.
-3. Zero downtime: switch a 12.3+ replica to the new format, let it accumulate binlog, promote it, then convert the others one at a time.
+3. To reduce downtime, switch a 12.3+ replica to the new format, let it accumulate binlog and follow the [planned switchover checks](#failover-and-switchover) before converting the others one at a time.
 
 All replicas must run 12.3 or later before the primary switches. PITR from old-format binlogs ends at the switch; take a full backup right after.
 

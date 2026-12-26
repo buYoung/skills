@@ -4,9 +4,9 @@ Checked: 2026-11-27. Use when a symptom could come from the database, the networ
 
 ## Separate the Layers First
 
-Before reading an engine file, find out where the time or the error arises:
+For ongoing loss or unavailability, [contain the incident](practices/incident-response.md) first. Otherwise locate the delay or error before picking a tuning technique:
 
-1. Compare the latency the application measures with the duration the server records for the same operation (slow query log, `pg_stat_statements`, the MongoDB profiler or slow-operation log, `SLOWLOG`, CloudWatch or Azure Monitor latency metrics). A large gap points to pool waits, network, TLS handshakes, client-side retries, or serialization in the application rather than to the engine.
+1. Compare the latency the application measures with the duration the server records for the same operation (slow query log, `pg_stat_statements`, the MongoDB profiler or slow-operation log, `SLOWLOG`, CloudWatch or Azure Monitor latency metrics). Check what the server timer includes and which attempts it omits. A gap can reflect pool waits, network, TLS, retries or serialization, but also unmeasured server waits. Trace a slow request before ruling out the engine. Align traffic and time windows; do not subtract independent percentiles. See [diagnosis](practices/diagnosis-and-troubleshooting.md#check-the-measurement).
 2. Check whether errors are rejections (throttling, connection limits, memory limits, admission control) or failures of the work itself (lock timeouts, deadlocks, write conflicts, validation errors). The two lead to different files.
 3. Note what changed: deployment, data volume, traffic shape, engine version or parameters, schema or index, client library. A regression that starts at an upgrade belongs to the version files first.
 
@@ -40,6 +40,8 @@ Isolation and consistency names do not mean the same thing across products. Befo
 `REPEATABLE READ` is the clearest trap: InnoDB and PostgreSQL both accept the name, but they differ in what a locking read sees and in when a concurrent update raises an error. Their transactions files describe each engine's behavior.
 
 ## Moving Between Products
+
+For a live move, pair the compatibility comparison with [cutover safety](practices/safe-changes-and-migrations.md) and [data reconciliation](practices/data-integrity.md). API compatibility does not establish matching transaction semantics, complete replay or safe reversal.
 
 | Move | Read |
 |---|---|

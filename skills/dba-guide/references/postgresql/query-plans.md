@@ -6,7 +6,7 @@ Checked: 2026-11-27 (sources in [versions/index.md](versions/index.md#sources)).
 
 | Command | Runs the query | Use |
 | --- | --- | --- |
-| `EXPLAIN query` | no | plan shape and estimates; safe on production |
+| `EXPLAIN query` | no | plan shape and estimates; planning can still take locks or wait behind DDL |
 | `EXPLAIN (ANALYZE, BUFFERS) query` | yes | actual rows, time, and buffer I/O per node. `BUFFERS` is automatic with `ANALYZE` on 18+ |
 | `EXPLAIN (ANALYZE, BUFFERS, SETTINGS, WAL, VERBOSE)` | yes | adds non-default planner settings, WAL generated, output columns, query identifier |
 | `EXPLAIN (GENERIC_PLAN) query with $1` | no | plan a prepared statement would use without parameter values (16+) |
@@ -15,7 +15,7 @@ Checked: 2026-11-27 (sources in [versions/index.md](versions/index.md#sources)).
 | `EXPLAIN (ANALYZE, IO)` | yes | asynchronous I/O activity (19) |
 | `EXPLAIN (FORMAT JSON)` | either | machine-readable; use for tools and diffs |
 
-Production safety: `EXPLAIN ANALYZE` executes the statement. For `INSERT`/`UPDATE`/`DELETE`/`MERGE`, wrap it:
+Production safety: [`EXPLAIN ANALYZE`](https://www.postgresql.org/docs/current/sql-explain.html) executes the statement. For expensive reads or `INSERT`/`UPDATE`/`DELETE`/`MERGE` prefer a representative isolated copy. On that copy, for transactional changes:
 
 ```sql
 BEGIN;
@@ -23,7 +23,7 @@ EXPLAIN (ANALYZE, BUFFERS) UPDATE orders SET status = 'paid' WHERE id = 5;
 ROLLBACK;
 ```
 
-The rollback undoes the data change but not side effects such as sequence increments, and the statement still takes its row locks for the duration.
+A rollback does not reverse sequence increments or external actions triggered by the statement, nor prevent locking, I/O or WAL generation. Do not use a rollback wrapper as permission to execute an unbounded or side-effecting query in production.
 
 Capture plans of slow statements automatically with `auto_explain` (contrib): `shared_preload_libraries = 'auto_explain'` (or `session_preload_libraries`), `auto_explain.log_min_duration = '500ms'`, `auto_explain.log_analyze = on`, `auto_explain.log_buffers = on`. `log_analyze` adds timing overhead to every query; set `auto_explain.log_timing = off` if overhead matters, and sample with `auto_explain.sample_rate`.
 

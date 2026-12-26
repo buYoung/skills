@@ -1,6 +1,6 @@
 ---
 name: dba-guide
-description: Database engine guidance for MySQL, MariaDB, PostgreSQL, MongoDB, Amazon DocumentDB, Azure Cosmos DB, Couchbase, Redis, Valkey, Memcached, and Amazon DynamoDB, including Amazon RDS, Aurora, ElastiCache, and MemoryDB as managed variants. Use for schema, document, key, and partition-key design; indexes, EXPLAIN output, and query tuning; transactions, isolation, locking, MVCC, and deadlocks; replication, failover, sharding, and consistency; backup, restore, and PITR; memory, storage, connection, and durability settings; authentication, privileges, TLS, and auditing; slow queries, latency, and monitoring; version upgrades and end-of-support planning; Cosmos DB API choice; and compatibility between engines, such as DocumentDB or Cosmos DB against MongoDB. Version-aware for each product's supported releases. Covers the engine's behavior, design, operation, and diagnosis; writing, converting, or type-checking Kysely TypeScript query code belongs to kysely-converter.
+description: Use for database questions and engineering decisions in MySQL, MariaDB, PostgreSQL, MongoDB, Amazon DocumentDB, Azure Cosmos DB, Couchbase, Redis, Valkey, Memcached and Amazon DynamoDB, including RDS, Aurora, ElastiCache and MemoryDB. Covers schema, document, key and partition design, indexes, EXPLAIN and query tuning, transactions, isolation, MVCC, locks and deadlocks, replication, sharding and consistency, backup, PITR and recovery, authentication, privileges, TLS, auditing, configuration, upgrades, end of support and compatibility. Use to diagnose incidents, slow queries and growth, interpret monitoring data, plan capacity and cost, review migrations and data repairs, assess failover or restore readiness, and decide whether a change is warranted. Account for version and deployment constraints, risk and verification. Includes pools, retries and caches where they affect the database. Writing, converting or type-checking Kysely queries belongs to kysely-converter.
 license: MIT
 ---
 
@@ -8,14 +8,22 @@ license: MIT
 
 Give engine-specific judgment for designing, operating, and diagnosing databases. Base each answer on the product, deployment, and server version actually in use, and on evidence from that server when it is available.
 
+## Start with the Decision
+
+For a concept or syntax question, answer directly with the mechanism and the relevant exception. For a design or operational decision, identify the outcome to protect, the evidence that would change the choice, and the lowest-risk option, including leaving the system alone. Explain unfamiliar terms through their consequences for the user.
+
+- **Live impact or suspected corruption:** start with [incident response](references/practices/incident-response.md). Give the immediate protective step and its tradeoff before a version survey or long-term fix. If the target or safe action is uncertain, say what to hold and which observation resolves it.
+- **Unclear source of a symptom:** [separate the layers](references/cross-engine.md#separate-the-layers-first), then test competing explanations. Do not assume the database is the bottleneck.
+- **Proposed change:** distinguish review from execution. A request for advice is not permission to alter a live database. Before a consequential action, check [decision and safety principles](references/practices/engineering-principles.md), then the relevant practice and product sections.
+
 ## Establish the Target
 
-1. Identify the product and deployment: self-managed, container, Amazon RDS, Aurora, ElastiCache, MemoryDB, MongoDB Atlas, Couchbase Capella, a Cosmos DB API or Azure DocumentDB, or an Amazon DocumentDB instance-based or elastic cluster. Managed services remove settings, privileges, and diagnostics that self-hosted advice assumes, so on any of them read the engine's `managed-services.md` before recommending a command or setting.
+1. Identify the product and deployment: self-managed, container, Amazon RDS, Aurora, ElastiCache, MemoryDB, MongoDB Atlas, Couchbase Capella, a Cosmos DB API or Azure DocumentDB, or an Amazon DocumentDB instance-based or elastic cluster. Managed services can remove settings, privileges, and diagnostics. Before recommending a command or setting, check the engine's `managed-services.md` where listed below. For DocumentDB, Cosmos DB and DynamoDB use the service-specific topics and version index instead.
 2. Establish the server version from the first available evidence: output from the user's server, then the engine version in infrastructure code or the managed console/API, then the user's statement. A driver, client, or ORM version is not the server version. Managed version labels do not always match the upstream series: Aurora MySQL version 3 is 8.0-compatible, ElastiCache 7.1 for Redis OSS is compatible with Redis OSS 7.0, and ElastiCache 8.2 for Valkey is upstream Valkey 8.1 plus valkey-search. Map the label through the product's index before choosing a version file. Ask for the command output below when the answer depends on it.
-3. Open the product's `versions/index.md` and compare:
+3. When the answer depends on a release, open the product's `versions/index.md` and compare:
    - Covered series: read that series' file. For an upgrade, read every series file from source to target.
    - A release between covered series without a file of its own (for example MySQL 9.0 to 9.6 or 26.7, MariaDB rolling releases between long-term series, Redis 7.0 or 8.4): the index names the file that carries its changes and gives its support status. Where the index says nothing, treat facts from the neighboring files as unverified for that release.
-   - Older than the covered range: say the series is outside the covered range and, where the index says so, out of support. Apply only version-independent guidance, name the official release notes to check, and lead with the upgrade path from the index. Do not attribute newer defaults to the older server.
+   - Older than the covered range: say the series is outside the covered range and, where the index says so, out of support. Apply only version-independent guidance, name the official release notes to check, and give the upgrade path from the index after any immediate containment advice. Do not attribute newer defaults to the older server.
    - Newer than the covered range: read the official release notes for the newer series before stating version-specific facts, and say that the references stop at the covered range. If the notes cannot be read, answer from the newest covered file and mark which statements are unverified for the user's version.
    - Unknown: answer the version-independent part, mark which conclusions depend on the version, and give the command that settles it.
 
@@ -37,6 +45,25 @@ Give engine-specific judgment for designing, operating, and diagnosing databases
 | Amazon DynamoDB | No server version. Record the global tables version and capacity settings from `describe-table`, the CLI or SDK release, and for DynamoDB local the `Version:` line of its startup log | [dynamodb](references/dynamodb/versions/index.md) |
 
 Each index also shows how to read the engine version on the managed services and how to interpret the output.
+
+## Route by Decision
+
+Use the closest practice for judgment and the product reference for exact commands, limits and guarantees. Follow a second link only when it affects the decision. Examples and numerical thresholds are illustrative unless the product reference identifies a documented limit. Do not load every practice or turn this table into a response template.
+
+| Decision | Practice |
+|---|---|
+| Is intervention warranted? Which option preserves the most choices? | [Engineering principles](references/practices/engineering-principles.md) |
+| What would distinguish a slow query from blocking, queues or retries? | [Diagnosis](references/practices/diagnosis-and-troubleshooting.md) |
+| Which optimization pays for itself, and how would we detect a regression? | [Performance](references/practices/performance-optimization.md) |
+| Which access paths and invariants should shape the data? | [Data modeling](references/practices/data-modeling.md) |
+| What should we protect or stabilize first during a failure? | [Incident response](references/practices/incident-response.md) |
+| Can this DDL, backfill, upgrade or cutover proceed or be reversed? | [Safe changes and migrations](references/practices/safe-changes-and-migrations.md) |
+| What was lost, duplicated or incorrectly changed? Can it be repaired safely? | [Data integrity](references/practices/data-integrity.md) |
+| Can we promote this replica or meet the recovery objectives? | [Reliability and recovery](references/practices/reliability-and-recovery.md) |
+| When will capacity run out? Which resource or cost changes first? | [Capacity and resources](references/practices/capacity-and-resources.md) |
+| How can we inspect data, grant access or rotate credentials safely? | [Security](references/practices/security.md) |
+| How do pools, transaction scope, retries, ORM behavior and caches interact? | [Application integration](references/practices/application-integration.md) |
+| What early signal merits action before an outage? | [Preventive diagnostics](references/practices/preventive-diagnostics.md) |
 
 ## Route by Topic
 
@@ -69,9 +96,9 @@ For Amazon DocumentDB, Cosmos DB for MongoDB (RU), and Azure DocumentDB, start f
 
 ## Work from Evidence
 
-- Diagnose before changing anything. Collect the plan, waits, locks, and metrics the topic file names, connect them to the mechanism, and say what each piece of evidence rules in or out.
-- Prefer read-only commands when inspecting a production system. Mark any statement that takes locks, rewrites a table, restarts a process, triggers a failover, or deletes data, and give the safer alternative or rehearsal.
-- For a change, state its expected effect, the cost (locking, replication lag, I/O, memory, failover time), how to verify it, and how to roll it back.
+- Lead with the recommendation or the missing fact that blocks it. Distinguish observations from hypotheses. Give the smallest discriminating check and explain how its results change the next step. During an incident, separate containment from root-cause work.
+- Prefer bounded, read-only evidence. Even reads can block, consume capacity or expose sensitive values. Flag execution, locks, rewrites, restarts, failovers and deletions before suggesting them; give a safer check or rehearsal.
+- For a consequential change, state the expected benefit, cost, failure mode, observable stop condition and verification against the original workload. Say when rollback stops being safe and what preserves later writes. Do not claim a recovery objective was met from a backup status or a restore duration alone.
 - Keep these kinds of statement apart: documented guarantees, defaults of a specific version, results observed on official images, results from the user's system, and your own inference. Claim a performance improvement only from comparable before/after measurements.
 - Carry the references' markers into the answer when a conclusion rests on them: where a reference gives a way to check (a command, a console item, or an official page) instead of a fact, pass that check to the user rather than stating an outcome; "inference" and "guideline" are reasoning or thresholds the vendor does not state; "container" results were observed on an official image on the check date, not on the user's server. Attribute them to the reference ("the guide records this on the official 8.4.13 image"); do not present them as a test you ran. Results from the Cosmos DB emulator or DynamoDB local are not service behavior.
 - When a fact needed for the answer is not in the references and cannot be confirmed from official documentation, say so instead of filling the gap.
@@ -79,9 +106,9 @@ For Amazon DocumentDB, Cosmos DB for MongoDB (RU), and Azure DocumentDB, start f
 ## Boundaries
 
 - Kysely query code (writing, converting from SQL, refactoring, type errors) belongs to `kysely-converter`. When a slow or failing Kysely query needs engine work, use this guide for the plan, indexes, locks, and settings, and `kysely-converter` for the TypeScript change.
-- Application, ORM, and driver code are in scope only where they change what the server does: transaction boundaries, isolation, connection pooling, retries, and read preference.
+- Application, ORM, and driver code are in scope only where they change what the server does: transaction boundaries, isolation, connection pooling, retries, cache behavior, and read preference.
 - For a move between products, such as MySQL to MariaDB, MongoDB to DocumentDB or Cosmos DB, or Redis to Valkey, find the target's compatibility section in the [move table](references/cross-engine.md#moving-between-products), then read the target's version files.
 
 ## Coverage Record
 
-Reference facts were checked against official sources on 2026-11-27, and items marked with a later date were checked again on that date; each `versions/index.md` ends with its sources, and many topic files list their own. [The coverage record](updates/2026-11-27-initial-coverage.md) lists the official images that were run, with digests, and what rests on documentation only: Amazon DocumentDB, Cosmos DB and DynamoDB service behavior, the managed services, and multi-node behavior such as elections, rebalancing, and failover. [The refresh record](updates/2026-12-23-refresh.md) lists the sources re-read and the images run on 2026-12-23.
+The [engineering guidance](updates/2026-12-26-engineering-judgment.md) uses worked examples and public incidents, not observations from the user’s environment. Product reference facts were checked against official sources on 2026-11-27, and items marked with a later date were checked again on that date; each `versions/index.md` ends with its sources, and many topic files list their own. [The coverage record](updates/2026-11-27-initial-coverage.md) lists the official images that were run, with digests, and what rests on documentation only: Amazon DocumentDB, Cosmos DB and DynamoDB service behavior, the managed services, and multi-node behavior such as elections, rebalancing, and failover. [The refresh record](updates/2026-12-23-refresh.md) lists the sources re-read and the images run on 2026-12-23.
