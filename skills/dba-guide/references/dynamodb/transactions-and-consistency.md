@@ -1,6 +1,6 @@
 # DynamoDB Transactions and Consistency
 
-Checked: 2026-11-27. Applies to the service as documented on that date.
+Checked: 2026-11-27; read consistency, transaction propagation and idempotency rechecked 2026-12-26.
 
 Contents: read consistency; single-item atomicity and conditional writes; concurrency control choices; transactions; retries and ambiguous failures; batch operations; PartiQL transactions; common mistakes.
 
@@ -19,9 +19,9 @@ All reads are read-committed: they never show a write that did not succeed. An H
 
 Decision rules:
 
-- Use strongly consistent reads on the table (or LSI) for read-after-write in the same Region, for example when a request reads back what it just wrote, or for conditional logic done in the application.
-- Do not route read-after-write paths through a GSI. If a GSI must be current, read the item from the table by its key after finding it in the index.
-- After a transaction, use strongly consistent reads or `TransactGetItems` to see all of its effects at once.
+- For same-Region read-after-write, use strongly consistent reads on the table or an LSI. A strong read does not reserve the value: enforce a write precondition atomically, not with a client-side precheck.
+- A [GSI is eventually consistent](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html). Rechecking returned keys on the table can reject stale matches, but cannot find an item the index omitted. If a complete current result is essential, use an access path that supports the required consistency.
+- For a consistent view of several known keys amid concurrent writes, use `TransactGetItems` where supported in the writing Region. Separate strong reads need not see the same point in time.
 
 ## Single-Item Atomicity and Conditional Writes
 
@@ -49,7 +49,7 @@ aws dynamodb put-item --table-name Orders \
 
 On a duplicate, DynamoDB local 3.3.2 returned `ConditionalCheckFailedException: The conditional request failed` with the existing item attached (because of `ALL_OLD`). The failed write still consumes write units, and the `ConditionalCheckFailedRequests` metric counts it (it is not part of `UserErrors`). Do not retry a conditional failure unchanged; it is not transient.
 
-Optimistic locking: store a `version` Number; update with `--condition-expression '#v = :expected'` and `SET #v = #v + :one`. On `ConditionalCheckFailedException`, re-read and retry. This does not protect against concurrent writes in different Regions of an MREC global table, where last writer wins without evaluating your condition against the other Region's version.
+Optimistic locking: store a `version` Number; update with `--condition-expression '#v = :expected'` and `SET #v = #v + :one`. On `ConditionalCheckFailedException`, re-read and recompute only if the operation still makes sense. A conflicting repair needs reconciliation, not an automatic retry against the new version. This does not protect against concurrent writes in different Regions of an MREC global table, where last writer wins without evaluating your condition against the other Region's version.
 
 ## Concurrency Control Choices
 
@@ -129,10 +129,10 @@ Best practices: keep transactions small; split them when correctness allows; gro
 | `ReplicatedWriteConflictException` (MRSC) | Yes, once the other Region's write finishes |
 | `ItemCollectionSizeLimitExceededException` | Documented as retryable, but succeeds only after the collection shrinks |
 | `ConditionalCheckFailedException`, `ValidationException`, `ResourceNotFoundException`, `AccessDeniedException` | No; fix the request |
-| `InternalServerError` (500), `ServiceUnavailable` (503) | Yes |
+| `InternalServerError` (500), `ServiceUnavailable` (503) | Transient failures can be retried only if repeating the operation is safe; see below |
 | `TransactionConflictException` | Retry after a backoff. The transactions page says SDKs do not retry `TransactionCanceledException` but is silent on this one; check your SDK's retryable error codes and add an application retry if it is not listed |
 
-An HTTP 500 on a single-item write is ambiguous: the write may or may not have happened. Before retrying `PutItem`, `UpdateItem`, or `DeleteItem`, read the item or use a condition expression that makes the retry safe. `TransactWriteItems` can be retried safely because of its client token.
+An HTTP 500 on a single-item write is ambiguous. A counter now reading 11 does not prove whose increment applied. Check for a durable operation ID recorded atomically with the effect, or a condition on the original request that prevents duplicate application. If neither establishes a safe retry, [reconcile before repeating](../practices/application-integration.md#unknown-write-outcomes). For `TransactWriteItems`, reuse the same token and identical request within 10 minutes of completion of the original request; a new token or an expired one does not deduplicate the retry.
 
 ## Batch Operations
 

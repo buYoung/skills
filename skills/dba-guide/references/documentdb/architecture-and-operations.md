@@ -203,7 +203,7 @@ Restore verification on every drill:
 3. Check `db.collection.getIndexes()` on important collections, and run representative queries with `explain()` to confirm index use.
 4. Run `show users`. Inference, not stated in the documentation: users live in the cluster volume, so a snapshot restore or PITR should bring them back, while `mongorestore` does not.
 5. Confirm change streams are enabled where consumers expect them: `aggregate([{$listChangeStreams: 1}])`.
-6. Measure the time to "available and warm cache". That is your real RTO.
+6. Time availability and cache warm-up as milestones. Verify the required application paths and measure the interruption until they meet the service target. Compare that duration and the recovered point with the [RTO and RPO](../practices/reliability-and-recovery.md#objectives-versus-measurements).
 
 ## Change streams operations
 
@@ -303,7 +303,7 @@ Authorization (RBAC):
 
 - Built-in roles: `read`, `readWrite`, `dbAdmin`, `dbOwner`, `readAnyDatabase`, `readWriteAnyDatabase`, `dbAdminAnyDatabase`, `userAdminAnyDatabase`, `clusterMonitor`, `clusterManager`, `hostManager`, `clusterAdmin`, `backup`, `restore`, `root`.
 - User-defined roles can grant specific actions on specific collections. They are not available on elastic clusters.
-- With the 15 Dec 2026 engine patches (every 4.0, 5.0, and 8.0 version except 8.0.3), `explain` requires the same privileges as the command it explains. Give monitoring and tuning roles those privileges before the patch is applied ([patch versions](versions/index.md#engine-patches-of-15-dec-2026)).
+- With the 15 Dec 2026 engine patches (every 4.0, 5.0, and 8.0 version except 8.0.3), `explain` requires the same privileges as the command it explains. Check [patch versions](versions/index.md#engine-patches-of-15-dec-2026) and [least privilege](../practices/security.md#diagnose-without-widening-access). Do not grant writes to a monitoring role just to inspect a write plan; use a sanitized plan from an authorized session or an isolated copy.
 - Limits: 1,000 users, 100 user-defined roles, 1,000 roles per user, 100 resources per privilege.
 - Users created before 26 Mar 2020 were given `dbAdminAnyDatabase`, `readWriteAnyDatabase`, and `clusterAdmin`. Review old users.
 - Change-stream permissions: `listChangeStreams` is cluster-wide, and `modifyChangeStreams` applies at database or cluster level.
@@ -336,15 +336,15 @@ Primary signals (CloudWatch namespace `AWS/DocDB`):
 | Is the instance saturated? | `CPUUtilization`, `FreeableMemory`, `LowMemNumOperationsThrottled`, `DatabaseConnectionsMax` against `DatabaseConnectionsLimit`, active connections (`DatabaseConnectionsActiveMax`) | Sustained throttling or high CPU: scale up, or find the expensive queries with the profiler or Performance Insights |
 | Is the working set cached? | `BufferCacheHitRatio`, `IndexBufferCacheHitRatio`; `cacheStats` in `db.coll.stats()` and `$indexStats` | A falling ratio on a steady workload suggests the instance is too small or an index is missing. `IndexBufferCacheHitRatio` can briefly exceed 100% after a drop |
 | Are replicas behind? | `DBInstanceReplicaLag`, `DBClusterReplicaLagMaximum` (ms); `GlobalClusterReplicationLag` for global clusters | Short rises during write bursts are expected. Sustained lag points to an undersized replica |
-| Storage and I/O cost | `VolumeBytesUsed`, `VolumeReadIOPs`, `VolumeWriteIOPs` (billed I/O per 5 minutes), `ChangeStreamLogSize`, `TotalBackupStorageBilled` | High billed reads together with a low cache hit ratio means the instance is too small for the working set |
+| Storage and I/O cost | `VolumeBytesUsed`, `VolumeReadIOPs`, `VolumeWriteIOPs` (billed I/O per 5 minutes), `ChangeStreamLogSize`, `TotalBackupStorageBilled` | High billed reads with low cache hits: compare [work per query](data-modeling-and-indexes.md#reading-explain-output), call volume and working-set growth before sizing up |
 | Per-command latency (5.0.1 and later; 8.0 from the April 2026 patch) | Command-level metrics for `find`, `insert`, `update`, `delete`, `aggregate`, `count`, `distinct`, `getMore`, `findAndModify`, `commitTransaction`, `abortTransaction`, with `AvgDuration`, `P100Duration`, `MaxConcurrent` | Use these for latency SLOs. Not available on elastic clusters |
 | MVCC and garbage collection | `AvailableMVCCIds`, `LongestActiveGCRuntime` | See below |
 | TLS key exchange (8.0.3) | `TLSHandshakesPostQuantum`, `TLSHandshakesClassical` | |
 
-Slow queries:
+Slow queries: start with existing client traces and metrics. [Elastic clusters](compatibility.md#elastic-clusters) have no profiler. On instance-based clusters, if the evidence is insufficient:
 
-1. Enable the profiler (`profiler=enabled`, `profiler_threshold_ms`, `profiler_sampling_rate`, plus the `profiler` log export). It covers `aggregate`, `count`, `delete`, `distinct`, `find`, `findAndModify`, `insert`, and `update`, writes to CloudWatch Logs on a best-effort basis, and can be queried with CloudWatch Logs Insights.
-2. An operation is logged only if its whole result fits in one batch under 16 MB. Raise `batchSize` for the query you are investigating.
+1. With authorization, limit the capture window, protect query data and restore prior settings afterward. Enable the profiler (`profiler=enabled`, `profiler_threshold_ms`, `profiler_sampling_rate`, plus the `profiler` log export). It covers `aggregate`, `count`, `delete`, `distinct`, `find`, `findAndModify`, `insert`, and `update`, writes to CloudWatch Logs on a best-effort basis, and can be queried with CloudWatch Logs Insights.
+2. An operation is logged only if its whole result fits in one batch under 16 MB. Missing entries do not rule out expensive reads. Consider a larger `batchSize` only for a bounded probe whose result fits.
 3. A 50 ms threshold on a high-throughput cluster can itself hurt performance. Start at 500 ms and lower it gradually.
 
 Live diagnosis (on an instance endpoint):

@@ -92,6 +92,8 @@ Switch planners with the `planner_version` cluster parameter. It is dynamic; cho
 
 ## Reading explain output
 
+Check [patch-specific privileges](versions/index.md#engine-patches-of-15-dec-2026) and the actual planner first. For a potentially expensive `executionStats` probe, use a representative test cluster with the same planner and data distribution.
+
 ```
 db.orders.find({customerId: 42}).sort({orderDate: -1}).explain("executionStats")
 ```
@@ -99,13 +101,13 @@ db.orders.find({customerId: 42}).sort({orderDate: -1}).explain("executionStats")
 | Field / stage | Meaning | Action |
 | --- | --- | --- |
 | `queryPlanner.plannerVersion` | Planner used (1, 2, 3) | If it is not the version you expect, check the parameter group and the command type (v2 does not handle aggregation) |
-| `COLLSCAN` | Full collection scan | Add or fix an index. For tiny collections the planner may choose a scan on purpose |
+| `COLLSCAN` | Full collection scan | Check collection size, fraction returned and latency. Compare an index for repeated selective scans; a scan can be reasonable for small collections or broad reads |
 | `IXSCAN` with `indexName` | Index scan followed by a fetch | Check that the index is the intended one |
 | `IXONLYSCAN` | Covered by the index, no document fetch | Best case. Multi-field covering for `find` and `$group` needs 8.0.2 and later |
-| `SORT` | In-memory sort | Add the sort key to the index in the right order |
+| `SORT` | In-memory sort | For a costly repeated sort, compare an index supplying the order against sorting the filtered result |
 | `HASH_LOOKUP`, `SORT_LOOKUP`, `NESTED_LOOP_LOOKUP` | `$lookup` algorithm | Nested loop suits a foreign collection under about 1 GB with an index on `foreignField`. Hash suits a foreign collection under about 1 GB that fits in memory. Sort-merge suits no index and data that does not fit in memory |
 | `DISTINCT_SCAN` | v3 distinct over a low-cardinality index | |
-| `executionStats.docsExamined` (8.0 April 2026 patch, 5.0.1) | Documents read | Compare with returned documents. A high ratio means the index is not selective enough |
+| `executionStats.docsExamined` (8.0 April 2026 patch, 5.0.1) | Documents read | Compare absolute work as well as the ratio to results. Check the actual access path and remaining filters before blaming index selectivity |
 | `indexFilterSet` / `indexFilterApplied` | A plan cache filter exists, or was used | `Set: true, Applied: false` means the filter's indexes do not cover the query, do not exist, or the regex is not anchored |
 | `serverInfo.version` | Reported API version string | Do not use it to identify the DocumentDB version; use `getEngineVersion` |
 
@@ -141,7 +143,7 @@ db.orders.aggregate([{$indexStats: {}}])           // per index: accesses.ops, c
 ```
 
 - `accesses.ops` stays at 0 for an index that queries do not use. These counters reset when the cluster starts or stops and when the instance is scaled, so compare them only over a long enough steady period. Collect them on every instance, because counters are per instance and replicas serve their own reads.
-- A high `collScans` count relative to `idxScans` on a large collection points to a missing index. Confirm with the profiler, looking for repeated slow `COLLSCAN` plans.
+- If `collScans` grows faster than `idxScans`, identify which operations contribute latency or billed reads. Use [existing profiler evidence](architecture-and-operations.md#monitoring) where available, or client traces and representative plans on elastic clusters. Keep a broad scan that meets the workload target; for frequent selective scans, compare an index's read savings with its write and storage costs.
 - Use `cacheStats.collHitRatio` and `idxHitRatio` (`100 * hits / (hits + reads)`) to separate a cache-size problem from a plan problem.
 
 For MongoDB's own explain format and index strategy (ESR ordering and similar), see [../mongodb/indexes-and-query-plans.md](../mongodb/indexes-and-query-plans.md). Apply that reasoning here only after you confirm that the DocumentDB plan behaves the same way in `explain()`.

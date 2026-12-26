@@ -4,29 +4,31 @@ Checked: 2026-11-27 (sources at the end).
 
 ## Triage Order
 
-Redis executes commands on one main thread, so one slow command delays every client. Work through causes in this order:
+Slow commands can delay other clients on the main thread. Match client spikes to server events, background work and host metrics over the same interval. Start with existing observations; do not turn every probe on at once.
 
-1. Environment floor: `redis-cli --intrinsic-latency 100` run on the server host (not the client). Virtualized hosts can show milliseconds of latency that no Redis setting fixes.
-2. Slow commands: `SLOWLOG GET 20`.
-3. Latency events: enable the latency monitor and run `LATENCY DOCTOR`.
-4. Fork cost: `latest_fork_usec` after a `BGSAVE` or rewrite.
+1. Compare client latency with the server's latency history and command measurements. Check which clients or shards are affected.
+2. Inspect a small `SLOWLOG GET` sample, protecting command arguments and client information. A quiet slow log does not exclude queueing or network delays.
+3. Check `LATENCY LATEST` and `LATENCY HISTORY` if enabled. If disabled, absence of records tells you nothing about the incident.
+4. Compare `latest_fork_usec` and changes in `total_forks` with persistence and full-sync events. A 610,000 μs last fork took 610 ms, but may predate the spikes. If spikes recur with no forks, check disk stalls, commands and the client path instead.
 5. Memory: swapping, transparent huge pages, eviction pressure.
 6. Disk: AOF fsync on slow storage.
 7. Expiration storms and big-key deletes.
 8. Network and client side: pipelining, connection churn, output buffers.
+
+Only if host scheduling remains plausible and the host can spare a core, measure [intrinsic latency](https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/latency/) with a short `redis-cli --intrinsic-latency <seconds>` run on that host. It is CPU-intensive and can itself perturb production.
 
 ## Slow Log
 
 Records commands whose execution time (excluding network I/O) exceeds `slowlog-log-slower-than` microseconds (default 10000 = 10 ms), keeping `slowlog-max-len` entries (default 128).
 
 ```
-CONFIG SET slowlog-log-slower-than 1000     # 1 ms while investigating
-SLOWLOG GET 10
 SLOWLOG LEN
-SLOWLOG RESET
+SLOWLOG GET 10
 ```
 
-Entry fields: id, Unix timestamp, duration in microseconds, arguments, client address, client name; 7th field total argument count ([8.10](versions/8.10.md)+); 8th field CPU time in microseconds ([8.12](versions/8.12.md)+, `off-cpu-tracking yes` default). Observed field counts: 6 on 8.8.4, 7 on 8.10.3, 8 on 8.12.0. Duration much larger than CPU time means the command waited for CPU (host contention, swapping), not that it was expensive.
+If a finer threshold is justified, record the old setting, limit the capture window and restore it. For example, `CONFIG SET slowlog-log-slower-than 1000` changes the server threshold to 1 ms. `SLOWLOG RESET` discards shared evidence; it is not a read.
+
+Entry fields: id, Unix timestamp, duration in microseconds, arguments, client address, client name; 7th field total argument count ([8.10](versions/8.10.md)+); 8th field CPU time in microseconds ([8.12](versions/8.12.md)+, `off-cpu-tracking yes` default). Observed field counts: 6 on 8.8.4, 7 on 8.10.3, 8 on 8.12.0. A large duration-to-CPU gap suggests off-CPU time. Correlate with host scheduling, I/O and swap before attributing the wait.
 
 Since [8.8](versions/8.8.md), entries keep at most `slowlog-entry-max-argc` (32) arguments and `slowlog-entry-max-string-len` (128) bytes per argument. `INFO commandstats` gains `slowlog_count`, `slowlog_time_ms_sum`, `slowlog_time_ms_max` per command from 8.8.
 
@@ -39,11 +41,12 @@ Typical offenders: `KEYS`, `SMEMBERS`/`HGETALL`/`LRANGE 0 -1` on big keys, `SORT
 Off by default (`latency-monitor-threshold 0`); `LATENCY DOCTOR` says so when disabled (observed on all images).
 
 ```
+# If authorized, save the original threshold first and restore it after capture.
 CONFIG SET latency-monitor-threshold 50     # ms
 LATENCY LATEST            # event, last time, last ms, max ms
 LATENCY HISTORY fork      # time series for one event
 LATENCY DOCTOR            # human-readable analysis
-LATENCY RESET
+# LATENCY RESET clears history; preserve the samples instead.
 LATENCY HISTOGRAM SET GET # 7.0+: per-command latency distribution
 INFO latencystats         # 7.0+: p50/p99/p99.9 per command (latency-tracking yes)
 ```
@@ -78,7 +81,7 @@ Anything beyond sporadic 4 kB `Swap:` entries means Redis pages are on disk. Red
 - `appendfsync everysec`: fsync runs in a background thread. While an fsync is in progress, Redis delays the next `write(2)` to the AOF for up to two seconds; if the fsync takes longer, it performs the write anyway and that write can block the main thread. Slow or shared disks show up here. `aof_delayed_fsync` in `INFO persistence` counts it.
 - `no-appendfsync-on-rewrite yes` skips fsync during rewrites to lower disk pressure, trading durability during the rewrite window.
 - `appendfsync always` makes every write wait for the disk.
-- Trace slow fsync: `sudo strace -f -p $(pidof redis-server) -T -e trace=fdatasync,write`.
+- If existing metrics cannot distinguish spills, fsync and scheduling delays, consider a bounded, authorized trace on a representative host. Tracing a live process can add overhead and expose write payloads.
 
 ## Expiration and Deletion
 
@@ -100,7 +103,7 @@ redis-cli --hotkeys                # only with an LFU maxmemory-policy
 CLUSTER SLOT-STATS ...             # 8.2+: per-slot key count, CPU, network
 ```
 
-Run scans against a replica when possible.
+Prefer existing histograms before a keyspace scan. Rate-limit scans and watch latency and replica lag, even on a replica. Hot-key tracking starts a server-side session; do not stop or reset another investigation.
 
 ## Clients and Network
 

@@ -99,10 +99,10 @@ A backup is unproven until a restore from it has been checked:
 
 1. Restore to an isolated host or cluster with the same major version and FCV.
 2. Start it. Check the log for recovery messages and errors.
-3. Compare per-collection counts against the source at the backup time: `db.getCollectionNames().map(c => [c, db[c].estimatedDocumentCount()])`.
+3. Use `estimatedDocumentCount()` for a rough comparison only. Reconcile critical records and aggregates against the same recovery point; equal estimates do not establish [data integrity](../practices/data-integrity.md).
 4. Run `db.<coll>.validate({ full: true })` on critical collections. It takes an exclusive `W` lock on the collection and blocks reads and writes until it finishes (validate page); run it only on the restored copy. On 8.3+ it no longer turns on `checkBSONConformance` automatically; add it if needed. It also reports documents over 16 MB.
 5. Run the application's smoke queries and compare a sample of documents.
-6. Record the restore duration as the measured RTO.
+6. Time the restore and index rebuilds separately from the complete interruption through verified client access. Compare the interruption and recovered data point with the [RTO and RPO](../practices/reliability-and-recovery.md#objectives-versus-measurements).
 
 Common mistakes:
 - Dumping from the primary at peak.

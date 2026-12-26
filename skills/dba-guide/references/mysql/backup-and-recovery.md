@@ -72,7 +72,7 @@ UNLOCK INSTANCE;
 
 The snapshot is crash-consistent: on restore InnoDB runs crash recovery. If datadir, redo and undo live on several volumes, the snapshots must be atomic across them; otherwise use `FLUSH TABLES WITH READ LOCK` held for the snapshot duration (blocks writes) or a backup tool.
 
-Durability settings decide what a crash-consistent copy contains: with `innodb_flush_log_at_trx_commit=1` and `sync_binlog=1` (defaults), every acknowledged commit is in redo and binlog.
+Verify the [redo and binlog flush settings](configuration.md#durability-and-redo) and storage guarantees. Even with both settings at 1, a crash-consistent copy still needs validation against the intended recovery point.
 
 ## Point-in-Time Recovery
 
@@ -85,20 +85,18 @@ The official `mysql` Docker images (8.0 through 26.10) do not include `mysqlbinl
    mysqlbinlog --verbose --base64-output=DECODE-ROWS \
      --start-datetime='2026-11-27 09:00:00' binlog.000042 | grep -n -B5 'DROP TABLE'
    ```
-   Note the GTID or end position of the last good transaction.
-2. Restore the full backup to a separate instance (never over production).
-3. Replay all needed files in one `mysqlbinlog` invocation, so temporary tables and multi-file transactions are handled in one session:
+   Use the text match to locate the event, then inspect the whole transaction. Confirm the last good commit and the file and position where the unwanted transaction starts. If the boundary is unclear, hold replay.
+2. Restore the full backup to a separate instance (never over production). Verify the client destination independently and isolate jobs and consumers.
+3. Replay the ordered binlog files through one client session to preserve session state such as temporary tables. For the named files below, the [start position applies to the first file and the stop position to the last](https://dev.mysql.com/doc/refman/8.4/en/mysqlbinlog.html). Use verified event boundaries, not grep line numbers:
    ```bash
-   # GTID-based (backup taken with GTIDs; the restored server's gtid_executed already covers the backup)
-   mysqlbinlog --exclude-gtids='3e11fa47-71ca-11e1-9e33-c80aa9429562:1045' \
-     binlog.000041 binlog.000042 | mysql -u root -p
-   # or position-based
+   # Example positions only. Set RECOVERY_HOST to the verified isolated target.
+   set -o pipefail
    mysqlbinlog --start-position=1441671 --stop-position=2997942 \
-     binlog.000041 binlog.000042 | mysql -u root -p
+     binlog.000041 binlog.000042 | mysql --host="${RECOVERY_HOST:?}" -u root -p
    ```
-   With GTIDs, transactions already in `gtid_executed` are skipped automatically, so start from the file containing the backup position.
+   Check both command results; a replay failure may leave a partially changed target. With GTIDs, verify the restored `gtid_executed` covers the backup. Already executed GTIDs are skipped, but you still need the stop boundary. `--exclude-gtids` filters specific transactions; it does not exclude later writes that can depend on them.
 4. Add `--binary-mode` to `mysql` if the output contains `\0` characters. Read encrypted binlogs through the server with `mysqlbinlog --read-from-remote-server`.
-5. Verify, then copy the recovered rows (or the whole instance) back.
+5. Verify the last good transaction is present and the bad change absent. For a [targeted repair](../practices/data-integrity.md), compare current row versions before writing anything back. Do not replace the live instance until later valid writes and deletes are reconciled and the old writer is fenced.
 
 Continuous binlog backup off the server:
 
@@ -111,23 +109,23 @@ Run it under a supervisor and alert when it stops.
 
 ## Verify Restores
 
-A backup counts only after a restore from it succeeded. Schedule, at least weekly:
+A successful backup job does not establish recoverability. Exercise the full chain on an isolated instance representative of the workload:
 
 1. Restore the latest full backup plus binlogs to a scratch instance of the same version.
 2. Start it and check the error log.
-3. Compare row counts and checksums for key tables against the source at the backup position:
+3. Compare row counts and checksums with evidence captured at the **recovered** position, not a moving primary or the original backup point if more binlogs were applied. Prefer an aligned copy for costly checks:
    ```sql
    CHECKSUM TABLE app.orders;      -- full scan; compare only between identical versions and row formats
    SELECT COUNT(*), MAX(id) FROM app.orders;
    ```
 4. Run `CHECK TABLE` on a sample of large tables (reads the whole table).
-5. Record the elapsed restore time; it is your real recovery time objective.
+5. Verify grants and critical application reads and writes on the isolated copy. Record restore and replay time, the last consistent transaction and total time to usable service. Compare the last two with the [RPO and RTO](../practices/reliability-and-recovery.md#objectives-versus-measurements), respectively.
 
 ## Common Mistakes
 
 - Dumping with `mysqldump` without `--single-transaction` (locks or inconsistent snapshots) or without `--routines --events`.
 - Assuming `--single-transaction` covers MyISAM tables. It does not.
-- Restoring a GTID dump into a server that already has GTIDs (`gtid_purged` cannot be set when `gtid_executed` is not empty); `RESET BINARY LOGS AND GTIDS` on a fresh target first (8.4+; 8.0: `RESET MASTER`). This erases the target's binary logs.
+- Forcing a dump onto a target with overlapping GTID history. Check the dump’s `SET @@GLOBAL.gtid_purged` form and the [GTID set constraints](https://dev.mysql.com/doc/refman/8.4/en/replication-options-gtids.html#sysvar_gtid_purged). A nonempty `gtid_executed` alone does not determine validity. Prefer a clean isolated target; resetting GTIDs also destroys binary logs and may remove the only recovery path.
 - Binlog retention shorter than the backup interval.
 - No restore test, so the backup lacks the `mysql` schema, users, or the keyring needed for encrypted tablespaces.
 - Encrypted tablespaces (`default_table_encryption`, keyring components): back up the keyring separately. Without it, the restored data cannot be read.

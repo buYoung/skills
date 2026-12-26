@@ -98,7 +98,7 @@ Prerequisites: `log_bin` on, binlogs retained since the last usable backup, and 
    ```
 
    GTID ranges in `--start-position/--stop-position` work from 10.8. Pass all files in one invocation so events that span files apply once.
-5. Validate on the recovery server, then export the affected tables (`mariadb-dump`) or promote the recovery server.
+5. Validate the recovery boundary on the recovery server. Export affected tables (`mariadb-dump`) for [comparison and targeted repair](../practices/data-integrity.md#repair-without-erasing-good-writes), not blind replacement. Before [promotion](../practices/reliability-and-recovery.md#promotion-and-failback), fence the former writer and reconcile later legitimate writes; hold if either is uncertain.
 
 Alternatives:
 
@@ -108,14 +108,14 @@ Alternatives:
 
 ## Verifying Backups
 
-A backup is verified only by a restore. Automate:
+A backup is verified only by a restore:
 
-1. Restore the latest backup chain to a scratch host weekly (more often for critical systems).
+1. Restore the latest backup chain to an isolated scratch host.
 2. Start the server; check the error log for InnoDB corruption or recovery errors.
 3. Run `mariadb-check --all-databases --check` (or `CHECK TABLE` on critical tables).
 4. Compare row counts or `CHECKSUM TABLE` of key tables with the primary at the backup's GTID (stop a replica at that GTID with `START SLAVE UNTIL`).
 5. Replay binlogs to a recent point and run application smoke queries.
-6. Record backup size, duration, restore duration, and the achieved RPO/RTO; alert when they drift.
+6. Record backup size, backup and restore durations, recovered position and time until the service is usable. Compare the actual recovery gap and interruption with the [RPO and RTO](../practices/reliability-and-recovery.md#objectives-versus-measurements); alert on drift.
 
 ## Crash Recovery
 

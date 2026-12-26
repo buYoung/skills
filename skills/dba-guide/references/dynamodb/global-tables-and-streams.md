@@ -1,6 +1,6 @@
 # DynamoDB Global Tables, Streams, and TTL
 
-Checked: 2026-11-27; MRSC conversion, MRSC Regions, and `GetShardIterator` rechecked 2026-12-23. Applies to global tables version 2019.11.21; for legacy 2017.11.29 tables see [versions/global-tables-2017.11.29.md](versions/global-tables-2017.11.29.md). MRSC dates are in [versions/2025.md](versions/2025.md) and, for converting tables that hold data, [versions/2026.md](versions/2026.md); multi-account global tables and replica disassociation in [versions/2026.md](versions/2026.md).
+Checked: 2026-11-27; MRSC conversion, MRSC Regions, and `GetShardIterator` rechecked 2026-12-23; MREC conflict resolution and local conditions rechecked 2026-12-26. Applies to global tables version 2019.11.21; for legacy 2017.11.29 tables see [versions/global-tables-2017.11.29.md](versions/global-tables-2017.11.29.md). MRSC dates are in [versions/2025.md](versions/2025.md) and, for converting tables that hold data, [versions/2026.md](versions/2026.md); multi-account global tables and replica disassociation in [versions/2026.md](versions/2026.md).
 
 Contents: choosing a consistency mode; creating and changing global tables; settings synchronization; capacity and quotas; failover and testing; DynamoDB Streams; Kinesis Data Streams; TTL; zero-ETL and analytics feeds; common mistakes.
 
@@ -10,7 +10,7 @@ Contents: choosing a consistency mode; creating and changing global tables; sett
 |---|---|---|
 | Replication | Asynchronous, typically within a second | Synchronous to at least one other Region before success |
 | Regions | Any Region, as many as the partition has | Exactly three: three replicas, or two replicas and a witness, from the supported list (15 Regions on 2026-12-23, including us-east-1, us-east-2, us-west-2, eu-west-1, ap-northeast-1) |
-| Concurrent writes to one item | Last writer wins per item (internal timestamp) | Second writer gets `ReplicatedWriteConflictException`; retry succeeds once the other write finishes |
+| Concurrent writes to one item | Last writer wins per item (internal timestamp) | Second writer gets `ReplicatedWriteConflictException`; re-evaluate before retrying after the conflict clears |
 | Strong reads | Current only for writes made in the same Region | Latest version in every replica |
 | Conditional writes | Evaluated against the local Region's version | Evaluated against the latest version |
 | RPO on Region loss | Replication delay, usually seconds | Zero, once every new replica and the witness are `ACTIVE` |
@@ -26,7 +26,7 @@ Contents: choosing a consistency mode; creating and changing global tables; sett
 
 All replicas share one mode, and a global table's mode cannot be changed in place. To move from MREC to MRSC, first return one replica to a single-Region table, then convert that table. Global tables carry a 99.999% availability SLA versus 99.99% for single-Region tables.
 
-Choose MRSC when the application needs strongly consistent reads across Regions or an RPO of zero, and can live without TTL, LSIs, and transactions. Choose MREC otherwise, and design the application for last-writer-wins (for example, route writes for one item to one Region, or make writes commutative).
+Choose MRSC for cross-Region strong reads or zero loss of acknowledged writes on Region failure if the workload tolerates the latency and feature limits. Choose MREC only if replication delay and [last-writer-wins conflicts](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/global-tables-mrec.html) are acceptable or addressed by design. For example, two Regions can each increment the same item from 10 to 11 and converge on 11, not 12. Route writes for that key to one Region at a time (reconcile outstanding changes before handoff) or record distinct events and reconcile them. If neither mode meets the requirements, revisit the design.
 
 ## Creating and Changing Global Tables
 
@@ -103,7 +103,7 @@ An override is replaced when the same setting is changed on another replica: if 
 
 DynamoDB does not move application traffic. The application or routing layer (DNS, client configuration) decides which Region to use.
 
-1. Monitor `ReplicationLatency` per `ReceivingRegion` for MREC. A rising value means updates are not propagating; move traffic to a healthy Region.
+1. Monitor `ReplicationLatency` per `ReceivingRegion` for MREC. Rising latency is not proof of a failed Region. Check the affected routes, client errors, replica health, [conflict rules](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_HowItWorks.html) and destination capacity. Before moving traffic, bound competing writes to the same keys and determine whether the destination is fresh enough.
 2. For MREC, data written in the impaired Region but not yet replicated arrives when the Region recovers; expect last-writer-wins reconciliation of items written in both Regions meanwhile.
 3. For MRSC, a Region that comes back after a full outage catches up automatically. Until then, writes and strongly consistent reads sent to that Region return errors and eventually consistent reads return what has propagated so far; the other Regions work normally ("Using DynamoDB global tables", updated 2026-04-16). The page names no error code, so route writes and strong reads to another Region and log what the SDK returns.
 4. Rehearse with AWS Fault Injection Service actions that pause replication to and from a replica; during the experiment, table setting updates are not allowed. Alarm on `FaultInjectionServiceInducedErrors` to separate injected errors from real `SystemErrors`.

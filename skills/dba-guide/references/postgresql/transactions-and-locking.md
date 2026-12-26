@@ -66,18 +66,18 @@ Each statement takes a table-level lock; two transactions conflict when their mo
 
 ### The lock queue problem
 
-Lock requests queue in arrival order. An `ALTER TABLE` waiting for `ACCESS EXCLUSIVE` behind one long `SELECT` blocks every new `SELECT` and `INSERT` that arrives after it, even though they do not conflict with the running `SELECT`. A five-second-long query plus a waiting DDL becomes a five-second outage.
+A long `SELECT` can block an `ALTER TABLE` requesting `ACCESS EXCLUSIVE`. The **waiting** DDL can in turn block new reads and writes that would otherwise be compatible with the running query. [Check who blocks whom](https://www.postgresql.org/docs/16/functions-info.html#FUNCTIONS-INFO-SESSION) before choosing which work, if any, to interrupt.
 
-Rule: every DDL on a hot table runs with a short `lock_timeout` and a retry loop.
+On a hot table, bound each lock wait and the [whole statement](https://www.postgresql.org/docs/16/runtime-config-client.html) to fit the service budget. For example, in a dedicated migration session:
 
 ```sql
 SET lock_timeout = '2s';         -- give up instead of queueing indefinitely
-SET statement_timeout = '30s';   -- bound the work once the lock is held
+SET statement_timeout = '30s';   -- includes time waiting for locks
 ALTER TABLE orders ADD COLUMN note text;  -- metadata-only change
--- on SQLSTATE 55P03 (lock_not_available): wait, retry; do not raise the timeout blindly
+-- On lock timeout (55P03), roll back any failed transaction and reassess the queue.
 ```
 
-`lock_timeout` and `statement_timeout` default to 0 (disabled) on 14 to 19 (container). Set them per session for migrations, not globally.
+`lock_timeout` and `statement_timeout` default to 0 (disabled) on 14 to 19 (container). Set them per session for migrations, not globally. Restore settings before reusing a session. Retry only when the blocker clears and a bounded retry still fits the window. Repeated short waits can keep interrupting traffic.
 
 ## Find blockers
 
@@ -95,18 +95,19 @@ ORDER BY xact_age DESC;
 
 -- lock detail for one relation
 SELECT l.pid, l.mode, l.granted, l.waitstart, a.state, left(a.query, 80)
-FROM pg_locks l JOIN pg_stat_activity a USING (pid)
-WHERE l.relation = 'orders'::regclass
+FROM pg_locks l LEFT JOIN pg_stat_activity a USING (pid)
+WHERE l.database = (SELECT oid FROM pg_database WHERE datname = current_database())
+  AND l.relation = 'orders'::regclass
 ORDER BY l.granted DESC, l.waitstart;
 ```
 
 Reading the output:
 
 - `wait_event_type = 'Lock'` with `wait_event = 'relation'` is a table-lock wait; `transactionid` or `tuple` is a row-lock wait.
-- The root blocker is the pid that appears in `blocked_by` but is not itself blocked. Often it is `idle in transaction`: an application opened a transaction and stopped.
+- Follow each `blocked_by` chain to sessions that are not themselves blocked. A root can be `idle in transaction`. A blocker PID of zero indicates a prepared transaction (`pg_locks.pid` is NULL); check `pg_prepared_xacts` rather than signaling a session.
 - `pg_locks.waitstart` (14+) shows when the wait began.
 
-Resolve: `SELECT pg_cancel_backend(pid);` cancels the current query; `SELECT pg_terminate_backend(pid);` ends the session (rolls back its transaction). Cancel first. On RDS and Aurora `rds_superuser` can do both.
+First recheck the blocking chain, session identity, transaction age and impact. A waiting DDL statement may be safer to withdraw than the transaction ahead of it. With authority, `SELECT pg_cancel_backend(pid);` targets a running statement, not an idle transaction. Prefer having the client finish or roll back an idle transaction. `SELECT pg_terminate_backend(pid);` ends the session and aborts its open transaction; assess lost work and reconnect load first. Check role and managed-service restrictions, then verify the wait chain cleared.
 
 Prevent: set `idle_in_transaction_session_timeout` (for example `'5min'`) for application roles; on 17+ set `transaction_timeout` for roles whose transactions must never run long. Container: both default to 0.
 
@@ -137,7 +138,7 @@ Fixes, in order of preference:
 
 | Goal | Unsafe on a busy table | Safer pattern |
 | --- | --- | --- |
-| Add index | `CREATE INDEX` (blocks writes for the whole build) | `CREATE INDEX CONCURRENTLY` (not in a transaction block; on failure leaves an `INVALID` index to drop with `DROP INDEX CONCURRENTLY`) |
+| Add index | `CREATE INDEX` (blocks writes for the whole build) | `CREATE INDEX CONCURRENTLY` outside a transaction block; check waits, progress and invalid indexes after interruption |
 | Rebuild index | `REINDEX` | `REINDEX INDEX CONCURRENTLY idx` |
 | Add column with default | — | `ADD COLUMN c int DEFAULT 0` is metadata-only for non-volatile defaults; a volatile default (`DEFAULT random()`, `clock_timestamp()`) rewrites the table |
 | Add `NOT NULL` | `ALTER COLUMN c SET NOT NULL` scans under `ACCESS EXCLUSIVE` | `ADD CONSTRAINT c_nn CHECK (c IS NOT NULL) NOT VALID;` then `VALIDATE CONSTRAINT c_nn;` (`SHARE UPDATE EXCLUSIVE`), then `SET NOT NULL` uses the valid check to skip the scan, then drop the check. On 18+, `NOT NULL` constraints can also be added `NOT VALID` directly. |
@@ -146,12 +147,13 @@ Fixes, in order of preference:
 | Remove bloat | `VACUUM FULL`, `CLUSTER` | `REPACK (CONCURRENTLY)` on 19; earlier, an external tool (out of scope) or a planned window |
 | Detach partition | `DETACH PARTITION` | `DETACH PARTITION ... CONCURRENTLY` (14+, not in a transaction block) |
 
-Always rehearse DDL on a restored copy with realistic size, and run it with `lock_timeout`.
+Rehearse risky DDL under representative load. After a failed [concurrent index build](https://www.postgresql.org/docs/16/sql-createindex.html#SQL-CREATEINDEX-CONCURRENTLY), confirm no build is still running. An invalid index can impose write overhead and a failed unique build may still enforce uniqueness. Inspect its definition and dependencies before choosing a rebuild or removal. Do not automatically drop every invalid index.
 
 Verify after the change:
 
 ```sql
-SELECT indexrelid::regclass, indisvalid, indisready FROM pg_index WHERE NOT indisvalid;  -- leftovers from failed CONCURRENTLY builds
+SELECT indexrelid::regclass, indisvalid, indisready FROM pg_index
+WHERE indrelid = 'orders'::regclass AND NOT indisvalid;
 SELECT conname, convalidated FROM pg_constraint WHERE conrelid = 'orders'::regclass;
 ```
 

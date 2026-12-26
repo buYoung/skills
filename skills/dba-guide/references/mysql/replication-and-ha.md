@@ -9,7 +9,7 @@ Contents: [Choosing a topology](#choosing-a-topology) · [Binary log settings](#
 | Need | Option | Data loss on primary failure | Automatic failover |
 |---|---|---|---|
 | Read scaling, backups off the primary, DR copy | Asynchronous replication | Transactions not yet received by the replica | No (external tooling or manual) |
-| Bound loss to zero received-but-unapplied | Semisynchronous replication (`AFTER_SYNC`) | None acknowledged, unless the wait times out and falls back to async | No |
+| Reduce the unreplicated commit window | Semisynchronous replication (`AFTER_SYNC`) | An acknowledgment covers receipt on the required replicas, not application on every candidate. Timeout can revert to async. | No |
 | Automatic primary election in one region | Group Replication, usually through InnoDB Cluster (MySQL Shell AdminAPI + MySQL Router) | None for a majority-certified commit | Yes, while a majority is reachable |
 | Cross-region DR for an InnoDB Cluster | InnoDB ClusterSet (asynchronous between clusters) | Async lag | Manual or scripted region switch |
 | Managed | RDS Multi-AZ, Aurora | see [managed-services.md](managed-services.md) | Yes |
@@ -65,14 +65,14 @@ Container check (8.4.13, single server without replicas): every `SET PERSIST` st
 
 Rollback while still in a `*_PERMISSIVE` state: step back one state at a time in reverse order.
 
-Errant transactions: a write applied directly on a replica gets the replica's UUID. If that replica is promoted, other replicas try to fetch that GTID and fail when it is already purged. Check before any promotion:
+An independent write on a replica can introduce an errant GTID. With the old primary quiesced and its final executed set known, inspect transactions present only on the candidate:
 
 ```sql
 -- on the candidate, with the old primary's set pasted in
 SELECT GTID_SUBTRACT(@@GLOBAL.gtid_executed, '<primary gtid_executed>') AS errant;
 ```
 
-Keep replicas `super_read_only=ON` to prevent this.
+With a stale primary sample, the difference may include legitimate later commits. Verify provenance, replication filters and data before promotion. Keep replicas `super_read_only=ON` to reduce unintended local writes.
 
 ## Setting Up a Replica
 
@@ -108,6 +108,8 @@ The privilege name is still `REPLICATION SLAVE` (RDS 8.4+ docs and the 8.4 privi
 
 ## Monitoring Replication
 
+For binlog replication, use the [status fields](https://dev.mysql.com/doc/refman/8.4/en/show-replica-status.html) for the actual channel and version. Check [older 8.0 terminology](versions/8.0.md#worth-adopting); for [Aurora readers](managed-services.md) use `AuroraReplicaLag` instead.
+
 ```sql
 SHOW REPLICA STATUS\G
 ```
@@ -118,11 +120,11 @@ Fields to read:
 |---|---|---|
 | `Replica_IO_Running` | Yes | `Connecting`: network, credentials, TLS; read `Last_IO_Error`. |
 | `Replica_SQL_Running` | Yes | No: apply error in `Last_SQL_Error`; details per worker in `performance_schema.replication_applier_status_by_worker`. |
-| `Seconds_Behind_Source` | small, stable | Compares the event's original timestamp with the replica clock. It is 0 when the I/O thread is behind but the applier is idle, and NULL when the SQL thread is stopped. |
-| `Retrieved_Gtid_Set` vs `Executed_Gtid_Set` | converging | The gap is the backlog in relay logs. |
-| `Source_Log_File` / `Read_Source_Log_Pos` vs `Relay_Source_Log_File` / `Exec_Source_Log_Pos` | close | Distinguishes network lag from apply lag. |
+| `Seconds_Behind_Source` | small, stable | Can be zero with a connected but lagging receiver and an idle applier. In 8.4, NULL if the applier is stopped or if it has caught up to a stopped receiver. Check thread state and positions. |
+| `Retrieved_Gtid_Set` vs `Executed_Gtid_Set` | converging for the relevant channel | Check relay logs and worker errors. Retrieved can include a partial transaction; executed includes other channels and local transactions. Neither alone proves completeness. |
+| `Source_Log_File` / `Read_Source_Log_Pos` vs `Relay_Source_Log_File` / `Exec_Source_Log_Pos` | close | Both are replica observations. They show received versus applied progress, not whether the receiver is current with the source. Parallel apply can leave gaps. |
 
-Better lag measures (8.0+):
+Compare valid receiver coordinates with the source's own binlog position on the same history. If the source is unreachable, matching replica positions cannot establish [safe promotion](#failover). The worker query below (8.0+) measures the delay of the last transaction each worker applied, not the current backlog; an idle or stalled worker can show an old low value.
 
 ```sql
 SELECT CHANNEL_NAME, WORKER_ID, LAST_APPLIED_TRANSACTION,
@@ -137,13 +139,7 @@ On the source: `SHOW REPLICAS` (lists replicas that set `report_host`), and `SHO
 
 Common apply errors and safe handling:
 
-- 1062 duplicate key / 1032 row not found: the replica's data has diverged. Do not skip blindly. Find the cause (writes on the replica, a non-deterministic statement, a restore at the wrong position). With GTIDs, skip one known transaction by committing an empty one:
-  ```sql
-  STOP REPLICA;
-  SET GTID_NEXT = 'uuid:12345'; BEGIN; COMMIT; SET GTID_NEXT = 'AUTOMATIC';
-  START REPLICA;
-  ```
-  then verify the table against the source. Rebuild the replica if divergence is broad.
+- 1062 duplicate key / 1032 row not found: stop and identify the divergent rows and transaction. Check local writes, non-deterministic statements, filters and restore position. Marking a GTID executed with an empty transaction **does not apply the missing changes** and can conceal divergence during later failover checks. Preserve evidence and [reconcile the affected data](../practices/data-integrity.md) or rebuild from a verified source before trusting the replica.
 - Lag from a single huge transaction: wait, or rebuild; splitting future batches is the fix.
 - Lag on tables without primary keys: add primary keys.
 
@@ -207,18 +203,23 @@ Pitfalls: large transactions can exceed `group_replication_transaction_size_limi
 
 ## Failover
 
-Asynchronous topologies have no built-in automatic failover. A controlled switchover:
+For self-managed, single-source asynchronous or semisynchronous replication with GTIDs, use the checks below. Do not race a topology manager. Use the provider's workflow for [managed services](managed-services.md) and the cluster's own election mechanism for Group Replication.
 
-1. On the old primary: `SET PERSIST super_read_only = ON;` (blocks writes, including from accounts with `SUPER`-level privileges).
-2. Wait until the candidate's `Executed_Gtid_Set` contains the old primary's `gtid_executed`:
+**Planned switchover.** This interrupts writes. Verify backup recovery, the candidate's data scope and health, and that it can serve writes and feed downstream replicas (binary logging, replicated updates and retention).
+
+1. Gate writers, drain in-flight commits and prevent new writes on the old primary. Confirm the actual server role and capture a stable final `@@GLOBAL.gtid_executed` set. Keep the old primary fenced through restart and routing changes.
+2. On the candidate, wait for that set. This is a bounded wait, not a promotion:
    ```sql
-   SELECT WAIT_FOR_EXECUTED_GTID_SET('<old primary gtid_executed>', 60);  -- 0 = done
+   SELECT WAIT_FOR_EXECUTED_GTID_SET('<final primary GTID set>', 60);
    ```
-3. On the candidate: `STOP REPLICA; RESET REPLICA ALL; SET PERSIST super_read_only = OFF, read_only = OFF;`
-4. Repoint other replicas: `CHANGE REPLICATION SOURCE TO SOURCE_HOST='db2', SOURCE_AUTO_POSITION=1; START REPLICA;`
-5. Make the old primary a replica of the new one, then move client traffic (DNS, proxy, or Router).
+   Continue only on `0`. On timeout or error, keep the candidate read-only and investigate. Check for unexpected extra transactions and validate critical data. GTID coverage alone cannot detect filtered or deliberately skipped changes.
+3. Once the checks pass, stop the old replication channel on the candidate using the version's syntax. Preserve connection metadata and relay logs. Enable writes only on the chosen server, redirect clients, and verify the actual write destination, critical reads and writes, and downstream replication. Before any new writes, a failed cutover may allow returning to the original writer after isolating the candidate. After new writes, [failback requires reconciliation](../practices/reliability-and-recovery.md#promotion-and-failback).
 
-Unplanned failover: choose the replica with the largest `Executed_Gtid_Set`, check it for errant GTIDs, accept that transactions not received are lost (unless semisync acknowledged them), and keep the failed primary from accepting writes when it returns (fence it).
+**Unplanned failure.** First prove the old primary cannot accept writes. Preserve all candidates' histories, including received but unapplied events. Do not use `RESET REPLICA [ALL]` to prepare a candidate: [it deletes even unapplied relay logs](https://dev.mysql.com/doc/refman/8.4/en/reset-replica.html). Inspect worker errors and establish which complete, valid transactions can be applied before comparing candidates.
+
+- Compare the required source history using [GTID set operations](https://dev.mysql.com/doc/refman/8.4/en/gtid-functions.html): `GTID_SUBSET(required, candidate)` must be true for coverage; `GTID_SUBTRACT(required, candidate)` identifies missing transactions. Compare both directions between candidates. A higher sequence number or larger count does not imply a superset.
+- Example (one source UUID abbreviated as S): A has `S:1-100` and B has `S:1-98:101-103`. B has more entries but lacks 99–100; A lacks 101–103. Stop automatic selection on incomparable histories or unexplained extra writes. Check for apply gaps and reconcile differences before opening writes.
+- A [semisynchronous acknowledgment](https://dev.mysql.com/doc/refman/8.4/en/replication-semisync.html) does not establish that this candidate received or applied the write. Check which replicas acknowledged, whether the source fell back to async, and the durable logs. Without a final authoritative boundary, state the unknown loss exposure; do not promise zero loss or proceed beyond the permitted loss limit. Preserve a returning primary for comparison before rebuilding or rejoining it.
 
 Replicas can fail over between sources themselves with asynchronous connection failover (`SOURCE_CONNECTION_AUTO_FAILOVER=1` plus `asynchronous_connection_failover_add_source()`, 8.0.22+). In 8.4 the default `SOURCE_RETRY_COUNT` is 10, so a replica stops retrying a dead source after about 10 minutes.
 

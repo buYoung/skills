@@ -33,7 +33,7 @@ SET PERSIST log_slow_admin_statements = ON;   -- include ALTER, OPTIMIZE, ANALYZ
 
 ## Key Status Counters
 
-Take two samples a known interval apart and compute rates; absolute values since startup mislead.
+Take comparable samples a known interval apart. Compute deltas per second for cumulative counters only if the interval crosses no reset or restart. Inspect levels and trends for gauges (`Threads_connected`, `Threads_running`); `Max_used_connections` is a high-water mark, not a rate.
 
 ```sql
 SELECT VARIABLE_NAME, VARIABLE_VALUE FROM performance_schema.global_status
@@ -51,7 +51,7 @@ SELECT VARIABLE_NAME, VARIABLE_VALUE FROM performance_schema.global_status
 | `Threads_running` persistently above CPU core count | CPU saturation or lock/IO waits; look at what they wait on. |
 | `Innodb_buffer_pool_wait_free` > 0 and rising | Flushing cannot keep up; check `innodb_io_capacity` and storage. |
 | `Innodb_row_lock_waits` rate up | Contention; find hot rows via `sys.innodb_lock_waits`. |
-| `Created_tmp_disk_tables` / `Created_tmp_tables` high | Large internal temp tables; index the GROUP BY/ORDER BY. |
+| `Created_tmp_disk_tables` / `Created_tmp_tables` high | Use interval deltas and locate the responsible query shapes. Check spill volume and latency before changing indexes or memory limits. |
 | `Select_full_join` > 0 | Joins without an index on the inner table. |
 | `Connection_errors_max_connections` > 0 | Pool misconfiguration or connection leak. |
 | `Aborted_clients` rising | Clients drop connections without closing (timeouts, crashes). |
@@ -100,6 +100,8 @@ SELECT table_schema, table_name, ROUND(data_length/1024/1024) AS data_mb,
 - 9.4.0+ logs the detected logical CPU count and memory at startup. The 26.10 container log shows `MySQL Server has access to 14 logical CPUs` and a warning that container restrictions are ignored while `container_aware=OFF`.
 
 ## Metrics to Alert On
+
+Treat percentages and durations here as [starting points](../practices/preventive-diagnostics.md), not product limits. Confirm persistence, traffic, baseline and time to exhaustion. A successful `SELECT 1` does not verify the application write path.
 
 | Metric | Source | Alert when |
 |---|---|---|

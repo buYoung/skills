@@ -123,7 +123,7 @@ A backup that has not been restored is unverified.
 
 - Automate: restore the latest base backup and WAL to a scratch host on a schedule, recover to a recent point, start it, and run checks.
 - Checks: `pg_verifybackup` on the backup; on the restored server, `SELECT count(*)` on critical tables compared with production at the recovery point; `amcheck` for B-tree consistency (`CREATE EXTENSION amcheck; SELECT bt_index_check(index => c.oid) FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE c.relam = (SELECT oid FROM pg_am WHERE amname = 'btree') LIMIT 100;`); `pg_checksums --check` on a stopped restored copy when checksums are enabled.
-- Record recovery duration; it is your actual RTO.
+- Record restore and WAL replay duration and the recovered boundary. Include reconnection, role checks and application validation in the interruption time. Compare observed downtime and the recoverable point with the [RTO and RPO](../practices/reliability-and-recovery.md#objectives-versus-measurements).
 - Logical dumps: restore with `pg_restore --exit-on-error` and compare row counts.
 
 ## Data checksums

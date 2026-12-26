@@ -52,7 +52,7 @@ The release notes marked all eight patches `[in progress]` on 2026-12-23. Check 
 | 5.0.0 | `3.0.23959` | Yes | 30 days after release |
 | 4.0.0 | `2.0.14318` | Yes | 2 days after release |
 
-- `explain` privilege change: `explain` now requires the same privileges as the command it explains. Roles that run `explain` without them can get an authorization error. Before the patch is applied, test the monitoring and tuning roles that run `explain`, and grant the missing privileges.
+- `explain` privilege change: `explain` now requires the same privileges as the command it explains. Roles that run `explain` without them can get an authorization error. Before the patch is applied, test the monitoring and tuning roles that run `explain`. If a probe would require broader access than the role needs, [change the diagnostic path](../architecture-and-operations.md#security) rather than widening the grant.
 - `4.0.15567` (8.0.2) also fixes sort results returned in the wrong order when a query sorts on a compound index with an array field, or with `$ne` or `$nin` on a later index field.
 
 ## Identify the Running Version

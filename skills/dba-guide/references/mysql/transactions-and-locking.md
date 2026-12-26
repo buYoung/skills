@@ -42,7 +42,7 @@ SELECT t.PROCESSLIST_ID, s.SQL_TEXT
  WHERE t.PROCESSLIST_ID = <trx_mysql_thread_id> ORDER BY s.EVENT_ID;
 ```
 
-Read: a history list length that grows steadily for hours and an old `trx_started` point to the blocker. Kill it with `KILL <id>` after confirming with the owner. Killing a transaction that modified many rows starts a rollback that can take as long as the work done; `trx_rows_modified` estimates the cost. Since 26.10, the error log warns when the history list passes `innodb_max_purge_lag`.
+A growing history list and an old `trx_started` suggest a long-lived read view; check whether that session actually holds the purge horizon and whether purge throughput is keeping up. Prefer a clean transaction end. Recheck session identity before intervening: [`KILL QUERY`](https://dev.mysql.com/doc/refman/8.4/en/kill.html) stops a statement, not necessarily the transaction. Ending the connection can trigger a long rollback; estimate changed rows from `trx_rows_modified` and verify purge progress afterward. Since 26.10, the error log warns when the history list passes `innodb_max_purge_lag`.
 
 Undo tablespaces are truncated automatically when `innodb_undo_log_truncate=ON` (default ON in all containers) and they exceed `innodb_max_undo_log_size` (1 GiB default).
 

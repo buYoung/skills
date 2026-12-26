@@ -20,9 +20,13 @@ Things autovacuum never does: `VACUUM FULL`; vacuum or analyze of temporary tabl
 
 ## Why autovacuum falls behind
 
+Separate **not running or not finishing** from **running but unable to reclaim rows**. Check `last_autovacuum` and `autovacuum_count` alongside statistics resets, progress, eligibility, worker saturation and cancellation logs. An old snapshot can keep rows non-removable even while vacuums complete; it does not by itself explain a stale `last_autovacuum`. For user tables distinguish a slot's `xmin` from `catalog_xmin`, which protects catalog tuples.
+
+For an update-heavy table with many heap fetches on an index-only scan, first establish whether cleanup can advance. When it can, consider a plain `VACUUM` within the I/O budget to refresh visibility information. Compare heap fetches and latency at similar write rates. Ongoing updates can clear visibility bits again; do not promise zero heap fetches or choose a table rewrite solely from a dead-row estimate.
+
 | Cause | Evidence | Fix |
 | --- | --- | --- |
-| Old snapshot holding the horizon | `VACUUM VERBOSE` reports "N are dead but not yet removable"; `removable cutoff ... which was N XIDs old` is large | find the holder (query below) and end it |
+| Old snapshot holding the horizon | `VACUUM VERBOSE` reports "N are dead but not yet removable"; `removable cutoff ... which was N XIDs old` is large | find the holder below; assess transaction rollback cost, replication and consumer dependencies before releasing it |
 | Too few workers | all `autovacuum_max_workers` busy for long periods in `pg_stat_activity` (`backend_type = 'autovacuum worker'`) | raise `autovacuum_max_workers`; on 18+ up to `autovacuum_worker_slots` without restart, before 18 a restart is needed |
 | Throttled by cost delay | workers present but slow; `pg_stat_progress_vacuum` advances slowly | raise `autovacuum_vacuum_cost_limit` (for example to 1000 to 2000) or lower `autovacuum_vacuum_cost_delay`; storage must have headroom |
 | Large table, scale factor too high | `n_dead_tup` in the millions before a vacuum starts | per-table `ALTER TABLE big SET (autovacuum_vacuum_scale_factor = 0.01, autovacuum_vacuum_threshold = 10000);` (or rely on the 18+ max threshold) |
@@ -156,7 +160,7 @@ Rehearse every rewrite on a restored copy of the table to measure duration and d
 
 | Command | Lock | Notes |
 | --- | --- | --- |
-| `VACUUM (VERBOSE, ANALYZE) t;` | `SHARE UPDATE EXCLUSIVE` | safe online |
+| `VACUUM (VERBOSE, ANALYZE) t;` | `SHARE UPDATE EXCLUSIVE` | allows ordinary reads/writes but consumes I/O; [tail truncation](https://www.postgresql.org/docs/16/sql-vacuum.html) can briefly need `ACCESS EXCLUSIVE`. Consider `TRUNCATE FALSE` when that is unacceptable |
 | `VACUUM (FREEZE) t;` | same | freezes aggressively; use on static tables after bulk load |
 | `VACUUM (INDEX_CLEANUP OFF) t;` | same | emergency: skip index work to advance relfrozenxid faster |
 | `VACUUM (PARALLEL 4) t;` | same | parallel index vacuuming; only for tables with 2+ indexes over `min_parallel_index_scan_size` |

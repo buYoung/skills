@@ -19,7 +19,7 @@ Checked: 2026-11-27 (sources in [versions/index.md](versions/index.md#sources)).
 | Concern | Where | Read it as |
 | --- | --- | --- |
 | Throughput | `opcounters`, `opWorkingTime` (8.0+) | baseline per hour of week |
-| Ticket queueing | `queues.execution.read/write` (8.0+; 7.0: `wiredTiger.concurrentTransactions`) | sustained `queueLength` or rising `totalTimeQueuedMicros` = overload; `available: 0` alone is not |
+| Ticket queueing | `queues.execution.read/write` (8.0+; 7.0: `wiredTiger.concurrentTransactions`) | Compare sustained queues and time queued per operation with similar traffic. A rising cumulative total or `available: 0` alone does not prove overload. |
 | Cache | `wiredTiger.cache` | bytes in cache near max, dirty share high, eviction by app threads |
 | Connections | `connections` | `current` vs `available`, `rejected` > 0, 8.2+ `queuedForEstablishment` |
 | Replication | `rs.status()`, `metrics.repl.*`, 8.3+ `metrics.repl.network.oplogFetcherLagSeconds` | lag vs oplog window |
@@ -130,11 +130,11 @@ db.killOp(<opid>)
 
 ## Latency triage
 
-Work through this in order, and stop when the cause is found:
+Use the evidence to choose the next check. Once a hypothesis fits, look for a counterexample and verify the effect on the affected workload. During [live impact](../practices/incident-response.md), do not delay containment for exhaustive diagnosis.
 
-1. Scope: one query shape, one collection, one node, or everything? Use `$queryStats` (or the slow log grouped by `queryShapeHash`) and per-node dashboards.
-2. Queueing: `queues.execution` queue length and the slow-log `totalTimeQueuedMicros`. High queueing with normal execution time means overload (CPU, cache, or disk). Look at the node's resources, not at single queries.
-3. Plans: for the top shapes, check `planSummary`. A `COLLSCAN`, or `keysExamined`/`docsExamined` far above `nreturned`, is an index problem. A sudden plan change after a deploy or upgrade can be pinned with query settings (8.0+) while you fix the cause.
+1. Scope: one query shape, one collection, one node, or everything? Use existing `$queryStats` samples, [Atlas diagnostics](managed-services.md#diagnostics-that-replace-self-managed-tools) or slow logs with per-node dashboards. If `queryShapeHash` is absent (including 7.0), group by namespace and sanitized operation shape. From 8.0, [slow logging](#slow-query-log) can miss long waits because the threshold uses working time.
+2. Queueing: on 8.0+ compare `queues.execution` queue length and slow-log `totalTimeQueuedMicros`; on 7.0 inspect `wiredTiger.concurrentTransactions` alongside latency and throughput. High queue time with normal execution time points to admission pressure. Check retries, long operations and available CPU, cache and disk throughput.
+3. Plans: for the top shapes, check `planSummary`. A `COLLSCAN` or a high examined-to-returned ratio suggests work to investigate, not proof of a missing index. Compare collection size, [selectivity](https://www.mongodb.com/docs/manual/tutorial/create-queries-that-ensure-selectivity/), sort, limit, projection and actual latency for different parameter values. A broad read or small collection may favor a scan. For a repeated selective lookup, [compare candidate plans](indexes-and-query-plans.md#read-explain-output) and write cost. On 8.0+, use query settings to constrain candidate indexes only after testing the affected shape and a reversal path; they do not freeze an entire execution plan.
 4. Cache and disk:
    - `wiredTiger.cache` pressure;
    - disk latency (OS tools);
