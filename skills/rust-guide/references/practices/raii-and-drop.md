@@ -81,7 +81,9 @@ fn main() {
 // Output: drop temporary, end of main, drop second, drop first
 ```
 
-Lock guards, spans, and timers depend on these rules. The rustc lint `let_underscore_lock` (deny) rejects both `let _ = mutex.lock()` and `let _ = guard;` for the `std` `Mutex` and `RwLock` guards, and the Clippy lint of the same name (correctness, deny) covers `parking_lot`. By default neither reports other guard types, so `let _ = guard;` compiles for them and releases nothing.
+Lock guards, spans, and timers depend on these rules. The rustc lint `let_underscore_lock` (deny) rejects both `let _ = mutex.lock()` and `let _ = guard;` for the `std` `Mutex` and `RwLock` guards, and the Clippy lint of the same name (correctness, deny) covers `parking_lot`.
+
+Since 1.101 a separate rustc lint, `let_underscore_drop_guard` (deny), rejects `let _ = expr;` and `_ = expr;` for `mem::DropGuard`, not for every custom `Drop` type. Use `let _guard = DropGuard::new(value, cleanup);` for scope-exit cleanup, `drop(guard)` to run it now, or `DropGuard::dismiss(guard)` to recover the value without running it.
 
 ## Common Mistakes
 
@@ -93,6 +95,7 @@ Lock guards, spans, and timers depend on these rules. The rustc lint `let_unders
 |---|---|
 | 1.85 | Edition 2024 drop-order rules |
 | 1.100 | `mem::DropGuard` |
+| 1.101 | `let_underscore_drop_guard` (deny) |
 
 Per-release details live in [the versions index](../versions/index.md).
 

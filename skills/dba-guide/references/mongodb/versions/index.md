@@ -1,6 +1,6 @@
 # MongoDB Versions
 
-Checked: 2026-12-23 against the MongoDB lifecycle schedule (https://www.mongodb.com/legal/support-policy/lifecycles) and the 7.0, 8.0, 8.3, and 9.0 release notes; 2026-11-27 against the Software Support Policy (https://www.mongodb.com/legal/support-policy/software) and "MongoDB Versions and Upgrade Paths" (https://www.mongodb.com/docs/mongodb-versions/).
+Checked: patch availability on 2026-12-26; 2026-12-23 against the MongoDB lifecycle schedule (https://www.mongodb.com/legal/support-policy/lifecycles) and the 7.0, 8.0, 8.3, and 9.0 release notes; 2026-11-27 against the Software Support Policy (https://www.mongodb.com/legal/support-policy/software) and "MongoDB Versions and Upgrade Paths" (https://www.mongodb.com/docs/mongodb-versions/).
 
 ## Support Status
 
@@ -33,16 +33,16 @@ Atlas has separate tables on the same lifecycle page:
 | Auto Upgrade | 8.3 | 2026-10-31 |
 | Auto Upgrade | 8.2 | 2026-07-31 |
 
-Patch levels on 2026-12-23, from the release notes:
+Patch availability checked 2026-12-26 against the [download list](https://downloads.mongodb.org/current.json) and each series' release notes. `Upcoming` is not a release date.
 
-| Series | Security minimum and newest installable patch (2026-12-08) | Listed in the release notes (2026-12-16) |
+| Series | Security minimum and newest installable patch (2026-12-08) | Marked `Upcoming` in the release notes |
 | --- | --- | --- |
 | 9.0 | 9.0.9 | 9.0.10 |
 | 8.3 | 8.3.18 | 8.3.19 |
 | 8.0 | 8.0.40 | 8.0.41 |
 | 7.0 | 7.0.50 | 7.0.51 |
 
-The security minimum is the newest patch that lists CVE fixes; the 2026-12-16 patches list none. The same 2026-12-08 patches fix `$merge` interpreting input documents as query operators and corrupting data (SERVER-137006). The release notes also list Atlas-only patches, 8.0.39 and 7.0.49 (2026-11-18). The official `mongo` images run for this reference on 2026-11-27 were 9.0.8, 8.3.17, 8.0.38, and 7.0.48, all below the security minimum. On 2026-12-23 the 2026-12-16 patches could not be installed yet: the download list (`https://downloads.mongodb.org/current.json`) and Docker Hub stopped at the 2026-12-08 patches, and the source repository had no tags for the newer ones.
+The security minimum is the newest patch that lists CVE fixes; the upcoming patches list none as of this check. The same 2026-12-08 patches fix `$merge` interpreting input documents as query operators and corrupting data (SERVER-137006). The release notes also list Atlas-only patches, 8.0.39 and 7.0.49 (2026-11-18). The official `mongo` images run for this reference on 2026-11-27 were 9.0.8, 8.3.17, 8.0.38, and 7.0.48, all below the security minimum. The upcoming patches were also unavailable at the 2026-12-23 check: the download list (`https://downloads.mongodb.org/current.json`) and Docker Hub stopped at the 2026-12-08 patches, and the source repository had no tags for the newer ones.
 
 Run the latest patch of a series that is published for your platform; a patch can appear in the release notes days before its binaries. If the server sets a WiredTiger `configString`, check it against the allowlist first: from the 2026-12-08 patches on, an unlisted key is rejected, and 9.0.9, 8.3.18, 8.0.40, and 7.0.50 do not start with `checkpoint_cleanup` (see [configuration](../configuration.md#compression-checkpoints-journal)). The release notes carry "Critical Advisories" tables of affected patch ranges, for example SERVER-131805 in 7.0.0-7.0.44, 8.0.0-8.0.33, and 8.3.0-8.3.12.
 
@@ -134,6 +134,8 @@ Lifecycle and versions:
 - Legacy documentation — https://www.mongodb.com/docs/legacy/ — checked 2026-11-27
 
 Release notes, compatibility, upgrade and downgrade:
+
+- [Current downloads](https://downloads.mongodb.org/current.json) and the `Upcoming` status in the four series' release notes — checked 2026-12-26
 - 9.0 release notes — https://www.mongodb.com/docs/manual/release-notes/9.0/ — patches and known issues checked 2026-12-23, the rest 2026-11-27
 - 9.0 compatibility changes — https://www.mongodb.com/docs/manual/release-notes/9.0-compatibility/ — checked 2026-11-27
 - Upgrade 8.3 replica set to 9.0 — https://www.mongodb.com/docs/manual/release-notes/9.0-upgrade-replica-set/ — checked 2026-11-27

@@ -195,7 +195,7 @@ Collections and trait consistency:
 | `map_entry` | perf | `contains_key` followed by `insert` |
 | `linkedlist` | pedantic | `LinkedList` where `Vec`/`VecDeque` is almost always faster |
 
-Performance (the full `perf` group is listed in [performance](performance-optimization.md#clippy-performance-lints)):
+Performance (selected `perf` lints are explained in [performance](performance-optimization.md#clippy-performance-lints)):
 
 | Lint | Group | What it catches |
 |---|---|---|
@@ -243,6 +243,7 @@ Error and panic policy:
 | `unreachable_pub` | allow | Distinguish crate-internal `pub(crate)` from real exports |
 | `unused_qualifications` | allow | Cleaner paths after refactors |
 | `let_underscore_drop` | allow | A temporary with a destructor discarded by an underscore binding |
+| `let_underscore_drop_guard` | deny since 1.101 | Discarding a `mem::DropGuard` with `_`; [bind it or choose when to clean up](raii-and-drop.md#drop-order-rules) |
 | `rust_2024_compatibility` | allow | Preview edition 2024 migration lints before migrating |
 | `unexpected_cfgs` | warn | Typos in `cfg` names; declare custom cfgs with `check-cfg` (see [1.80](../versions/1.80.md)) |
 | `missing_abi` | warn since 1.86 | `extern` without an explicit ABI string |
@@ -289,5 +290,6 @@ Lints recognize supported patterns. They cannot establish arbitrary FFI contract
 | 1.98 | `invalid_runtime_symbol_definitions` (deny), `suspicious_runtime_symbol_definitions` (warn), `c_void_returns` (warn) |
 | 1.99 | `no_mangle_generic_items` hard error; `semicolon_in_expressions_from_non_local_macros` (warn) for macros from other crates |
 | 1.100 | `[lints.cargo]` and `cargo::unused_dependencies` (warn); `dependency_on_unit_never_type_fallback` removed with the edition-wide `!` fallback; `aligned_fields_in_packed` (deny) replaces the hard error for `repr(align)` fields in a `repr(packed)` type |
+| 1.101 | `let_underscore_drop_guard`, `no_link_attributes`, `unstable_imports` (deny); `unsafe_panic_handlers` (warn). See [migration guidance](../versions/1.101.md) |
 
 Per-release details live in [the versions index](../versions/index.md).

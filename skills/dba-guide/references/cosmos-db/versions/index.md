@@ -1,6 +1,6 @@
 # Azure Cosmos DB Versions
 
-Checked: 2026-11-27 against the Microsoft Learn pages listed under Sources, some of them again on 2026-12-23 as marked there. Azure Cosmos DB has no server releases or lifecycle page of its own. Lifecycle evidence comes from the MongoDB (RU) feature-support pages (end-of-support statements), the REST API reference (version table with retirement column), the SDK pages (retirement policy), and service change notes. Read when a behavior depends on when a feature shipped, on the MongoDB wire version of an account, or on the REST/SDK version in use.
+Checked: 2026-11-27 against the Microsoft Learn pages listed under Sources, some of them again on 2026-12-23 as marked there; Safe Key Rotation on 2026-12-26. Azure Cosmos DB has no server releases or lifecycle page of its own. Lifecycle evidence comes from the MongoDB (RU) feature-support pages (end-of-support statements), the REST API reference (version table with retirement column), the SDK pages (retirement policy), and service change notes. Read when a behavior depends on when a feature shipped, on the MongoDB wire version of an account, or on the REST/SDK version in use.
 
 ## Support Status
 
@@ -66,7 +66,7 @@ Service features: there is nothing to upgrade. New features arrive on the rollin
 | `EnableMongo16MBDocumentSupport`, `EnableMongoRoleBasedAccessControl`, other non-removable MongoDB capabilities | No | Not with CMK (16 MB); test on a copy |
 | Partition merge (preview) | Feature can be disabled, merges can't be undone; account loses all versions and deletes eligibility; a merged container's change feed can't be read from a start time | Single write region; no continuous backup, CMK, PPAF, vector search, or Synapse Link; every client on a supported SDK and connector. See [request-units-and-indexing.md](../request-units-and-indexing.md#workload-isolation-features) |
 | PPAF | The configuration page describes enabling it and a fault simulation you can stop, but no way to turn PPAF off; ask support before enabling it in production | Every client on a supported SDK; supported consistency level |
-| `disableLocalAuth` | Yes | No client uses keys |
+| `disableLocalAuth` | Yes | No client uses keys; if enabled, the [recent key usage check](../operations.md#security) must pass |
 
 MongoDB (RU) wire version: in-place through Features > Upgrade MongoDB server version (about 15 minutes, no downtime, no RU cost). Downgrade to 4.0 or 3.6 is possible through the same pane; 3.2 upgrades keep the old endpoint for rollback. See [mongodb-ru-server-versions.md](mongodb-ru-server-versions.md#upgrading-into-this-series).
 
@@ -91,6 +91,7 @@ Generic procedure for any of the above:
 
 Checked 2026-11-27 unless the line gives a later date.
 
+- Safe Key Rotation — https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-rotate-keys — checked 2026-12-26
 - Azure Cosmos DB documentation hub — https://learn.microsoft.com/en-us/azure/cosmos-db/ — checked 2026-11-27
 - Service quotas and default limits — https://learn.microsoft.com/en-us/azure/cosmos-db/concepts-limits — checked 2026-11-27
 - Microsoft.DocumentDB/databaseAccounts ARM reference — https://learn.microsoft.com/en-us/azure/templates/microsoft.documentdb/databaseaccounts — checked 2026-11-27

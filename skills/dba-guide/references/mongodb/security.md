@@ -1,6 +1,6 @@
 # MongoDB Security
 
-Checked: 2026-11-27 (sources in [versions/index.md](versions/index.md#sources)); patch levels on 2026-12-23. Atlas user management is in [managed-services](managed-services.md#security-differences).
+Checked: 2026-11-27 (sources in [versions/index.md](versions/index.md#sources)); patch availability rechecked on 2026-12-26. Atlas user management is in [managed-services](managed-services.md#security-differences).
 
 ## Edition matrix
 
@@ -150,5 +150,5 @@ setParameter:
 - Exclude `storage.dbPath` and the log path from antivirus and EDR scanning.
 - Track CVEs in the release notes and keep two patch levels apart (2026-12-23):
   - Security minimum: 9.0.9, 8.3.18, 8.0.40, or 7.0.50 (all 2026-12-08). They list 36, 30, 25, and 22 CVE fixes. Every series has fixes for attacks that need no authentication, so patch network-reachable servers first: 9.0.9 and 8.3.18 fix a remote crash through a crafted `MONGODB-X509` user name (SERVER-138580); 8.0.40 fixes a remote crash of standalone and replica-set members (CVE-2026-147583); 8.0.40 and 7.0.50 fix unauthenticated denial of service through a diagnostic command (CVE-2026-147581) and through logical time updates on sharded clusters (CVE-2026-147582).
-  - Recommended: the latest published patch of the series. On 2026-12-23 that was still the security minimum; 9.0.10, 8.3.19, 8.0.41, and 7.0.51 (all 2026-12-16) were in the release notes but had no binaries yet.
+  - Recommended: the latest published patch of the series. On 2026-12-26 that was still the security minimum. The release notes mark 9.0.10, 8.3.19, 8.0.41, and 7.0.51 as `Upcoming`, not published builds. Check [patch availability](versions/index.md#support-status) for the target platform.
   - These patches accept only allowlisted WiredTiger `configString` keys. 9.0.9, 8.3.18, 8.0.40, and 7.0.50 do not start when `checkpoint_cleanup` is set (containers); the later patches were not published yet, so they were not run. The workaround turns off that security check. Read [the `configString` note](configuration.md#compression-checkpoints-journal) before patching a server that sets `configString`.

@@ -50,26 +50,26 @@ Read the relevant section of the closest reference first. Long references have c
 | Future/task/thread, Tokio/smol, Rayon/Crossbeam, blocking and limits | [Execution model and patterns](references/practices/async-and-parallel-execution.md#futures-tasks-and-threads) |
 | Async borrowing, Send, 'static, Pin/Unpin | [Task ownership](references/practices/async-and-parallel-execution.md#borrowing-and-task-ownership), [pinning](references/practices/async-and-parallel-execution.md#pin-and-unpin) |
 | Cancellation, timeouts, shutdown | [Cancellation](references/practices/async-and-parallel-execution.md#cancellation-is-an-ownership-contract), [shutdown](references/practices/async-and-parallel-execution.md#channels-locks-and-shutdown) |
-| Threads, channels, Send/Sync, thread pools | [Concurrency](references/practices/concurrency.md#choosing-a-model); use its contents for the specific primitive |
+| Threads, channels, Send/Sync, SyncView, thread pools | [Concurrency](references/practices/concurrency.md#choosing-a-model); use its contents for the specific primitive |
 | Locks, lazy initialization, atomics, deadlocks, contention | [Synchronization](references/practices/synchronization.md); start from [choosing a model](references/practices/concurrency.md#choosing-a-model) when the primitive is undecided |
 | Benchmarking, profiling, interpreting measurements | [Performance measurement](references/practices/performance-measurement.md) |
-| Algorithms, allocation, layout, iterators, I/O, runtime bottlenecks | [Performance optimization](references/practices/performance-optimization.md) |
+| Algorithms, allocation, layout, iterators, I/O, `#[optimize]`, runtime bottlenecks | [Performance optimization](references/practices/performance-optimization.md) |
 | Slow builds, compile times, generic instantiation | [Compile times](references/practices/compile-times.md), then [build settings](references/practices/build-configuration.md#faster-development-builds) |
 | Auto-vectorization, SIMD intrinsics, CPU detection, fallback | [SIMD](references/practices/simd.md) |
 | Browser/WASI, JS boundary, Wasm memory, workers and size | [WebAssembly](references/practices/webassembly.md) |
 | Firmware, no_std, no heap, interrupts, HAL, DMA, embedded async | [Embedded and no_std](references/practices/embedded-and-no-std.md) |
-| Cargo profiles, LTO, symbols, panic, PGO, compiler flags | [Build configuration](references/practices/build-configuration.md) |
+| Cargo profiles, `trim-paths`, LTO, symbols, panic, PGO, compiler flags | [Build configuration](references/practices/build-configuration.md) |
 | Raw pointers, layout, aliasing, initialization | [Safety contracts](references/practices/unsafe-rust.md#unsafe-fn-unsafe-blocks-and-safety-comments), then the relevant memory section |
 | FFI, extern blocks, callbacks, foreign allocations and handles | [FFI](references/practices/ffi.md), with [safety contracts](references/practices/unsafe-rust.md#unsafe-fn-unsafe-blocks-and-safety-comments) for its unsafe operations |
 | Compiler errors, borrow/lifetime/Send diagnostics | [Compiler diagnostics](references/practices/compiler-diagnostics.md) |
 | Clippy diagnostics, lint configuration | [Lints](references/practices/lints.md) |
 | Edition 2024 migration | [Edition migration](references/versions/1.85.md) |
-| Toolchain upgrade and release compatibility | [Versions index](references/versions/index.md), then the relevant release files |
+| Toolchain upgrades, release changes and compatibility | [Versions index](references/versions/index.md), then the relevant release files |
 
 ## Compatibility
 
 - Use the relevant topic's explanation, conditions, and examples to answer the question. Distinguish language/API guarantees, conditional practices, and measured outcomes.
 - Match APIs and dependencies to the project's features, MSRV, target, and runtime. Explain relevant nightly alternatives separately from the stable approach.
-- Release references cover Rust 1.80 through 1.100.1; for a later release, read its official release notes before relying on version-specific claims. Each example has its own API requirements; edition 2024 requires Rust 1.85 even when its APIs are older. An older MSRV needs a supported edition and compatible APIs.
+- Release references cover Rust 1.80 through 1.101.0; for a later release, read its official release notes before relying on version-specific claims. Each example has its own API requirements; edition 2024 requires Rust 1.85 even when its APIs are older. An older MSRV needs a supported edition and compatible APIs.
 - Apply the library catalog's role and suitability conditions. Popularity narrows candidates; it does not establish correctness or a performance benefit.
 - State assumptions and unresolved version or target constraints where they affect the answer. Describe compilation, target execution, and measured behavior only to the extent actually established.

@@ -170,6 +170,8 @@ An unaligned load still reads the entire vector width; it does not permit crossi
 
 The example keeps the whole program at its portable target baseline and enables extra instructions only in selected functions. Enabling AVX2 globally may introduce AVX2 elsewhere, including code intended as fallback. A fallback function cannot repair an incompatible build baseline.
 
+Rust 1.101 allows `#[inline(always)]` together with `#[target_feature]`. On earlier toolchains, omit `#[inline(always)]` on those functions. The hint neither guarantees inlining nor checks CPU support: keep the dispatch guard and portable fallback.
+
 For a fixed deployment, known target guarantees can replace runtime detection. In no_std code, use supported core intrinsics with a justified build-time feature baseline or a platform-specific detection contract; std's runtime macros are not automatically available. A microcontroller being ARM does not imply NEON support.
 
 Wasm compatibility is checked at module instantiation. A module containing unsupported SIMD instructions can be rejected even if its optimized function would never run. A baseline module and a SIMD-enabled module may therefore need to be built separately and selected before instantiation. See [Wasm feature compatibility](webassembly.md#simd-and-feature-compatibility).

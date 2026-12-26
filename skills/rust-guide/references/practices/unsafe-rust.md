@@ -203,6 +203,7 @@ Rules:
 - Pointer arithmetic (`add`, `offset`, `sub`) must stay within one allocation, including one-past-the-end; `wrapping_add` allows arbitrary arithmetic but the result is only dereferenceable if it lands back in bounds.
 - Do not cast pointers to integers and back to smuggle them; use `addr()`, `with_addr`, `map_addr`, and `expose_provenance`/`with_exposed_provenance` (1.84) so the compiler keeps provenance. The rustc lint `integer_to_ptr_transmutes` (1.91) flags the transmute form, and `dangling_pointers_from_locals` (1.91) flags returning a pointer to a local.
 - `ptr.cast::<U>()` changes the pointee type without an `as` chain; alignment of `U` must hold before dereferencing (Clippy `cast_ptr_alignment`, pedantic).
+- Since 1.101 raw pointers and `NonNull` have `try_cast_aligned::<U>()` (`None` on misalignment) and `cast_slice(len)` (`len` counts elements). Neither operation checks the allocation's extent, initialization, lifetime, or aliasing. A successful alignment check alone never justifies creating a reference.
 - Debug builds insert null checks on reads, writes, and reborrows through raw pointers since 1.86; a panic there is the debug build catching undefined behavior early, not a false alarm.
 - `dangerous_implicit_autorefs` (deny since 1.89) flags `(*ptr).field.len()`-style implicit references through a raw pointer; write the reborrow explicitly and justify it.
 
@@ -308,6 +309,7 @@ A container that owns `T` through a raw pointer (`struct MyVec<T> { ptr: NonNull
 | 1.98 | Moving a `ManuallyDrop<Box<T>>` after dropping its contents is documented as sound |
 | 1.99 | `Layout::for_value_raw`, `size_of_val_raw`, `align_of_val_raw`; `Box::into_non_null`, `from_non_null`; `Box::leak` documentation advises against later freeing leaked memory |
 | 1.100 | `mem::conjure_zst`; `UnsafeCell::as_ref_unchecked`, `as_mut_unchecked`; `Allocator` with `Box::new_in` and `Vec::new_in` |
+| 1.101 | Raw pointer and `NonNull` methods `try_cast_aligned` and `cast_slice` |
 
 Per-release details live in [the versions index](../versions/index.md).
 

@@ -1,6 +1,6 @@
 # Operations: Backup, Restore, Security, Monitoring
 
-Checked: 2026-11-27; the partition merge condition on 2026-12-23. Read when configuring or testing backups, restoring after data loss, hardening access, or diagnosing throttling, latency, and errors on an Azure Cosmos DB account. Cosmos DB is a managed service only; there is no self-hosted server, no superuser, no configuration file, and no maintenance window to schedule. For Azure DocumentDB operations see [mongodb-compatibility.md](mongodb-compatibility.md#azure-documentdb-operations).
+Checked: 2026-11-27; the partition merge condition on 2026-12-23; Safe Key Rotation on 2026-12-26. Read when configuring or testing backups, restoring after data loss, hardening access, or diagnosing throttling, latency, and errors on an Azure Cosmos DB account. Cosmos DB is a managed service only; there is no self-hosted server, no superuser, no configuration file, and no maintenance window to schedule. For Azure DocumentDB operations see [mongodb-compatibility.md](mongodb-compatibility.md#azure-documentdb-operations).
 
 ## Contents
 
@@ -120,10 +120,12 @@ Authentication options for the data plane:
 | Method | Use | Notes |
 | --- | --- | --- |
 | Microsoft Entra ID with native data-plane RBAC (NoSQL) | Default for applications; managed identities | Built-in roles Cosmos DB Built-in Data Reader and Cosmos DB Built-in Data Contributor (`00000000-0000-0000-0000-000000000002`); custom roles from `dataActions`; `notDataActions` isn't supported. Up to 100 custom role definitions and 2,000 assignments per account |
-| Account keys (read-write and read-only) | Tools without Entra support | Disable with `disableLocalAuth` once all clients use Entra |
+| Account keys (read-write and read-only) | Tools without Entra support | Check key usage before setting `disableLocalAuth` |
 | Resource tokens (users and permissions) | Per-user scoped access | Lifetime 10 minutes to 24 hours by default; permissions can't target a hierarchical-key prefix |
 | API for MongoDB native users and roles | Mongo-style users | Capability `EnableMongoRoleBasedAccessControl` (can't be removed) |
 | API for Cassandra | Keys only | No `CREATE ROLE` or `GRANT` |
+
+Before disabling key access, verify every client and tool can use Microsoft Entra ID and check for `AccountKey=` in connection strings. On accounts with `EnableAccountKeysLastUsageCheckInDisableLocalAuth`, [Safe Key Rotation](https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-rotate-keys) checks recent key use **before** applying the change. A failed check blocks the request and leaves the keys valid. Identify remaining callers and retry after the usage check clears.
 
 Creating data-plane role definitions and assignments needs control-plane permissions (`Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions/*`, `sqlRoleAssignments/*`).
 
@@ -139,7 +141,7 @@ az resource update -g <rg> -n <account> \
   --set properties.disableLocalAuth=true
 ```
 
-Rollback for `disableLocalAuth`: set it back to `false`. Before enabling it, search application settings and connection strings for `AccountKey=`; any client still using a key fails immediately.
+Verify the account setting after the request. Once `disableLocalAuth` takes effect, any remaining key-based client fails. To roll back, set it back to `false`.
 
 Other controls:
 
